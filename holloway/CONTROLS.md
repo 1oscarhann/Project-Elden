@@ -1,4 +1,4 @@
-# HOLLOWAY: controls
+# hold my hand: controls
 
 The same list is on the pause menu (esc → controls), built from the input
 map, and every key can be rebound in settings.

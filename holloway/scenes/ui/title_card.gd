@@ -50,8 +50,8 @@ func play(heading: String, title: String) -> void:
 	showing = true
 	visible = true
 	_bg.modulate.a = 1.0
-	_heading.text = heading
-	_title.text = title
+	_heading.text = Names.fill(heading)
+	_title.text = Names.fill(title)
 	_heading.modulate.a = 0.0
 	_title.modulate.a = 0.0
 	covered.emit.call_deferred()

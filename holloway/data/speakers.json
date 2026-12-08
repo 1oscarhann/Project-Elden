@@ -1,6 +1,6 @@
 {
-	"you": {"name": "you", "color": "#cdb9a0"},
-	"jamie": {"name": "jamie", "color": "#e3c25e"},
+	"you": {"name": "{player}", "color": "#cdb9a0"},
+	"jamie": {"name": "{brother}", "color": "#e3c25e"},
 	"tv": {"name": "tv", "color": "#8794a0"},
 	"megaphone": {"name": "???", "color": "#a9a49c"},
 	"radio": {"name": "radio", "color": "#8a9286"},

@@ -1,7 +1,12 @@
-# HOLLOWAY
+# hold my hand
+
+*it's only a scratch.*
 
 A 2D side-on zombie story game, 1 to 2 hours long, in **Godot 4.4 (GDScript)**.
 Built from a copy of Night Shift: same look, same pipeline. See `docs/AUDIT.md`.
+
+The working folder is still `holloway/` (the old working title). Every proper
+name in the game lives in `data/names.json`.
 
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
@@ -12,7 +17,7 @@ Built from a copy of Night Shift: same look, same pipeline. See `docs/AUDIT.md`.
 the boot card → title → new game → "chapter one / jamie" → Hazel Road
 ```
 
-The street wakes up to the Cordon's megaphone (`???`). Home is No. 14.
+The street wakes up to the line's megaphone (`???`). Home is No. 14.
 
 | Screenshot | What it shows |
 |---|---|
@@ -23,7 +28,7 @@ The street wakes up to the Cordon's megaphone (`???`). Home is No. 14.
 
 ### What to test
 
-1. **Captions.** The intro plays: `???` twice over the megaphone, then `you`. Inside, the TV line renames `???` to `holloway`.
+1. **Captions.** The intro plays: `???` twice over the megaphone, then `you`. Inside, the TV line renames `???` to `marsh`.
 2. **Moving.**
    - Walk (a/d).
    - Sprint (shift): loud, and F3 shows the big noise rings.
@@ -47,7 +52,8 @@ The street wakes up to the Cordon's megaphone (`???`). Home is No. 14.
    - Vault the fences (space).
    - The wall is too high (you say so in a caption), so go shed roof → wall top → drop down → over the last fence → the back door of No. 14.
    - The bins on the far side are the step back up if you go the other way.
-8. **Saves.**
+8. **Street clutter (art pass).** Huddle behind the bins (176, 2470) or the dumped sofa (400), crouch behind the mattress on the dying lamp (1182), get in the dumped wardrobe (1770), or hide behind the bus stop's ad panel (2050). The sodium pools light you up; between them you're dark.
+9. **Saves.**
    - Chapter start autosaves.
    - Save in Jamie's room, walk off, pause → load: everything is back, including taken pickups and a dead zombie.
    - Dying loads the newest save.
@@ -58,7 +64,7 @@ The street wakes up to the Cordon's megaphone (`???`). Home is No. 14.
 godot --headless --path holloway res://tests/smoke.tscn
 ```
 
-It runs 39 checks: the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, and the back door.
+It runs 44 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, and the back door.
 
 Without `--headless` it also writes the screenshots in `docs/screens/`.
 

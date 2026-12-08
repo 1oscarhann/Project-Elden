@@ -1,11 +1,14 @@
 extends Control
-## The title: HOLLOWAY over a dead street, a sodium glow, and the menu.
+## The title: the game's name (data/names.json "game", always lowercase) and
+## its tagline over a dead street, a sodium glow, and the menu.
 ##   continue    the newest save (auto or manual), if there is one
 ##   new game    from chapter one (asks first if it would bury a save)
 ##   settings    (SettingsMenu, kept from Night Shift)
 ##   quit
 
 const COL_TITLE := Color(0.9, 0.88, 0.84)
+## The tagline is a dull red: the one colour the game lets be loud.
+const COL_TAGLINE := Color(0.58, 0.16, 0.13)
 
 var menu: MenuList
 var settings_menu: SettingsMenu
@@ -43,13 +46,19 @@ func _ready() -> void:
 	glow.size = Vector2(128, 128)
 	add_child(glow)
 	var title := Label.new()
-	title.text = "holloway"
+	title.text = Names.of("game").to_lower()
 	GameFonts.use_display(title, GameFonts.DISPLAY_HUGE)
 	title.add_theme_color_override("font_color", COL_TITLE)
-	title.position = Vector2(26, 70)
+	title.position = Vector2(26, 62)
 	add_child(title)
+	var tagline := Label.new()
+	tagline.text = Names.of("tagline").to_lower()
+	GameFonts.use_display(tagline, GameFonts.DISPLAY_SIZE)
+	tagline.add_theme_color_override("font_color", COL_TAGLINE)
+	tagline.position = Vector2(30, 116)
+	add_child(tagline)
 	menu = MenuList.new()
-	menu.position = Vector2(30, 150)
+	menu.position = Vector2(30, 160)
 	menu.font_size = GameFonts.DISPLAY_SIZE
 	menu.spacing = 15.0
 	add_child(menu)

@@ -1,4 +1,4 @@
-"""HOLLOWAY colour ramps, dark -> light.
+"""hold my hand colour ramps, dark -> light.
 
 The rule: everything is muted and desaturated EXCEPT red. Red is the only
 saturated colour in the game (blood, wounds, Cordon armbands), so it always

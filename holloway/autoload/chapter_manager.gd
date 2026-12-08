@@ -6,7 +6,8 @@ extends Node
 ##        "spawn" (a SpawnPoint name in the area), "dialogue", "intro" (the
 ##        caption sequence that plays after the title card), "cutscene"?}
 ##
-## Holds the story flags too (met_jamie, saw_cordon...): anything a trigger,
+## Titles say {role} and are filled from data/names.json (card_title).
+## Holds the story flags too (met_jamie, saw_checkpoint...): anything a trigger,
 ## a caption line or a door wants to remember. Flags are saved.
 ## Main does the actual scene work; this only says what and emits.
 
@@ -60,6 +61,11 @@ func start(id: String) -> void:
 		return
 	current_id = id
 	chapter_started.emit(c)
+
+
+## The chapter's title with its names filled in ("{military}" -> "the line").
+func card_title(c: Dictionary) -> String:
+	return Names.fill(str(c.get("title", "")))
 
 
 ## "chapter one" style heading for the card.

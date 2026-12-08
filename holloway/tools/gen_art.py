@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Procedural art for HOLLOWAY. Run from anywhere:
+"""Procedural art for hold my hand. Run from anywhere:
 
     python3 tools/gen_art.py            # everything
     python3 tools/gen_art.py humans     # just one module

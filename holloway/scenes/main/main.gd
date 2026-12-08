@@ -49,7 +49,7 @@ func _on_chapter_started(c: Dictionary) -> void:
 	CaptionManager.clear()
 	if player != null:
 		player.set_control(false)
-	ui.title_card.play(ChapterManager.card_heading(c), str(c.title))
+	ui.title_card.play(ChapterManager.card_heading(c), ChapterManager.card_title(c))
 	await ui.title_card.covered
 	if str(c.get("area", "")) == "":
 		push_warning("Main: chapter %s has no area yet" % c.id)

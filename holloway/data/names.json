@@ -1,0 +1,17 @@
+{
+	"_comment": "every proper name in the game, by role. captions, ui and title cards write {role} and read the name from here, so a rename is one line. all lowercase: that's the caption style.",
+	"game": "hold my hand",
+	"tagline": "it's only a scratch.",
+	"player": "you",
+	"brother": "jamie",
+	"villain": "marsh",
+	"villain_full": "commander marsh",
+	"military": "the line",
+	"raiders": "the crossroads",
+	"raider_leader": "rook",
+	"town": "harrowfield",
+	"friend": "tash",
+	"street": "hazel road",
+	"neighbour": "mr pryce",
+	"neighbours": "the pryces"
+}

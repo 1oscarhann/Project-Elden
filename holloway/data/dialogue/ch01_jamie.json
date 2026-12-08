@@ -1,19 +1,19 @@
 {
-	"_comment": "chapter one, the start of the prologue. speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; 'flag' sets a story flag when the line shows.",
+	"_comment": "chapter one, the start of the prologue. speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; {role} is a proper name from data/names.json; 'flag' sets a story flag when the line shows.",
 	"sequences": {
 		"intro": [
-			{"speaker": "megaphone", "text": "this is the cordon. stay in your homes.", "delay": 1.2},
+			{"speaker": "megaphone", "text": "this is {military}. stay in your homes.", "delay": 1.2},
 			{"speaker": "megaphone", "text": "do not approach the infected. do not let them in."},
-			{"speaker": "you", "text": "jamie's on his own.", "delay": 0.6},
+			{"speaker": "you", "text": "{brother}'s on his own.", "delay": 0.6},
 			{"speaker": "you", "text": "come on. number fourteen. keep your head down."}
 		],
 		"boarded": [
-			{"speaker": "you", "text": "the pryces boarded up on tuesday."},
+			{"speaker": "you", "text": "{neighbours} boarded up on tuesday."},
 			{"speaker": "you", "text": "they're not answering."}
 		],
 		"first_zombie": [
 			{"speaker": "you", "text": "oh god.", "duration": 1.6},
-			{"speaker": "you", "text": "that's mr pryce."},
+			{"speaker": "you", "text": "that's {neighbour}."},
 			{"speaker": "you", "text": "don't run. don't run. it hears you run."}
 		],
 		"ginnel": [
@@ -31,7 +31,7 @@
 		],
 		"tv": [
 			{"speaker": "tv", "text": "residents of the eastern districts must remain indoors."},
-			{"speaker": "tv", "text": "commander holloway asks that you do not obstruct the cordon.", "rename": {"megaphone": "holloway"}},
+			{"speaker": "tv", "text": "{villain_full} asks that you do not obstruct {military}.", "rename": {"megaphone": "{villain}"}},
 			{"speaker": "you", "text": "turn that off."}
 		],
 		"jamies_room": [

@@ -33,6 +33,15 @@ func _run() -> void:
 	await _frames(2)
 	SaveManager.delete_all()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOTS))
+	# -- the title screen reads its name from data/names.json
+	get_tree().change_scene_to_file("res://scenes/title/title.tscn")
+	await _wait(0.6)
+	var titled := false
+	for l in get_tree().current_scene.find_children("*", "Label", true, false):
+		titled = titled or (l as Label).text == Names.of("game")
+	_check(titled and Names.of("game") == "hold my hand", "the title screen says '%s'" % Names.of("game"))
+	_check(Names.fill("this is {military}.") == "this is the line.", "names fill into text")
+	await _shot("00_title_screen")
 	SaveManager.new_game()
 	await _wait(2.0)
 	await _shot("01_title_card")
@@ -174,8 +183,8 @@ func _run() -> void:
 	await _shot("07_inside_no14")
 	# The TV: the ??? on the megaphone gets a name.
 	p.teleport(Vector2(1392, -2000))
-	await _until(func(): return CaptionManager.speaker_name("megaphone") == "holloway", 20.0)
-	_check(CaptionManager.speaker_name("megaphone") == "holloway", "the tv names the ??? voice")
+	await _until(func(): return CaptionManager.speaker_name("megaphone") == Names.of("villain"), 20.0)
+	_check(CaptionManager.speaker_name("megaphone") == Names.of("villain"), "the tv names the ??? voice")
 	await _wait(0.5)
 	await _shot("07b_tv_caption")
 
@@ -216,7 +225,7 @@ func _run() -> void:
 	_check(p != null and p.global_position.distance_to(saved_at) < 4.0, "load puts the player back (%s)" % [p.global_position if p else "none"])
 	_check(p != null and p.thrower.held == "bottle", "load keeps what was held")
 	_check(ChapterManager.has_flag("home"), "story flags survive the load")
-	_check(CaptionManager.speaker_name("megaphone") == "holloway", "the rename survives the load (%s)" % CaptionManager.speaker_name("megaphone"))
+	_check(CaptionManager.speaker_name("megaphone") == Names.of("villain"), "the rename survives the load (%s)" % CaptionManager.speaker_name("megaphone"))
 
 	# -- the gardens: vault, shed roof, wall top
 	z = _zombie()

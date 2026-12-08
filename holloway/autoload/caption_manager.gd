@@ -4,7 +4,9 @@ extends Node
 ##
 ##   data/speakers.json          id -> {"name", "color"}. A name of "???" is a
 ##                               voice you can't place yet; rename() changes it
-##                               later ("???" -> "holloway") and the save keeps it.
+##                               later ("???" -> "{villain}") and the save keeps it.
+##   Proper names are never written out: text and speaker names say {role}
+##   and Names fills it in from data/names.json ("{military}" -> "the line").
 ##   data/dialogue/<id>.json     {"sequences": {key: [line, ...]}}
 ##       line: {"speaker", "text", "duration"?, "delay"?, "rename"?: {id: name},
 ##              "flag"?: name}
@@ -99,17 +101,17 @@ func rename(speaker_id: String, new_name: String) -> void:
 
 func speaker_name(speaker_id: String) -> String:
 	if _renamed.has(speaker_id):
-		return str(_renamed[speaker_id])
-	return str(_speakers.get(speaker_id, {}).get("name", speaker_id))
+		return Names.fill(str(_renamed[speaker_id]))
+	return Names.fill(str(_speakers.get(speaker_id, {}).get("name", speaker_id)))
 
 
 func speaker_color(speaker_id: String) -> Color:
 	return _speakers.get(speaker_id, {}).get("color", Color(0.78, 0.76, 0.72))
 
 
-## "[door slams] get DOWN" -> "get down"
+## "[door slams] get DOWN, {brother}" -> "get down, jamie"
 func clean(text: String) -> String:
-	var t := _tag_re.sub(text, "", true).strip_edges().to_lower()
+	var t := Names.fill(_tag_re.sub(text, "", true)).strip_edges().to_lower()
 	while t.contains("  "):
 		t = t.replace("  ", " ")
 	return t

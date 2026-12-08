@@ -1,4 +1,6 @@
-# HOLLOWAY: progress
+# hold my hand: progress
+
+(Working folder `holloway/`, the old title. The game is **hold my hand**.)
 
 ## Phase 1: structure, player, one zombie, test area. DONE (awaiting confirmation)
 
@@ -19,11 +21,11 @@
   - The night street: terraces, sodium lights, cars, doorways.
   - No. 14 in cross-section, enterable: front door, back door, cellar grate, stairs, ladder, two hiding spots, safe spot.
   - The back-garden route: ginnel gate, fences, the wall via the shed roof, the back door.
-- [x] Chapter 1 title card (black, white pixel text) → autosave → prologue captions from JSON, including the `???` → `holloway` rename.
+- [x] Chapter 1 title card (black, white pixel text) → autosave → prologue captions from JSON, including the `???` → villain rename (now `marsh`).
 - [x] Save/load:
   - Auto at chapter start, manual at safe spots (not while hunted).
   - Restores area, player, pickups, zombies, dropped items, flags and renames.
-- [x] Smoke test (`tests/smoke.tscn`), screenshots in `docs/screens/`. Now 42/42 with the art pass checks.
+- [x] Smoke test (`tests/smoke.tscn`), screenshots in `docs/screens/`. Now 44/44 (the art pass and the names checks).
 
 ### Changed after Phase 1
 - **The protagonist is not Mae: no name at all.**
@@ -46,36 +48,72 @@
     - Gardens: fences, shrubs, a gate post, a pole, with a cold moon rim.
   - Fixed: each sprite frame's feet outline used to bleed 1 to 2 px into the cell below, a stray line about 46 px above every pose.
 
-### Decisions for Phase 2 (from the steer)
-Full spec: `docs/phases/phase02_jamie.md`.
-- **Phase 2 is the real prologue, ch1 "jamie"**, 10 to 15 min. It ends on a **`HOLLOWAY`** title card, not "chapter two".
+### Decisions since the original brief (latest steer)
+Already done before this steer, so skipped: the Mae removal and `you` captions,
+Jamie's warm yellow, the whole Hazel Road art pass (point 4), and the guns
+rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
+
+**Names.** Every proper name is in `data/names.json`, keyed by role.
+- Dialogue, speakers and chapter titles write `{villain}`, `{military}` and so on; `Names.fill()` puts the name in.
+- The title screen, the window title and the title cards read from it.
+
+| Role | Name |
+|---|---|
+| game (always lowercase) | **hold my hand** |
+| tagline | *it's only a scratch.* |
+| villain | **commander marsh** (was Holloway); captioned `marsh` |
+| military | **the line** (was the Cordon) |
+| raiders | **the crossroads** (was the Free Roads), led by **rook** |
+| fenced town | **harrowfield** |
+| protagonist | unnamed: `you` |
+
+- `project.godot` `config/name`, the export product name, the title screen (title plus a dull red tagline), README, PROGRESS, CLAUDE.md and the docs are all renamed.
+- Folders and files are not renamed (`holloway/`, `user://` dir `holloway`, `build/holloway.exe`).
+
+**Phase 2 = the real prologue, ch1 "jamie"** (10 to 15 min). Full spec: `docs/phases/phase02_jamie.md`.
 - **Jamie (9):**
   - Your little brother: cheeky, chatty, scared but hiding it.
-  - His own small sprite with a too-big hoodie. Warm yellow captions.
-- **The companion system:**
+  - His own small sprite with an oversized hoodie. Warm yellow captions.
+- **The companion:**
   - He follows, catches up or teleports if stuck, hides when you hide, and goes quiet when you sneak.
-  - **Hold hand** (`e`): right behind you, no sprinting.
-  - Zombies never target him, except in scripted moments.
+  - Zombies ignore him outside scripted moments.
+  - **Hold hand** (`e`): right behind you, no sprint.
+  - Because it's the game's title, it has to feel good: its own hand-in-hand sprite pose for both of you, and a soft sound on take and let go.
 - **Beats:**
-  - (a) Inside No. 14: mum on a night shift not answering, his drawing, his bad megaphone impression, and the hide-and-seek he starts (the hiding tutorial).
-  - (b) The megaphone announces evacuation at the end of the road.
-  - (c) Sneaking down Hazel Road together; Jamie suggests the bottle for Mr Pryce; one back-garden detour.
-  - (d) Scripted: Pryce lunges, and Jamie shoves you clear and is scratched. `jamie: i'm fine. it's nothing.`
-  - (e) The floodlit checkpoint: a soldier finds it, and Holloway walks over.
-    - `jamie: i'm fine, i promise, don't.` is a **named line** (`ch01_jamie:last_line`), reused in ch6 and ch7.
-    - The player can't stop it: a hard cut to black, one gunshot. Soldiers hold you back as he drives off.
-  - (f) Alone on the empty road, the truck lights fading, then the `HOLLOWAY` card.
-- **Holloway's close-up**: a 1x pixel drawing with banded light, Night Shift ending style (adapting `ending_paint.py` and the banded `light()` shader).
+  - (a) Inside No. 14 at night: mum on a night shift not answering, his drawing, his bad megaphone impression, and the hide-and-seek he starts, which teaches hiding.
+  - (b) The line's megaphone announces evacuation at the end of the road.
+  - (c) Sneaking down Hazel Road together; Jamie suggests a bottle for Mr Pryce; one back-garden detour.
+  - (d) Scripted: Pryce lunges, Jamie shoves you clear and is scratched. `jamie: i'm fine. it's nothing.`
+  - (e) The floodlit checkpoint: a soldier finds the scratch, and Commander Marsh walks over.
+    - `jamie: i'm fine, i promise, don't.` is a **named line** (`ch01_jamie:last_line`), reused later.
+    - The player can't stop it. Marsh shoots him: a hard cut to black, one gunshot.
+    - Soldiers hold you back as he drives off.
+  - (f) You alone on the empty road, the truck lights fading, then the title card **`hold my hand`**, white lowercase on black.
+- **Marsh's close-up**: a 1x pixel drawing with banded light, Night Shift ending style.
 - **Guns:**
   - The player has none for most of the game: melee, sneak and throw.
-  - Guns belong to the Cordon and the Free Roads, and they're **very** loud: radius 900, carrying 80% into other lanes.
-  - A **pistol with one bullet** comes much later. Ammo is designed for it now: rounds per weapon, no reserve pool, a cartridge count shown only while aiming.
-- **Next:** Phase 2 waits for a go and answers to the spec's open questions: checkpoints, the megaphone rename, the drawing, the hide-and-seek direction, how unavoidable the scratch is, the chalk mark.
+  - Guns belong to the line and the crossroads, and they're **very** loud: radius 900, 80% into other lanes.
+  - One pistol with one bullet comes later. The ammo data and HUD are designed for it now: `rounds` per weapon, no reserve, cartridges shown only while aiming.
+
+**Open questions, settled with my recommended picks** (you said carry on; say if you want any changed):
+1. Hidden retry checkpoints before (c), (d) and (e). Dying reloads the last one.
+2. The megaphone voice is Marsh's. It stays `???` until he speaks in person at the checkpoint. Phase 1's TV rename is gone.
+3. The drawing: the three of you, with mum in her work uniform.
+4. Hide-and-seek runs one way: you hide, he seeks. It teaches hiding and holding your breath.
+5. The scratch: control locks for about a second as Pryce comes through a gate you couldn't have checked.
+6. No chalk mark for now.
 
 ### Known limits (fine for now, noted for later)
 - A zombie that's saved while its chunk is unloaded only reappears once that chunk streams in.
 - `tools/build_area.py` overwrites `areas/hazel_road/*.tscn`: edit the generator, not the scenes.
 - One zombie archetype (`zombie_a`), and no hordes yet. Noise already uses radii, so hordes can listen to the same signal.
 
-## Phase 2: Chapter 1 "jamie", the real prologue (SPECCED, not started)
+## Phase 2: Chapter 1 "jamie", the real prologue (IN PROGRESS)
 See `docs/phases/phase02_jamie.md` and the decisions above.
+
+- [ ] 2.1 Jamie: sprite, human base, shared LaneNav, the companion modes including hold hand, `HidingSpot.capacity`, zombies ignoring him
+- [ ] 2.2 Sequences: SequencePlayer and its step set, including `cut` and `title_card`
+- [ ] 2.3 The line: soldiers and Marsh, `weapons.json`, gunshot noise, vehicles and floodlights, scripted fire
+- [ ] 2.4 Marsh's close-up: `portraits.py` and the banded-light scene
+- [ ] 2.5 The level: the sandbox split off, Hazel Road rebuilt for (a) to (f), checkpoints
+- [ ] 2.6 The script: all the dialogue and sequences, and `tests/prologue.tscn`

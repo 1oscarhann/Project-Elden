@@ -1,14 +1,14 @@
 ; Engine configuration file.
-; HOLLOWAY. Started from a copy of Night Shift ("it's warm down here"):
+; hold my hand (working folder: holloway/). Started from a copy of Night Shift ("it's warm down here"):
 ; same 640x360 integer-scaled pixel setup, fonts, theme and render settings.
 
 config_version=5
 
 [application]
 
-config/name="HOLLOWAY"
+config/name="hold my hand"
 config/version="0.1"
-config/description="a 2d side-on zombie story. one long road out."
+config/description="it's only a scratch."
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://icon.svg"

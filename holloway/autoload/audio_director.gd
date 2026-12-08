@@ -1,5 +1,5 @@
 extends Node
-## AudioDirector (autoload). Kept from Night Shift, trimmed for HOLLOWAY.
+## AudioDirector (autoload). Kept from Night Shift, trimmed for hold my hand.
 ##
 ## A sound NAME maps to a list of variants. Recordings live in res://audio/
 ## (see FILES); every play picks one variant at random, never the same one twice
@@ -273,7 +273,7 @@ func _build_library() -> void:
 	_streams["exhale"] = _to_wav(_synth_exhale())
 	_streams["gasp"] = _to_wav(_synth_gasp())
 	_streams["heartbeat"] = _to_wav(_synth_heartbeat())
-	# New for HOLLOWAY.
+	# New for hold my hand.
 	_streams["glass"] = _to_wav(_synth_glass())
 	_streams["thud"] = _to_wav(_synth_thud())
 	_streams["swing"] = _to_wav(_synth_swing())

@@ -1,8 +1,11 @@
-# Night Shift → HOLLOWAY: what was kept, adapted and removed
+# Night Shift → hold my hand: what was kept, adapted and removed
+
+> The game was called HOLLOWAY when this audit was written; it's now **hold my hand**
+> (names in `data/names.json`). The working folder is still `holloway/`.
 
 Night Shift ("it's warm down here") was a single-location underground horror
 slice: a torch, one creature, a VHS tape layer and a set-piece ending.
-HOLLOWAY keeps its whole presentation stack and rebuilds the game layer on top
+hold my hand keeps its whole presentation stack and rebuilds the game layer on top
 of it for a side-on, streamed, multi-lane zombie story.
 
 ## Kept (as is, or near enough)
@@ -21,7 +24,7 @@ of it for a side-on, streamed, multi-lane zombie story.
 
 ## Adapted
 
-| Night Shift | HOLLOWAY | What changed |
+| Night Shift | hold my hand | What changed |
 |---|---|---|
 | `Settings` | `autoload/settings.gd` | new rebindable actions (sprint, crouch, jump, attack, aim), gamepad bindings saved, "finished the game" flag removed |
 | `AudioDirector` | `autoload/audio_director.gd` | buses renamed (Zombies, WorldZombies), new Muffled bus for sounds from another lane, per-lane reverb, new synths (glass, thud, swing, hit, door, land, pickup) |
@@ -37,13 +40,13 @@ of it for a side-on, streamed, multi-lane zombie story.
 | `pause_menu.gd`, `controls.gd` | same | save (safe spots only) / load entries, new control list |
 | `main.gd` | `scenes/main/main.gd` | chapter flow: title card → area streams in behind the black → autosave → intro captions |
 | `tools/art/player.py` | `tools/art/humans.py` | one body base for humans and zombies (only skin, clothes and pose change) |
-| `tools/art/palette.py` | same | new ramps: town at night, estates/back gardens, house interiors, countryside, the Cordon, Free Roads camps. Red stays the only saturated colour |
+| `tools/art/palette.py` | same | new ramps: town at night, estates/back gardens, house interiors, countryside, the line, the crossroads' camps. Red stays the only saturated colour |
 | `tools/art/tiles.py`, `props.py` | `street.py`, `garden.py`, `interior.py`, `props.py` | terraces, cars, streetlights, gardens, the No. 14 cross-section, bottles, bricks, blood |
-| `title.gd` | `scenes/title/` | HOLLOWAY title over a sodium-lit street |
+| `title.gd` | `scenes/title/` | the title (from names.json) over a sodium-lit street |
 
 ## Removed
 
-- **The torch** (`torch.gd`) and everything aimed by it. HOLLOWAY is lit by the world, not by the player.
+- **The torch** (`torch.gd`) and everything aimed by it. The game is lit by the world, not by the player.
 - **Night Shift's creatures** (cable creature, spider, ceiling arm, lure, water creature, wedged thing) and their procedural animation (`scripts/anim`: IK, verlet chains). The one zombie replaces them.
 - **Level scripts:**
   - `act0`, descent, flood and flood director
@@ -56,5 +59,5 @@ of it for a side-on, streamed, multi-lane zombie story.
 ## Why a subfolder
 
 This repo (Project-Elden) holds a different project at its root (the cozy
-island game, with its own CLAUDE.md). HOLLOWAY was built in `holloway/` so
+island game, with its own CLAUDE.md). The game was built in `holloway/` so
 nothing of that project was touched. Open `holloway/project.godot` in Godot.

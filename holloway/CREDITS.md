@@ -1,4 +1,4 @@
-# HOLLOWAY
+# hold my hand
 
 a game by [NAME]
 

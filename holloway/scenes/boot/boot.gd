@@ -16,6 +16,9 @@ var _brightness: BrightnessScreen
 
 
 func _ready() -> void:
+	# The window says the game's name from data/names.json (project.godot's
+	# config/name matches it, for the editor and exports).
+	DisplayServer.window_set_title(Names.of("game"))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
