@@ -1,0 +1,6 @@
+{
+	"_doc": "Guns, by id. Only the line and the crossroads carry them; you get one pistol with one bullet much later. noise: a NoiseManager kind (its radius and how far it carries through walls live there; gunshot = 900 px, 80% across lanes). rounds / max_rounds: what's loaded and what it holds. There is no reserve pool and no reloading from a stock: a gun has what it has. sound: the AudioDirector sound (gunshot = a random variant; a sequence can pass a fixed one, like gunshot_jamie). flash: muzzle flash brightness. muzzle: where the barrel ends, from the shooter's feet, facing right.",
+	"rifle": {"kind": "rifle", "noise": "gunshot", "damage": 100, "rounds": 30, "max_rounds": 30, "sound": "gunshot", "flash": 1.0, "muzzle": [18, -25]},
+	"sidearm": {"kind": "pistol", "noise": "gunshot", "damage": 100, "rounds": 8, "max_rounds": 8, "sound": "gunshot", "flash": 0.8, "muzzle": [19, -27]},
+	"pistol": {"kind": "pistol", "noise": "gunshot", "damage": 100, "rounds": 1, "max_rounds": 6, "sound": "gunshot", "flash": 0.8, "muzzle": [18, -26]}
+}

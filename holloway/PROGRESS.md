@@ -142,7 +142,31 @@ See `docs/phases/phase02_jamie.md` and the decisions above.
   - When a sequence ends it gives back control, the camera and Jamie (unless `"end": "keep"`).
   - You keep control unless a step takes it. Nothing saves while one plays.
   - Smoke test: 72 checks. `sandbox/demo` locks control, walks Jamie over to show his drawing, cuts to black, shows the card, then gives everything back.
-- [ ] 2.3 The line: soldiers and Marsh, `weapons.json`, gunshot noise, vehicles and floodlights, scripted fire
+- [x] 2.3 The line: soldiers and Marsh, `weapons.json`, gunshot noise, vehicles and floodlights, scripted fire
+  - **Soldiers and Marsh** are `Human`s (scripted only; no soldier AI until ch3), drawn on the shared rig in `tools/art/humans.py`:
+    - Soldiers (`soldier_a`, `soldier_b`: two faces): fatigues, webbing, a helmet, boots, the **red armband** on the near arm.
+      - Anims: idle and walk (rifle low), run, aim, `restrain` (holding you from behind), `push` (in front, holding you back), `inspect` (bent to a child's height), point.
+    - **Marsh**: a long greatcoat, black gloves, a peaked cap with a **red band**, grey at the temples, a lined face, a touch taller than everyone.
+      - Anims: idle and walk with his hands behind his back, aim (one-handed, arm straight out), fire (the kick), lower.
+      - His footsteps are their own sound (`marsh_step`, never varied), for ch7.
+  - **Guns are data**: `data/weapons.json` (rifle, sidearm, pistol) and `Weapon` (`scripts/core/weapon.gd`).
+    - A gun has `rounds` and `max_rounds` and **no reserve**. Your pistol, much later: `rounds: 1, max_rounds: 6`. Empty, it clicks.
+    - `Weapon.fire()`: the gunshot noise, the sound and a muzzle flash (a blink of hard white light with shadows).
+    - **`AmmoPips`**: only while aiming, tiny cartridges by the aim, one per round. Built and tested; nothing uses it until the pistol.
+  - **The gunshot**: noise radius 900, and **80% carries into other lanes** (`NoiseManager.CROSS`; everything else 40%).
+    - Zombies don't stop to listen: they **rush** at chase speed (`ZombieBrain.rush_to`), then look round. F3 shows "rush".
+    - Sounds: `gunshot` (4 variants) and **`gunshot_jamie`, one fixed sound** (its own seed, a longer echo down the street), for beat (e) and ch7.
+  - **Vehicles** (`scenes/vehicle/`, art in `tools/art/vehicles.py`): a boxy **patrol 4x4** and the **floodlight truck**.
+    - Every anchor (wheels, headlight, tail light, floodlight) is in `art/line/<kind>.json`, so the scene knows no pixels.
+    - Headlights are beam Lamps with shadows (and they count for stealth only in front). Tail lights are **red and unshaded**: the last colour in the dark.
+    - The truck's mast floodlight: hard white light and a pool on the road.
+    - Wheels turn, the body floats on its springs and shudders idling. A diesel loop, and the engine is a noise (380 px).
+    - `drive_to` (brakes onto its mark), `drive_off`, `fade_lights`.
+  - **Floodlight stand** (`scenes/world/floodlight.gd`): a tripod, a generator, hard white light, a wide pool.
+  - **Spawning is data** (`data/actors.json`).
+  - New steps: `spawn`, `despawn`, `vehicle`, `restrain`, `fire`.
+  - Also new sounds: `engine`, `megaphone_on` (for 2.6), `dry_fire`.
+  - Smoke test: 85 checks, screenshots 21 to 23. `sandbox/the_line` sets up a checkpoint, drives the truck up, walks Marsh over, holds you back, fires a warning shot, and drives off. Three test zombies listen: up the street and in the gardens they come running; one too far doesn't.
 - [ ] 2.4 Marsh's close-up: `portraits.py` and the banded-light scene
 - [ ] 2.5 The level: the sandbox split off, Hazel Road rebuilt for (a) to (f), checkpoints
 - [ ] 2.6 The script: all the dialogue and sequences, and `tests/prologue.tscn`

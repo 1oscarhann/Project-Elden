@@ -287,6 +287,8 @@ func _run() -> void:
 	p = await _companion(p)
 	# -- a scripted scene: control locked and back, Jamie driven, a cut, a card
 	await _sequence(p)
+	# -- the line: soldiers, Marsh, the truck, a gunshot every zombie hears
+	await _the_line(p)
 
 	# -- debug view, back on the street, it chasing
 	p.teleport(Vector2(1700, 0))
@@ -484,6 +486,94 @@ func _sequence(p: Player) -> void:
 	await _until(func(): return not seq.is_playing(), 10.0)
 	_check(not seq.is_playing() and p.control, "it ends and you get control back")
 	_check(ChapterManager.has_flag("demo_seen") and jb.is_holding(), "its flag is set, and jamie's hand is back in yours")
+
+
+func _the_line(p: Player) -> void:
+	var main := get_tree().current_scene
+	var seq: SequencePlayer = main.sequences
+	main.despawn_companion()
+	CaptionManager.clear()
+	# The numbers: a gunshot carries 80% of its 900 px through walls; glass 40%.
+	var shot := NoiseManager.make(Vector2(5000, 0), "gunshot")
+	var glass := NoiseManager.make(Vector2(5000, 0), "glass")
+	_check(NoiseManager.loudness_at(shot, Vector2(5600, -1000)) > 0.1 and NoiseManager.loudness_at(glass, Vector2(5600, -1000)) == 0.0,
+			"a gunshot goes through walls (600 px into the gardens: %.2f), glass doesn't" % NoiseManager.loudness_at(shot, Vector2(5600, -1000)))
+	_check(not Weapon.make("pistol").is_empty() and Weapon.make("pistol").rounds == 1 and Weapon.make("pistol").max_rounds == 6,
+			"your pistol, for later: one bullet in a gun that holds six")
+	# Ammo pips: one cartridge for one bullet; fire it and it just clicks.
+	var pistol := Weapon.make("pistol")
+	var pips := AmmoPips.new()
+	p.add_child(pips)
+	pips.position = Vector2(16, -30)
+	pips.show_for(pistol)
+	var one := pips.shown()
+	var fired := pistol.fire(p)
+	pips.show_for(pistol)
+	var clicked := not pistol.fire(p)
+	_check(one == 1 and fired and clicked and pips.shown() == 0 and _noise_kinds().has("dry_fire"),
+			"aiming shows one cartridge for one bullet; fired, it's gone, and it clicks (%d)" % one)
+	pips.queue_free()
+	# The stage: you at 600 on the street. Pryce sits this one out; three test
+	# zombies listen: one up the street, one in the gardens, one too far.
+	p.teleport(Vector2(600, 0))
+	p.set_facing(1)
+	var pryce := _zombie()
+	if pryce:
+		pryce.process_mode = Node.PROCESS_MODE_DISABLED
+	var zs := []
+	for at in [Vector2(260, 0), Vector2(1100, -1000), Vector2(2300, 0)]:
+		var z: Zombie = load("res://scenes/zombie/zombie.tscn").instantiate()
+		main.area.add_child(z)
+		z.place(at)
+		z.home = at
+		z.set_facing(1)
+		zs.append(z)
+	await _wait(0.4)
+	seq.play("sandbox/the_line")
+	await _until(func(): return ChapterManager.has_flag("line_truck_here"), 20.0)
+	var truck: Vehicle = seq.actor("truck")
+	_check(truck != null and absf(truck.global_position.x - 850.0) < 2.0 and truck.speed == 0.0,
+			"the truck drives up and stops on its mark (x %.0f)" % (truck.global_position.x if truck else -1.0))
+	_check(_noise_kinds().has("engine"), "its engine is a noise zombies hear")
+	var marsh: Human = seq.actor("marsh")
+	await _until(func(): return ChapterManager.has_flag("line_aiming"), 20.0)
+	_check(marsh != null and marsh.visual.anim == "aim" and marsh.weapon != null and marsh.weapon.rounds == 8,
+			"marsh walks over and draws his sidearm (%s)" % (marsh.visual.anim if marsh else "none"))
+	var sa: Human = seq.actor("soldier_a")
+	var sb: Human = seq.actor("soldier_b")
+	_check(p.visual.anim == "reach_out" and not p.control and sa.visual.anim == "restrain" and sb.visual.anim == "push",
+			"two soldiers hold you back (%s, %s, %s)" % [p.visual.anim, sa.visual.anim, sb.visual.anim])
+	await _wait(0.6)
+	await _shot("21_the_line")
+	await _until(func(): return _noise_kinds().has("gunshot"), 5.0)
+	await _shot("22_gunshot")
+	_check(marsh.weapon.rounds == 7 and get_tree().current_scene.find_children("", "MuzzleFlash", true, false).size() > 0,
+			"he fires: a round gone, a muzzle flash")
+	await _wait(0.1)
+	var near: Zombie = zs[0]
+	var garden: Zombie = zs[1]
+	var far: Zombie = zs[2]
+	_check(near.brain.is_rushing() and garden.brain.is_rushing() and not far.brain.is_rushing(),
+			"every zombie in range comes, through walls too; one too far doesn't (%s, %s, %s)" % [
+				near.brain.state_name(), garden.brain.state_name(), far.brain.state_name()])
+	await _wait(1.2)
+	_check(absf(near.velocity.x) > Zombie.WALK + 10.0 and near.visual.anim == "lurch",
+			"and it comes at a run, not a walk (%.0f px/s, %s)" % [absf(near.velocity.x), near.visual.anim])
+	for z in zs:
+		z.queue_free()
+	await _until(func(): return ChapterManager.has_flag("line_driving_off"), 25.0)
+	var x0 := truck.global_position.x
+	await _wait(2.0)
+	await _shot("23_truck_drives_off")
+	_check(truck.global_position.x < x0 - 60.0 and absf(truck.speed) > 30.0 and seq.actor("marsh") == null,
+			"marsh gets in, and the truck drives off (%.0f px)" % (truck.global_position.x - x0))
+	await _until(func(): return not seq.is_playing(), 10.0)
+	_check(not seq.is_playing() and p.control and p.visual.anim != "reach_out", "it ends: they let go and you have control")
+	await seq.run_step({"do": "despawn", "all": true})
+	await _wait(0.1)
+	_check(seq.actor("truck") == null and seq.actor("flood") == null, "despawn takes them all away")
+	if pryce:
+		pryce.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 # ------------------------------------------------------------------ helpers

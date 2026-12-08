@@ -1,0 +1,9 @@
+{
+	"_doc": "What a sequence can spawn: {\"do\": \"spawn\", \"what\": <id>, \"as\": <name>, \"at\": <place>}. scene: the scene to instance (or script: a Node2D script). set: properties set before it enters the world. road: true puts it on the road line (Vehicle.ROAD_Y below the lane's floor) instead of on the floor.",
+	"soldier_a": {"scene": "res://scenes/human/human.tscn", "set": {"sheet": "soldier_a", "step_noise": 1.0, "step_volume": 0.0, "weapon_id": "rifle"}},
+	"soldier_b": {"scene": "res://scenes/human/human.tscn", "set": {"sheet": "soldier_b", "step_noise": 1.0, "step_volume": 0.0, "weapon_id": "rifle"}},
+	"marsh": {"scene": "res://scenes/human/human.tscn", "set": {"sheet": "marsh", "step_noise": 1.0, "step_sound": "marsh_step", "step_volume": 6.0, "step_jitter": 0.0, "weapon_id": "sidearm"}},
+	"truck": {"scene": "res://scenes/vehicle/vehicle.tscn", "set": {"kind": "truck"}, "road": true},
+	"patrol": {"scene": "res://scenes/vehicle/vehicle.tscn", "set": {"kind": "patrol"}, "road": true},
+	"floodlight": {"script": "res://scenes/world/floodlight.gd"}
+}

@@ -119,7 +119,7 @@ mark on the truck's door. That seeds ch8's tally board.
 - **Soldiers and Marsh** are human actors and scripted only. No soldier AI yet (that's ch3).
   - Fatigues ramp and a **red armband** (red: the one saturated colour).
   - Marsh: long coat, peaked cap, sidearm. His silhouette has to be readable at a glance.
-- **Weapons as data** (`data/weapons.json`): kind, noise, radius, damage, `rounds`, `max_rounds`, sound.
+- **Weapons as data** (`data/weapons.json`): kind, noise, damage, `rounds`, `max_rounds`, sound, muzzle. The noise names a `NoiseManager` kind, so the radius lives in one place (an optional `radius` overrides it).
   - **Gunshot noise: radius 900, and it carries into other lanes at 80%** (the default is 40%). A gunshot goes through walls.
   - Zombies treat it as a chase-level alert: they come running, not "go and look".
   - The fixed `gunshot_jamie` sound, plus a variant set for everything else.
@@ -127,7 +127,7 @@ mark on the truck's door. That seeds ch8's tally board.
   - A weapon holds a `rounds` count, with **no reserve pool**, so "one pistol, one bullet" is simply `rounds: 1, max_rounds: 6`.
   - No persistent HUD. While you hold a gun and aim, the rounds show as tiny pixel cartridges by the aim arc. With one bullet, that's one cartridge. With none, the gun just clicks.
   - Phase 2 builds the data and the NPC firing only. The player gets no gun.
-- **Vehicles** (`scenes/vehicle/`, art in `tools/art/vehicles.py`): the Land Rover and the floodlight truck.
+- **Vehicles** (`scenes/vehicle/`, art in `tools/art/vehicles.py`): a boxy patrol 4x4 (generic, no real make) and the floodlight truck.
   - Headlights are Lamps with shadows; the floodlight is a strong white Lamp.
   - **Red tail lights.** In (f) they're the last colour on screen as they fade.
   - The engine is a noise source (radius 380). Vehicles drive along x via the `vehicle` step.

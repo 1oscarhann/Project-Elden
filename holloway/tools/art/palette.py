@@ -1,7 +1,7 @@
 """hold my hand colour ramps, dark -> light.
 
 The rule: everything is muted and desaturated EXCEPT red. Red is the only
-saturated colour in the game (blood, wounds, Cordon armbands), so it always
+saturated colour in the game (blood, wounds, the line's armbands), so it always
 reads as wrong. Lights (sodium, firelight, floodlights) are warm or cold but
 never loud; the post_fx shader keeps red and pulls the rest further down.
 
@@ -93,15 +93,18 @@ MUD = Ramp((17, 14, 11), (25, 20, 15), (35, 28, 21), (46, 38, 28))
 DRYSTONE = Ramp((30, 31, 29), (42, 43, 40), (55, 55, 51), (69, 69, 64))
 COUNTRY_SKY = Ramp((7, 8, 10), (10, 12, 15), (14, 16, 20), (19, 22, 27))
 
-# ------------------------------------------------------------- the Cordon
+# ------------------------------------------------------------- the line
 STEEL = Ramp((15, 18, 22), (23, 28, 34), (33, 40, 47), (46, 55, 63), (64, 74, 83), (88, 98, 106))
 FLOOD_WHITE = Ramp((140, 148, 154), (184, 192, 196), (222, 228, 230))
 CHAINLINK = Ramp((36, 41, 46), (58, 65, 72), (84, 92, 98))
 BARRIER = Ramp((44, 46, 46), (60, 62, 60), (78, 80, 76), (96, 97, 92))
 FATIGUES = Ramp((21, 24, 24), (30, 34, 33), (40, 45, 43), (52, 57, 54))
 ARMBAND = RED
+# The line's vehicles: flat olive drab gone grey with dust, matt, unlit.
+LINE_PAINT = Ramp((20, 23, 20), (28, 32, 28), (38, 43, 37), (50, 56, 48), (64, 70, 60))
+LENS = Ramp((90, 94, 92), (150, 152, 144), (214, 212, 196))
 
-# ---------------------------------------------------- Free Roads camps
+# ---------------------------------------------------- the crossroads' camps
 RUST = Ramp((30, 18, 13), (45, 27, 18), (62, 37, 25), (80, 51, 34), (96, 64, 43))
 SCRAP_WOOD = Ramp((22, 18, 15), (32, 27, 21), (44, 36, 28), (57, 47, 36))
 FIRELIGHT = Ramp((66, 32, 14), (112, 58, 24), (160, 94, 42), (204, 142, 76))
@@ -137,3 +140,16 @@ SHIRT_TORN = [(36, 38, 36), (50, 52, 48), (66, 68, 62), (80, 82, 75)]   # a zomb
 TROUSERS_TORN = [(22, 22, 24), (32, 32, 34), (44, 44, 46)]
 SHOE_OLD = [(14, 13, 12), (26, 24, 22), (40, 37, 34)]
 PIPE = [(34, 36, 38), (60, 63, 64), (96, 98, 96)]
+# The line: soldiers in fatigues and helmets, a red armband (the line's only
+# colour). Marsh: a long dark greatcoat, black gloves, a peaked cap with a red
+# band, older paler skin. Guns are near-black gunmetal.
+FATIGUE_TOP = [(27, 31, 28), (37, 42, 38), (49, 55, 50), (63, 69, 62)]
+FATIGUE_LEGS = [(23, 26, 24), (33, 37, 34), (45, 49, 45)]
+HELMET = [(24, 27, 25), (37, 41, 37), (54, 58, 52)]
+BOOTS = [(11, 11, 11), (21, 21, 21), (35, 34, 33)]
+MARSH_SKIN = [(112, 100, 94), (148, 136, 128), (178, 168, 160)]
+MARSH_COAT = [(17, 18, 19), (26, 27, 29), (37, 38, 40), (51, 52, 54)]
+MARSH_TROUSERS = [(15, 16, 17), (23, 24, 26), (33, 34, 36)]
+CAP = [(14, 15, 16), (25, 26, 28), (39, 40, 42)]
+GLOVES = [(10, 10, 10), (18, 18, 18), (30, 30, 30)]
+GUNMETAL = [(12, 13, 14), (24, 26, 28), (42, 45, 48)]

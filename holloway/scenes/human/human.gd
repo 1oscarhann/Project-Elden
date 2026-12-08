@@ -1,6 +1,6 @@
 class_name Human
 extends CharacterBody2D
-## A person who isn't you: Jamie, and later the line's soldiers and Marsh.
+## A person who isn't you: Jamie, the line's soldiers, Marsh.
 ## Only the body: gravity, walking along x, facing, the sprite sheet and
 ## footsteps. Something else drives it, a Companion brain or a sequence step,
 ## by calling move_to / halt / place / hold_anim.
@@ -23,6 +23,14 @@ const STRIDE := {"sneak": 14.0, "walk": 18.0, "sprint": 26.0}
 @export var step_noise := 0.7
 ## Footstep volume in dB, on top of the gait's.
 @export var step_volume := -4.0
+## The footstep sound ("marsh_step": his are his own, and never vary).
+@export var step_sound := "step"
+@export var step_jitter := 0.15
+## A gun they carry (data/weapons.json id), "" for none. The line's soldiers
+## carry rifles, Marsh a sidearm. Only sequences fire them.
+@export var weapon_id := ""
+
+var weapon: Weapon = null
 
 var facing := 1
 var lane := Lanes.STREET
@@ -49,6 +57,8 @@ var _drop_t := 0.0
 func _ready() -> void:
 	visual.set_sheet(sheet)
 	lane = Lanes.of(global_position.y)
+	if weapon_id != "":
+		weapon = Weapon.make(weapon_id)
 
 
 func _physics_process(delta: float) -> void:
@@ -155,7 +165,7 @@ func _steps(_delta: float) -> void:
 		var kind := "step_" + g
 		NoiseManager.make(global_position, kind, float(NoiseManager.RADIUS.get(kind, 70.0)) * step_noise, self)
 		var vol := {"sneak": -28.0, "walk": -18.0, "sprint": -10.0}
-		AudioDirector.play_at("step", global_position, float(vol.get(g, -18.0)) + step_volume, 0.15)
+		AudioDirector.play_at(step_sound, global_position, float(vol.get(g, -18.0)) + step_volume, step_jitter)
 
 
 func _animate() -> void:

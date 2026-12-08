@@ -284,8 +284,20 @@ func _build_library() -> void:
 	# Holding Jamie's hand: the game's title, so it gets its own soft sound.
 	_streams["hand_take"] = _to_wav(_synth_hand(true))
 	_streams["hand_let"] = _to_wav(_synth_hand(false))
+	# The line. Marsh's footsteps are their own sound (ch7 brings them back).
+	_streams["engine"] = _to_wav(_synth_engine(), true)
+	_streams["marsh_step"] = _to_wav(_synth_marsh_step())
+	_streams["megaphone_on"] = _to_wav(_synth_megaphone_on())
+	_streams["dry_fire"] = _to_wav(_synth_dry_fire())
+	# THE gunshot (beat e). One fixed sound, never a variant: it comes back.
+	_streams["gunshot_jamie"] = _to_wav(_synth_gunshot(1414, 1.0))
 	for k in _streams:
 		_streams[k] = [_streams[k]]
+	# Every other gunshot: a few variants, never the same one twice running.
+	var shots := []
+	for seed in [201, 202, 203, 204]:
+		shots.append(_to_wav(_synth_gunshot(seed, 0.6)))
+	_streams["gunshot"] = shots
 
 
 # --------------------------------------------------------------------- synthesis
@@ -368,6 +380,131 @@ func _synth_door() -> PackedFloat32Array:
 
 func _noise() -> float:
 	return _rng.randf_range(-1.0, 1.0)
+
+
+## A gunshot in a street: a crack, a low boom that drops, the body of it, and
+## the slap back off the houses (echo: 0..1, how long the street rings). Its
+## own seeded generator, so the same seed is the same shot every launch.
+func _synth_gunshot(seed: int, echo: float) -> PackedFloat32Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = seed
+	var dur := 0.7 + echo * 1.1
+	var dry := _buffer(0.5)
+	var lp := 0.0
+	var lp2 := 0.0
+	var phase := 0.0
+	var boom_hz := r.randf_range(95.0, 125.0)
+	var body_k := r.randf_range(0.10, 0.16)
+	for i in dry.size():
+		var t := float(i) / RATE
+		var n := r.randf_range(-1.0, 1.0)
+		lp += (n - lp) * body_k
+		lp2 += (lp - lp2) * 0.04
+		var crack := n * exp(-t * 900.0) * 1.4
+		phase += lerpf(boom_hz, 38.0, minf(1.0, t / 0.18)) / RATE
+		var boom := sin(TAU * phase) * exp(-t * 11.0) * 0.9
+		var body := lp * exp(-t * 16.0) * 1.6 + lp2 * exp(-t * 6.0) * 1.2
+		dry[i] = crack + boom + body
+	var s := _buffer(dur)
+	for i in dry.size():
+		s[i] = dry[i]
+	# Reflections: each later, duller and quieter, a touch of random in when.
+	var slaps := [[0.09, 0.42], [0.21, 0.3], [0.38, 0.2], [0.62, 0.12], [0.95, 0.07]]
+	for sl in slaps:
+		var at := int((float(sl[0]) * (0.6 + echo * 0.6) + r.randf_range(-0.01, 0.01)) * RATE)
+		var g: float = float(sl[1]) * (0.5 + echo * 0.5)
+		var f := 0.0
+		for i in dry.size():
+			var j := at + i
+			if j >= s.size():
+				break
+			f += (dry[i] - f) * 0.08            # the far walls eat the top end
+			s[j] += f * g
+	# A low roll under it all, dying away.
+	var roll := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		roll += (r.randf_range(-1.0, 1.0) - roll) * 0.006
+		s[i] += roll * 2.2 * exp(-t * (3.0 - echo * 1.4)) * minf(1.0, t / 0.03)
+	var peak := 0.0
+	for v in s:
+		peak = maxf(peak, absf(v))
+	for i in s.size():
+		s[i] = s[i] / maxf(peak, 0.001) * 0.95
+	return s
+
+
+## A diesel idling, 2 s seamless loop: a 26 Hz firing pulse (whole cycles in
+## 2 s) and its harmonics, a mechanical rattle riding on it. The ends are
+## crossfaded so the noise in it doesn't click at the seam.
+func _synth_engine() -> PackedFloat32Array:
+	var n := int(RATE * 2.0)
+	var m := int(RATE * 0.25)
+	var b := PackedFloat32Array()
+	b.resize(n + m)
+	var lp := 0.0
+	for i in b.size():
+		var t := float(i) / RATE
+		var fire := 0.6 + 0.4 * sin(TAU * 26.0 * t)
+		lp += (_noise() - lp) * 0.08
+		b[i] = (sin(TAU * 26.0 * t) * 0.35 + sin(TAU * 52.0 * t) * 0.25 + sin(TAU * 78.0 * t) * 0.12
+				+ sin(TAU * 130.0 * t) * 0.05 + lp * 0.9) * fire * 0.8
+	var s := _buffer(2.0)
+	for i in n:
+		s[i] = b[i]
+	for i in m:
+		var k := float(i) / m
+		s[i] = b[i] * k + b[n + i] * (1.0 - k)
+	return s
+
+
+## Marsh's footstep: a hard boot heel on tarmac. A sharp click, a low knock,
+## the leather, and a short ring off the houses. Measured; never hurried.
+func _synth_marsh_step() -> PackedFloat32Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = 77
+	var s := _buffer(0.45)
+	var lp := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		var n := r.randf_range(-1.0, 1.0)
+		lp += (n - lp) * 0.2
+		var click := (sin(TAU * 1850.0 * t) * 0.5 + n * 0.5) * exp(-t * 260.0) * 0.9
+		var knock := sin(TAU * 72.0 * t) * exp(-t * 38.0) * 0.8
+		var scuff := lp * exp(-t * 30.0) * 0.7
+		s[i] = click + knock + scuff
+	# The ring: one soft reflection.
+	var d := int(0.085 * RATE)
+	for i in range(s.size() - 1, d - 1, -1):
+		s[i] += s[i - d] * 0.25
+	return s
+
+
+## A megaphone switched on: the switch, a hiss, a whine of feedback that
+## swells and is cut.
+func _synth_megaphone_on() -> PackedFloat32Array:
+	var s := _buffer(0.6)
+	var phase := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		var click := _noise() * exp(-t * 400.0) * 0.8
+		var hiss := _noise() * 0.06 * minf(1.0, t / 0.05)
+		phase += (2150.0 + sin(t * 31.0) * 25.0) / RATE
+		var swell := clampf((t - 0.08) / 0.35, 0.0, 1.0)
+		var whine := sin(TAU * phase) * swell * swell * 0.45 if t < 0.48 else 0.0
+		s[i] = click + hiss + whine
+	return s
+
+
+## An empty gun: the hammer falls on nothing. Two small metal clicks.
+func _synth_dry_fire() -> PackedFloat32Array:
+	var s := _buffer(0.12)
+	for i in s.size():
+		var t := float(i) / RATE
+		var a := exp(-t * 500.0)
+		var b := exp(-maxf(0.0, t - 0.03) * 600.0) * (1.0 if t >= 0.03 else 0.0)
+		s[i] = (sin(TAU * 3200.0 * t) * 0.6 + _noise() * 0.4) * (a + b * 0.7) * 0.7
+	return s
 
 
 func _buffer(seconds: float) -> PackedFloat32Array:

@@ -64,7 +64,7 @@ The street wakes up to the line's megaphone (`???`). Home is No. 14.
 godot --headless --path holloway res://tests/smoke.tscn
 ```
 
-It runs 44 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, and the back door.
+It runs 85 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, and the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at).
 
 Without `--headless` it also writes the screenshots in `docs/screens/`.
 

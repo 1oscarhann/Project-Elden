@@ -1,5 +1,5 @@
-"""The human body base. The player, Jamie, every zombie (and, later, the line,
-the crossroads, Tash) are drawn by the SAME rig: a posed skeleton with
+"""The human body base. The player, Jamie, every zombie, the line's soldiers
+and Marsh (and, later, the crossroads, Tash) are drawn by the SAME rig: a posed skeleton with
 two-bone IK legs and arms, a shaded torso and a head. Only the LOOK changes:
 skin, hair, clothes, tears, blood and posture.
 
@@ -80,8 +80,14 @@ class Look:
     """Everything about how a body is dressed. Colours are 3-4 tone lists."""
 
     def __init__(self, skin, hair, hair_style, top, top_style, legs, shoes,
-                 torn=0.0, blood=0.0, seed=1, outline=P.OUTLINE, size=1.0):
+                 torn=0.0, blood=0.0, seed=1, outline=P.OUTLINE, size=1.0,
+                 hat=None, hands=None, long_sleeves=False, armband=False, boots=False, lined=False):
         self.size = size
+        # The line's kit: hat = the helmet / cap ramp, hands = gloves (None:
+        # skin), long sleeves to the wrist, the red armband on the near arm,
+        # boots, and lines on an older face.
+        self.hat, self.hands = hat, hands
+        self.long_sleeves, self.armband, self.boots, self.lined = long_sleeves, armband, boots, lined
         self.skin, self.hair, self.hair_style = skin, hair, hair_style
         self.top, self.top_style = top, top_style
         self.legs, self.shoes = legs, shoes
@@ -100,11 +106,25 @@ JAMIE_HOOD = Look(P.SKIN[0], P.HAIR["player"], "hood", P.JAMIE_HOODIE, "big_hood
                   P.KID_TRAINERS, seed=9, size=0.72)
 ZOMBIE_A = Look(P.ZOMBIE_SKIN[0], P.HAIR["zombie"], "messy", P.SHIRT_TORN, "shirt",
                 P.TROUSERS_TORN, P.SHOE_OLD, torn=0.35, blood=0.6, seed=7)
+# The line. Soldiers: fatigues, a helmet, webbing, boots, a red armband (the
+# only colour on them). Two faces so a checkpoint isn't clones.
+SOLDIER_A = Look(P.SKIN[1], P.HAIR["dark"], "helmet", P.FATIGUE_TOP, "fatigues", P.FATIGUE_LEGS,
+                 P.BOOTS, seed=21, hat=P.HELMET, long_sleeves=True, armband=True, boots=True)
+SOLDIER_B = Look(P.SKIN[2], P.HAIR["dark"], "helmet", P.FATIGUE_TOP, "fatigues", P.FATIGUE_LEGS,
+                 P.BOOTS, seed=22, hat=P.HELMET, long_sleeves=True, armband=True, boots=True)
+# Commander Marsh: a long dark greatcoat to the knees, black gloves, a peaked
+# cap with a red band, grey at the temples. Tall and straight. His silhouette
+# (cap peak + coat skirt) reads at a glance against the floodlights.
+MARSH = Look(P.MARSH_SKIN, P.HAIR["grey"], "cap", P.MARSH_COAT, "coat", P.MARSH_TROUSERS, P.BOOTS,
+             seed=31, hat=P.CAP, hands=P.GLOVES, long_sleeves=True, boots=True, lined=True, size=1.05)
 
 
 # ------------------------------------------------------------------ drawing
-def _shoe(cv, foot, cols, flat=True, small=False):
+def _shoe(cv, foot, cols, flat=True, small=False, boots=False):
     x, y = int(round(foot[0])), int(round(foot[1]))
+    if boots:
+        cv.rect(x - 2, y - 4, 4, 2, cols[1], 0.62)        # the boot's upper, over the ankle
+        cv.px(x + 1, y - 4, cols[2], 0.7)
     if small:
         cv.rect(x - 1, y - 1, 4, 1, cols[1], 0.65)
         cv.rect(x - 1, y, 4, 1, cols[2], 0.35)
@@ -120,14 +140,19 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
     """Shoulders to hips. lean: x offset of the shoulders over the hip."""
     T = look.top
     big = look.top_style == "big_hoodie"
+    coat = look.top_style == "coat"
     hy, ty = int(round(hip[1])), int(round(top))
     hx = hip[0]
     # An oversized hoodie hangs past the hips and flares a little at the hem.
-    hem = hy + (2 if big else 0)
+    # A greatcoat hangs to the knees and flares more.
+    hem = hy + (2 if big else (9 if coat else 0))
     for y in range(ty, hem + 1):
         k = min(1.0, (y - ty) / max(1, hy - ty))
         cx = hx + lean * (1 - k)
-        w = (9 if y < hem - 1 else 10) if big else (10 if k < 0.35 else 9)
+        if coat:
+            w = 10 if y <= hy else 10 + min(3, (y - hy) // 3)
+        else:
+            w = (9 if y < hem - 1 else 10) if big else (10 if k < 0.35 else 9)
         x0 = int(round(cx - w / 2.0))
         for x in range(x0, x0 + w):
             col = T[2]
@@ -150,6 +175,26 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
                     col = T[0]                               # buttons
                 if y >= hy - 1:
                     col = look.legs[0]                       # belt line
+            elif look.top_style == "fatigues":
+                if ty + 2 <= y <= ty + 4 and x0 + w - 5 <= x <= x0 + w - 3:
+                    col = T[3] if y == ty + 2 else T[1]      # a chest pocket, the flap catching light
+                if y >= hy - 1:
+                    col = T[0]                               # webbing belt
+                    if x == x0 + w - 3:
+                        col = T[3]                           # the buckle
+                elif hy - 4 <= y < hy - 1 and x0 + w - 4 <= x <= x0 + w - 3:
+                    col = T[1]                               # a pouch on the belt
+            elif coat:
+                if x >= x0 + w - 2 and y > ty + 1:
+                    col = T[3] if y <= hy - 2 else T[2]      # the front edge, the light on it
+                if y <= hy - 3 and x in (x0 + w - 4, x0 + w - 2) and (y - ty) % 3 == 2:
+                    col = T[0]                               # double-breasted: two rows of buttons
+                if y in (hy - 2, hy - 1):
+                    col = T[0] if x != x0 + w - 3 else T[3]  # the belt, a buckle
+                if y > hy and x == x0 + w - 3:
+                    col = T[0]                               # where the skirt opens
+                if y == hem:
+                    col = T[0]                               # the hem, in shadow
             if look.torn > 0 and rng.random() < look.torn * 0.12 and 0 < x - x0 < w - 1:
                 col = look.skin[0]                           # a hole showing skin
             cv.px(x + ox, y + oy, col, 0.82)
@@ -167,6 +212,13 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
         cv.px(sx + ox + 7, ty + oy + 4, T[3], 0.95)
     elif look.top_style == "shirt":
         cv.rect(sx + ox + 4, ty + oy, 4, 1, T[3], 0.9)         # collar
+    elif look.top_style == "fatigues":
+        cv.rect(sx + ox + 4, ty + oy, 4, 1, T[3], 0.9)         # collar
+        cv.rect(sx + ox + 1, ty + oy, 3, 1, T[0], 0.9)         # webbing over the shoulder
+    elif coat:
+        cv.rect(sx + ox + 5, ty + oy - 2, 3, 3, T[2], 0.95)    # the collar turned up
+        cv.px(sx + ox + 7, ty + oy - 2, T[3], 0.95)
+        cv.rect(sx + ox + 1, ty + oy, 4, 1, T[3], 0.9)         # an epaulette
     if look.torn > 0:
         # Ragged hem: bites out of the bottom edge.
         for x in range(sx, sx + 10):
@@ -203,6 +255,9 @@ def _head(cv, look, top, cx, ox, oy, tilt=0, mouth_open=False, hair_swing=0):
         cv.px(x0 + 6, y0 + 9, P.RED[1], 0.7)              # chin
         cv.px(x0 + 5, y0 + 10, P.RED[0], 0.7)
     cv.rect(x0 + 2, y0 + 10, 3, 1, S[0], 0.6)              # neck
+    if look.lined:
+        cv.px(x0 + 5, y0 + 7, S[0], 0.6)                  # a hard line down from the nose
+        cv.px(x0 + 4, y0 + 5, S[0], 0.6)                  # crow's feet
     # Hair.
     if look.hair_style == "ponytail":
         cv.rect(x0 - 1, y0, 8, 3, H[1], 0.9)
@@ -251,6 +306,48 @@ def _head(cv, look, top, cx, ox, oy, tilt=0, mouth_open=False, hair_swing=0):
             if y >= y0:
                 cv.px(front + 1, y, T[3], 0.95)     # the rim
         cv.px(x0 + 4, y0 + 3, H[1], 0.9)            # fringe poking out
+    elif look.hair_style == "helmet":
+        # A combat helmet: a dome down to the brow at the front and over the
+        # ears at the back, a lip all round, a chin strap. Dark hair under it.
+        M = look.hat
+        cv.rect(x0 - 1, y0 + 3, 2, 2, H[1], 0.9)            # hair at the nape
+        rows = {y0 - 2: (x0 + 1, x0 + 5), y0 - 1: (x0 - 1, x0 + 7), y0: (x0 - 2, x0 + 8),
+                y0 + 1: (x0 - 2, x0 + 8), y0 + 2: (x0 - 2, x0 + 8), y0 + 3: (x0 - 3, x0 + 9)}
+        for y, (a, b) in rows.items():
+            for x in range(a, b + 1):
+                col = M[1]
+                if x <= a + 1:
+                    col = M[0]                               # the far side
+                elif y <= y0 and x >= b - 3:
+                    col = M[2]                               # lit from above and in front
+                if y == y0 + 3:
+                    col = M[0] if x < x0 + 6 else M[1]       # the lip
+                cv.px(x, y, col, 0.95 - (y - y0 + 2) * 0.03)
+        cv.px(x0 + 2, y0 - 1, M[0], 0.9)                    # the net cover, a few knots
+        cv.px(x0 + 5, y0 + 1, M[0], 0.9)
+        for y in range(y0 + 4, y0 + 10):
+            cv.px(x0 + 3, y, M[0], 0.6)                     # the chin strap
+    elif look.hair_style == "cap":
+        # A peaked officer's cap: crown tipped up at the front, a red band,
+        # a black glossy peak that shades his eyes. Grey hair cropped under it.
+        C = look.hat
+        cv.rect(x0 - 1, y0 + 2, 2, 4, H[1], 0.9)            # grey at the back
+        cv.px(x0 + 2, y0 + 4, H[2], 0.9)                    # and the temple
+        cv.px(x0 + 2, y0 + 5, H[1], 0.9)
+        for x in range(x0 + 1, x0 + 9):
+            cv.px(x, y0 - 2, C[2] if x > x0 + 4 else C[1], 0.97)   # the crown's top
+        for x in range(x0 - 1, x0 + 9):
+            cv.px(x, y0 - 1, C[0] if x < x0 + 1 else C[1], 0.95)
+        for x in range(x0 - 1, x0 + 8):
+            cv.px(x, y0, C[0] if x < x0 + 1 else C[1], 0.93)
+        for x in range(x0 - 1, x0 + 8):
+            cv.px(x, y0 + 1, P.RED[0] if x < x0 + 2 else P.RED[1], 0.92)   # the red band
+        cv.px(x0 + 5, y0 - 1, (120, 118, 110), 0.97)        # the badge
+        for x in range(x0 + 3, x0 + 10):
+            cv.px(x, y0 + 2, C[0], 0.96)                    # the peak
+        cv.px(x0 + 8, y0 + 2, C[2], 0.98)                   # its gloss
+        for x in range(x0 + 4, x0 + 7):
+            cv.px(x, y0 + 3, S[0], 0.7)                     # its shadow over his eyes
     else:  # short
         cv.rect(x0 - 1, y0, 8, 3, H[1], 0.9)
         cv.rect(x0 - 1, y0 + 3, 2, 3, H[1], 0.9)
@@ -277,6 +374,32 @@ def _item(cv, kind, hand, angle, ox, oy):
         cv.px(x + 3, y + 2, (60, 66, 92), 0.95)
         cv.px(x + 4, y + 4, (120, 40, 36), 0.95)
         cv.rect(x + 1, y + 5, 4, 1, (70, 96, 60), 0.95)
+    elif kind in ("rifle", "pistol"):
+        # Held at the front grip (the hand), pointing along `angle`. A rifle:
+        # stock and receiver behind the hand, magazine under, barrel ahead.
+        # A pistol: the grip down from the hand, the slide ahead.
+        G = P.GUNMETAL
+        dx, dy = math.cos(angle), math.sin(angle)
+        nx, ny = -dy, dx                                  # "under" the gun
+        if kind == "rifle":
+            span = range(-12, 11)
+        else:
+            span = range(-1, 5)
+        for i in span:
+            X, Y = hx + dx * i, hy + dy * i
+            thick = 1 if (kind == "rifle" and i >= 4) else 2
+            top = G[2] if (i % 4 and i < 4) or kind == "pistol" else G[1]
+            cv.px(int(round(X - nx)), int(round(Y - ny)), top, 0.95)
+            if thick == 2:
+                cv.px(int(round(X)), int(round(Y)), G[0] if i > -7 else G[1], 0.9)
+        if kind == "rifle":
+            for j in range(1, 4):                         # the magazine, curved forward
+                cv.px(int(round(hx - dx * 4 + nx * j + dx * (j // 2))),
+                      int(round(hy - dy * 4 + ny * j + dy * (j // 2))), G[1], 0.85)
+            cv.px(int(round(hx + dx * 8 - nx * 2)), int(round(hy + dy * 8 - ny * 2)), G[1], 0.95)   # front sight
+        else:
+            for j in range(1, 3):                         # the grip
+                cv.px(int(round(hx + nx * j - dx)), int(round(hy + ny * j - dy)), G[1], 0.85)
     elif kind == "brick":
         cv.rect(int(hx) - 2, int(hy) - 3, 5, 3, P.BRICK[2], 0.85)
         cv.px(int(hx) + 2, int(hy) - 3, P.BRICK[4], 0.9)
@@ -297,7 +420,8 @@ def scale_pose(p, s):
             q[key] = p[key + "_px"]
     q["top"] = FLOOR - (FLOOR - p["top"]) * s
     head_top = p.get("head_top", p["top"] - 12)
-    q["head_top"] = q["top"] - (p["top"] - head_top) * 0.85
+    # A child's head stays big; a tall adult's (Marsh) scales with him.
+    q["head_top"] = q["top"] - (p["top"] - head_top) * (0.85 if s < 1.0 else 1.0)
     q["lean"] = p.get("lean", 0.0) * s
     q["head_fwd"] = p.get("head_fwd", 0.0) * s
     return q
@@ -341,12 +465,22 @@ def draw_pose(cv, look, ox, oy, p, rng):
     def O(q):
         return (q[0] + ox, q[1] + oy)
 
+    hands = look.hands or look.skin
+    dark_hands = [mix(c, (0, 0, 0), 0.25) for c in hands]
+    # A rifle slung across the back, muzzle up behind the shoulder.
+    if p.get("sling"):
+        _item(cv, "rifle", (hip[0] + lean * 0.5 - 3, top + 8), -1.95, ox, oy)
+
     # Back arm, back leg (darker, behind the body).
     if p.get("back_hand"):
         hb = p["back_hand"]
         eb = ik(shoulder_b, hb, ARM, ARM, p.get("back_elbow", -1))
         if big:
             _sleeve(cv, shoulder_b, eb, hb, dark_top, p.get("cuff", False), False, dark_skin, O)
+        elif look.long_sleeves:
+            limb(cv, O(shoulder_b), O(eb), 3, dark_top)
+            limb(cv, O(eb), O(hb), 2, dark_top)
+            cv.rect(int(round(hb[0])) + ox - 1, int(round(hb[1])) + oy - 1, 2, 2, dark_hands[1], 0.8)
         else:
             limb(cv, O(shoulder_b), O(eb), 3, dark_top)
             limb(cv, O(eb), O(hb), 2, dark_skin)
@@ -358,7 +492,7 @@ def draw_pose(cv, look, ox, oy, p, rng):
     limb(cv, O(k), O(bf), lw, dark_legs)
     if p.get("torn_leg") == "back":
         limb(cv, O(lerp2(k, bf, 0.55)), O(bf), 3, dark_skin)
-    _shoe(cv, O(bf), dark_shoes, small=small)
+    _shoe(cv, O(bf), dark_shoes, small=small, boots=look.boots)
 
     def front_leg():
         ff = p["front_foot"]
@@ -367,13 +501,15 @@ def draw_pose(cv, look, ox, oy, p, rng):
         limb(cv, O(k), O(ff), lw, look.legs)
         if p.get("torn_leg") == "front":
             limb(cv, O(lerp2(k, ff, 0.55)), O(ff), 3, look.skin)
-        _shoe(cv, O(ff), look.shoes, small=small)
+        _shoe(cv, O(ff), look.shoes, small=small, boots=look.boots)
 
-    # Torso, front leg, head. (A hoodie that's too big hangs over both legs.)
-    if big:
+    # Torso, front leg, head. (A hoodie that's too big, or a greatcoat, hangs
+    # over both legs.)
+    over = big or look.top_style == "coat"
+    if over:
         front_leg()
     _torso(cv, look, top, hip, lean, ox, oy, rng)
-    if not big:
+    if not over:
         front_leg()
     head_cx = hip[0] + lean + 1 + p.get("head_fwd", 0.0)
     _head(cv, look, p.get("head_top", top - 12), head_cx, ox, oy, p.get("tilt", 0),
@@ -387,6 +523,13 @@ def draw_pose(cv, look, ox, oy, p, rng):
             # still reads against a body the same colour.
             _sleeve(cv, shoulder_f, ef, hf, (look.top[0], look.top[2], look.top[3]), p.get("cuff", False),
                     p.get("bare_hand", False), look.skin, O)
+        elif look.long_sleeves:
+            limb(cv, O(shoulder_f), O(ef), 3, look.top[1:4])
+            limb(cv, O(ef), O(hf), 2, look.top[1:4])
+            if look.armband:
+                # The line's red armband, round the near upper arm.
+                limb(cv, O(lerp2(shoulder_f, ef, 0.38)), O(lerp2(shoulder_f, ef, 0.72)), 3, P.RED[0:3])
+            cv.rect(int(round(hf[0])) + ox - 1, int(round(hf[1])) + oy - 1, 2, 2, hands[1], 0.8)
         else:
             limb(cv, O(shoulder_f), O(ef), 3, look.top[1:4])
             limb(cv, O(ef), O(hf), 2, look.skin)
@@ -642,6 +785,89 @@ def zombie_anims():
     return A
 
 
+def soldier_anims():
+    """One of the line's soldiers. Scripted only (no soldier AI until ch3):
+    standing guard, walking, aiming, holding you back, checking Jamie's arm."""
+    P_ = player_anims()
+    # The rifle held low across the body, muzzle down and forward.
+    low = dict(back_hand=(24, 28), front_hand=(28, 31), item="rifle", item_hand="front", item_angle=0.55)
+    A = {}
+    A["idle"] = ([stand(b, **low) for b in (0, 0, 1, 1)], 2, True)
+    walk = []
+    for f in P_["walk"][0]:
+        b = f["hip"][1] - 29
+        walk.append(dict(f, back_hand=(24, 28 + b), front_hand=(28, 31 + b), item="rifle",
+                         item_hand="front", item_angle=0.55, hair_swing=0))
+    A["walk"] = (walk, 8, True)
+    A["run"] = ([dict(f, back_hand=(25, 26 + f["hip"][1] - 29), front_hand=(30, 28 + f["hip"][1] - 29),
+                      item="rifle", item_hand="front", item_angle=0.4, hair_swing=0)
+                 for f in P_["run"][0]], 12, True)
+    # Shouldered: the stock at the shoulder, cheek down to it, level.
+    A["aim"] = ([stand(0, lean=1.0, head_fwd=1.0, back_foot=(19, FLOOR), front_foot=(29, FLOOR),
+                       back_hand=(26, 21), front_hand=(32, 21), back_elbow=-1, front_elbow=-1,
+                       item="rifle", item_hand="front", item_angle=0.0)], 1, True)
+    # Holding you back from behind: weight back, both hands on you. The rifle
+    # slung. Two frames of straining.
+    A["restrain"] = ([
+        stand(0, lean=-3.0, back_foot=(15, FLOOR), front_foot=(28, FLOOR), back_hand=(33, 24),
+              front_hand=(35, 25), back_elbow=1, front_elbow=1, sling=True),
+        stand(1, lean=-4.0, back_foot=(14, FLOOR), front_foot=(28, FLOOR), back_hand=(32, 25),
+              front_hand=(34, 26), back_elbow=1, front_elbow=1, sling=True),
+    ], 5, True)
+    # In front of you, pushing you back: leaning in, arms out.
+    A["push"] = ([
+        stand(1, lean=5.0, head_fwd=1.5, back_foot=(14, FLOOR), front_foot=(30, FLOOR),
+              back_hand=(35, 22), front_hand=(37, 24), sling=True),
+        stand(1, lean=6.0, head_fwd=2.0, back_foot=(14, FLOOR), front_foot=(30, FLOOR),
+              back_hand=(36, 23), front_hand=(38, 25), sling=True),
+    ], 5, True)
+    # Bent to a child's height, pulling a sleeve up: checking for bites.
+    A["inspect"] = ([
+        stand(1, hip=(23, 30), top=19, head_top=8, lean=5.0, head_fwd=2.0, tilt=1,
+              back_hand=(33, 32), front_hand=(36, 34), sling=True),
+        stand(1, hip=(23, 30), top=19, head_top=8, lean=5.0, head_fwd=2.0, tilt=1,
+              back_hand=(32, 33), front_hand=(37, 33), sling=True),
+    ], 2, True)
+    # Pointing someone on (the evacuation, "keep moving").
+    A["point"] = ([stand(0, back_hand=(24, 30), front_hand=(39, 17), front_elbow=-1, sling=True)], 1, True)
+    return A
+
+
+def marsh_anims():
+    """Commander Marsh. Hands behind his back; one-handed with the sidearm,
+    arm straight out. He never hurries."""
+    P_ = player_anims()
+    behind = dict(back_hand=(19, 30), front_hand=(20, 31), back_elbow=-1, front_elbow=-1)
+    A = {}
+    A["idle"] = ([stand(b, lean=-0.5, **behind) for b in (0, 0, 0, 1)], 1.5, True)
+    # Measured steps, a shorter stride than yours, hands still behind his back.
+    walk = []
+    for f in P_["walk"][0]:
+        bf, ff = f["back_foot"], f["front_foot"]
+        walk.append(dict(f, back_foot=(24 + (bf[0] - 24) * 0.8, bf[1]), front_foot=(24 + (ff[0] - 24) * 0.8, ff[1]),
+                         lean=-0.5, hair_swing=0, back_hand=(19, 30 + f["hip"][1] - 29),
+                         front_hand=(20, 31 + f["hip"][1] - 29), back_elbow=-1, front_elbow=-1))
+    A["walk"] = (walk, 6, True)
+    gun = dict(item="pistol", item_hand="front")
+    A["aim"] = ([stand(0, lean=0.5, back_hand=(19, 30), back_elbow=-1, front_hand=(37, 20), front_elbow=-1,
+                       item_angle=0.0, **gun)], 1, True)
+    # The shot: the kick, then the arm settling back.
+    A["fire"] = ([
+        stand(0, lean=-0.5, back_hand=(19, 30), back_elbow=-1, front_hand=(36, 18), front_elbow=-1,
+              item_angle=-0.4, **gun),
+        stand(0, lean=0.0, back_hand=(19, 30), back_elbow=-1, front_hand=(37, 19), front_elbow=-1,
+              item_angle=-0.12, **gun),
+        stand(0, lean=0.5, back_hand=(19, 30), back_elbow=-1, front_hand=(37, 20), front_elbow=-1,
+              item_angle=0.0, **gun),
+    ], 10, False)
+    # Lowering it, and it stays down by his side.
+    A["lower"] = ([
+        stand(0, back_hand=(19, 30), back_elbow=-1, front_hand=(33, 26), front_elbow=-1, item_angle=0.7, **gun),
+        stand(0, back_hand=(19, 30), back_elbow=-1, front_hand=(28, 31), item_angle=1.35, **gun),
+    ], 4, False)
+    return A
+
+
 # --------------------------------------------------------------------- sheet
 def build_sheet(name, look, anims, extra=None):
     rows = len(anims)
@@ -674,3 +900,6 @@ def build():
     build_sheet("jamie", JAMIE, jamie_anims(), {"hold_gap": HOLD_GAP})
     build_sheet("jamie_hood", JAMIE_HOOD, jamie_anims(), {"hold_gap": HOLD_GAP})
     build_sheet("zombie_a", ZOMBIE_A, zombie_anims())
+    build_sheet("soldier_a", SOLDIER_A, soldier_anims())
+    build_sheet("soldier_b", SOLDIER_B, soldier_anims())
+    build_sheet("marsh", MARSH, marsh_anims())

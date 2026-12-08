@@ -8,6 +8,7 @@ extends Node
 ##                  doors and up stairs; never ladders or fences)
 ##   ATTACK         close enough: lunge and grab. The player struggles or is bitten.
 ##   SEARCH         go to where it last saw / heard them and look about
+##                  (a gunshot: no ALERTED beat, it goes there at a lurch)
 ##   LOSE_INTEREST  give up, stand a moment, drift home
 ##   STAGGER        hit or shoved: reels, then comes back angrier
 ##
@@ -37,6 +38,8 @@ var _stagger_time := 0.6
 var _grabbing: Player = null
 var _lunged := false
 var _groan_t := 5.0
+## Running at a gunshot: a SEARCH that goes there at a lurch, not a walk.
+var _rush := false
 
 @onready var z: Zombie = owner
 @onready var senses: ZombieSenses = $"../Senses"
@@ -50,7 +53,7 @@ func _ready() -> void:
 
 
 func state_name() -> String:
-	return NAMES[state]
+	return "rush" if _rush else NAMES[state]
 
 
 func tick(delta: float) -> void:
@@ -70,6 +73,7 @@ func tick(delta: float) -> void:
 
 func _enter(s: S) -> void:
 	state = s
+	_rush = false
 	_t = 0.0
 	_wait = 0.0
 	_looks = 0
@@ -104,15 +108,30 @@ func _react_to_sight() -> void:
 		_alert(senses.last_seen)
 
 
-func _on_heard(pos: Vector2, loudness: float, _kind: String) -> void:
+func _on_heard(pos: Vector2, loudness: float, kind: String) -> void:
 	if state in [S.ATTACK, S.STAGGER, S.DEAD]:
 		return
 	if state == S.CHASE:
 		if not senses.sees:
 			target = pos            # lost sight, but it can hear them running
 		return
+	if kind == "gunshot":
+		rush_to(pos)                # no stopping to listen: it comes running
+		return
 	if loudness > 0.02:
 		_alert(pos)
+
+
+## A gunshot: straight there at a lurch (chase speed), then a look round.
+func rush_to(pos: Vector2) -> void:
+	_enter(S.SEARCH)
+	target = pos
+	_rush = true
+	z.sound("notice", -6.0)
+
+
+func is_rushing() -> bool:
+	return _rush
 
 
 func _alert(pos: Vector2) -> void:
@@ -212,9 +231,14 @@ func _attack() -> void:
 
 
 func _search(delta: float) -> void:
-	if _t > SEARCH_MAX:
+	if _t > SEARCH_MAX and not _rush:
 		_enter(S.LOSE_INTEREST)
 		return
+	if _looks == 0 and _rush:
+		if not nav.go_to(target, Zombie.LURCH):
+			z.visual.play("lurch")
+			return
+		_rush = false
 	if _looks == 0 and not nav.go_to(target, Zombie.WALK):
 		z.visual.play("shamble", 1.6)
 		return

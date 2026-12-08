@@ -14,8 +14,10 @@ extends PointLight2D
 @export var strength := 0.8
 @export_enum("none", "sodium", "candle", "tv") var flicker := "none"
 @export var lit := true
-## "soft": fades all the way out. "pool": a plateau with an edge (streetlight pools).
-@export_enum("soft", "pool") var falloff := "soft"
+## "soft": fades all the way out. "pool": a plateau with an edge (streetlight
+## pools). "beam": a cone along +X (headlights), beam_deg wide.
+@export_enum("soft", "pool", "beam") var falloff := "soft"
+@export var beam_deg := 34.0
 
 var light_radius: float:
 	get:
@@ -31,8 +33,12 @@ var _dip := 0.0
 
 func _ready() -> void:
 	add_to_group("light_sources")
-	texture = LightTextures.pool(256) if falloff == "pool" else LightTextures.radial(256)
-	texture_scale = radius * 2.0 / 256.0
+	if falloff == "beam":
+		texture = LightTextures.cone(radius, beam_deg, 0)
+		texture_scale = 1.0
+	else:
+		texture = LightTextures.pool(256) if falloff == "pool" else LightTextures.radial(256)
+		texture_scale = radius * 2.0 / 256.0
 	_base_energy = energy
 	enabled = lit
 	if height <= 0.0:
@@ -41,6 +47,20 @@ func _ready() -> void:
 
 func is_lit() -> bool:
 	return lit and enabled
+
+
+## For LightSense: how much of this light reaches `pos` by direction (a beam
+## only lights what's in front of it). 1 for round lights.
+func reach_at(pos: Vector2) -> float:
+	if falloff != "beam":
+		return 1.0
+	var fwd := global_transform.x.normalized()
+	var to := pos - global_position
+	if to.length() < 1.0:
+		return 1.0
+	var a := absf(fwd.angle_to(to))
+	var half := deg_to_rad(beam_deg) * 0.5
+	return clampf(1.0 - (a - half * 0.55) / (half * 0.45), 0.0, 1.0)
 
 
 func set_lit(on: bool) -> void:

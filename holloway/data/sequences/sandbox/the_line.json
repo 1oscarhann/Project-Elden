@@ -1,0 +1,33 @@
+{
+	"_comment": "a test scene for tests/smoke.tscn: the line's kit and every step from 2.3 once. Not the prologue: nobody is shot (Marsh fires a warning shot down the road).",
+	"dialogue": "sandbox",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "spawn", "what": "floodlight", "as": "flood", "at": {"rel": 140}, "set": {"aim": -1}},
+		{"do": "spawn", "what": "soldier_a", "as": "soldier_a", "at": {"rel": 104}, "face": -1},
+		{"do": "spawn", "what": "soldier_b", "as": "soldier_b", "at": {"rel": 176}, "face": -1, "anim": "aim"},
+		{"do": "spawn", "what": "marsh", "as": "marsh", "at": {"rel": 330}, "face": -1},
+		{"do": "spawn", "what": "truck", "as": "truck", "at": {"rel": 620}, "face": -1, "set": {"flood_on": true}},
+		{"do": "camera", "focus": {"rel": 120}},
+		{"do": "vehicle", "who": "truck", "drive": {"at": "player", "offset": [250, 0]}, "speed": 70, "accel": 45},
+		{"do": "flag", "name": "line_truck_here"},
+		{"do": "move", "who": "marsh", "to": {"at": "player", "offset": [64, 0]}, "speed": 30},
+		{"do": "restrain", "who": "player", "by": ["soldier_a", "soldier_b"], "toward": "marsh"},
+		{"do": "face", "who": "marsh", "to": {"rel": 400}},
+		{"do": "anim", "who": "marsh", "anim": "aim"},
+		{"do": "flag", "name": "line_aiming"},
+		{"do": "wait", "time": 1.2},
+		{"do": "fire", "who": "marsh", "at": {"rel": 400}},
+		{"do": "wait", "time": 1.4},
+		{"do": "anim", "who": "marsh", "anim": "lower"},
+		{"do": "wait", "time": 0.8},
+		{"do": "restrain", "who": "player", "by": ["soldier_a", "soldier_b"], "release": true},
+		{"do": "anim", "who": "marsh", "anim": ""},
+		{"do": "move", "who": "marsh", "to": {"at": "truck", "offset": [40, 0]}, "speed": 34},
+		{"do": "despawn", "who": "marsh"},
+		{"do": "vehicle", "who": "truck", "flood": false},
+		{"do": "flag", "name": "line_driving_off"},
+		{"do": "vehicle", "who": "truck", "off": -1, "speed": 90, "accel": 40, "time": 2.5},
+		{"do": "vehicle", "who": "truck", "fade": 2.0}
+	]
+}

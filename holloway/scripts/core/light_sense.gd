@@ -26,5 +26,7 @@ static func at(tree: SceneTree, pos: Vector2) -> float:
 		var d := ((pos - n.global_position) / Vector2(maxf(absf(sc.x), 0.01), maxf(absf(sc.y), 0.01))).length()
 		if d < r:
 			var f := 1.0 - d / r
-			total += float(n.light_strength) * f * f
+			# A beam (headlights) only lights what's in front of it.
+			var aim: float = n.reach_at(pos) if n.has_method("reach_at") else 1.0
+			total += float(n.light_strength) * f * f * aim
 	return clampf(total, 0.0, 1.0)

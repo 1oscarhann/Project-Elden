@@ -371,7 +371,7 @@ def bins():
 
 def barrier():
     """The end of the road: concrete blocks, a run of fence panels, a
-    hand-painted sign. 120x64. Cordon materials."""
+    hand-painted sign. 120x64. The line's materials."""
     W, H = 120, 64
     cv = Canvas(W, H)
     n = fbm(77, 32)
@@ -391,7 +391,7 @@ def barrier():
         for y in range(H - 22, H):                                 # chipped top edge
             if n(x0, y) > 0.6:
                 cv.darken(x0 + 2, y, 0.6)
-    # A red stencil stripe on the middle block: Cordon property.
+    # A red stencil stripe on the middle block: property of the line.
     cv.rect(36, H - 14, 18, 3, P.RED[1], 0.9)
     save(cv, "street/barrier")
 
