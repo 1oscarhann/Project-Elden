@@ -35,7 +35,8 @@ func physics(delta: float) -> void:
 	if want_crouch != crouching:
 		if want_crouch or _has_headroom():
 			_set_crouch(want_crouch)
-	sprinting = Input.is_action_pressed("sprint") and absf(x) > 0.1 and not crouching and p.is_on_floor()
+	sprinting = Input.is_action_pressed("sprint") and absf(x) > 0.1 and not crouching and p.is_on_floor() \
+			and not p.hand_mode
 	var speed := SNEAK if crouching else (SPRINT if sprinting else WALK)
 	if absf(x) > 0.1:
 		p.set_facing(int(signf(x)))
@@ -44,6 +45,7 @@ func physics(delta: float) -> void:
 	# Down + climb on a one-way platform (shed roof, wall top): drop through.
 	if p.is_on_floor() and Input.is_action_pressed("move_down") and Input.is_action_just_pressed("jump"):
 		_drop_t = 0.25
+		p.traversed.emit({"kind": "drop", "from": p.global_position, "to": p.global_position})
 	_drop_t = maxf(0.0, _drop_t - delta)
 	p.set_collision_mask_value(3, _drop_t <= 0.0)
 	var was_air := not p.is_on_floor()
@@ -109,6 +111,8 @@ func _animate(x: float) -> void:
 	var v := p.visual
 	if crouching:
 		v.play("crouch_walk" if absf(x) > 0.1 else "crouch")
+	elif p.hand_joined:
+		v.play("hold_walk" if absf(x) > 0.1 else "hold_idle")
 	elif absf(p.velocity.x) > 70.0:
 		v.play("run")
 	elif absf(x) > 0.1:

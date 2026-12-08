@@ -84,8 +84,8 @@ mark on the truck's door. That seeds ch8's tally board.
 ## Systems
 
 ### Jamie (`scenes/human/`)
-- **`human.gd/.tscn`**, an actor hub: CharacterBody2D + SheetAnimator + LaneNav.
-  - `scripts/core/lane_nav.gd` is moved out of `zombie_nav.gd`, so people and zombies share doors, stairs and ladders.
+- **`human.gd/.tscn`**, an actor body: CharacterBody2D + SheetAnimator, driven by a brain or a sequence.
+  - *Built differently:* Jamie doesn't path. He follows **your route**: every door, fence, ladder or drop you take is a step (`Player.traversed`) and he takes it the same way. Zombies keep their own nav.
 - **`companion.gd`**, Jamie's brain:
 
 | Mode | Behaviour |

@@ -21,6 +21,7 @@ var _to := Vector2.ZERO
 var _peak := 0.0
 var _path: ClimbPath = null
 var _path_t := 0.0
+var _path_from := 0.0
 var _stride := 0.0
 
 @onready var p: Player = owner
@@ -96,6 +97,7 @@ func _start_ledge(ledge: Ledge) -> bool:
 	p.velocity = Vector2.ZERO
 	_t = 0.0
 	p.visual.play("mantle", 1.0, true)
+	p.traversed.emit({"kind": mode, "from": _from, "to": _to, "peak": _peak})
 	NoiseManager.make(p.global_position, "vault", -1.0, p)
 	AudioDirector.play_at("creak", p.global_position, -10.0, 0.15)
 	return true
@@ -137,6 +139,7 @@ func _start_path(cp: ClimbPath, from_top: bool) -> void:
 	mode = "path"
 	_path = cp
 	_path_t = 1.0 if from_top else 0.0
+	_path_from = _path_t
 	p.state = Player.State.CLIMBING
 	p.velocity = Vector2.ZERO
 	p.motor.crouching = false
@@ -158,7 +161,11 @@ func _move_path(delta: float) -> void:
 	var dt := -axis * speed * delta / maxf(1.0, along.length())
 	_path_t += dt
 	if _path_t > 1.0 or _path_t < 0.0:
-		p.global_position = _path.point_at(clampf(_path_t, 0.0, 1.0))
+		var end_t := clampf(_path_t, 0.0, 1.0)
+		p.global_position = _path.point_at(end_t)
+		if end_t != _path_from:
+			p.traversed.emit({"kind": "path", "path": _path, "from_t": _path_from, "to_t": end_t,
+					"from": _path.point_at(_path_from), "to": p.global_position})
 		mode = ""
 		_path = null
 		p.state = Player.State.NORMAL

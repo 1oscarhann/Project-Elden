@@ -6,9 +6,12 @@ extends Node2D
 ##   continue   SaveManager's pending save -> load the area -> put everything
 ##              back -> fade in
 ##   death      "you turned." -> back to the newest save
+##   jamie      if the area has a "jamie" spawn point, he's there at chapter
+##              start, following you (spawn_companion). He's saved with you.
 ## SaveManager calls collect_save() here.
 
 const PLAYER := preload("res://scenes/player/player.tscn")
+const COMPANION := preload("res://scenes/human/jamie.tscn")
 
 @onready var world: Node2D = $World
 @onready var camera: CinematicCamera = $Camera
@@ -17,6 +20,8 @@ const PLAYER := preload("res://scenes/player/player.tscn")
 
 var area: Area = null
 var player: Player = null
+## Jamie (a Human with a Companion brain), when he's with you.
+var companion: Human = null
 var _chapter := {}
 
 
@@ -56,6 +61,10 @@ func _on_chapter_started(c: Dictionary) -> void:
 		return
 	_load_area(str(c.area))
 	_spawn_player(area.spawn_point(str(c.get("spawn", "start"))))
+	if area.has_spawn("jamie"):
+		spawn_companion(area.spawn_point("jamie"))
+	else:
+		despawn_companion()
 	player.set_control(false)
 	await ui.title_card.finished
 	player.set_control(true)
@@ -95,6 +104,29 @@ func _spawn_player(pos: Vector2) -> void:
 	camera.snap()
 
 
+## Jamie, at `pos`, following you.
+func spawn_companion(pos: Vector2) -> Human:
+	if companion == null:
+		companion = COMPANION.instantiate()
+		world.add_child(companion)
+		brain().attach(player)
+	companion.place(pos)
+	companion.set_facing(player.facing)
+	return companion
+
+
+func despawn_companion() -> void:
+	if companion != null:
+		player.hand_mode = false
+		player.hand_joined = false
+		companion.queue_free()
+		companion = null
+
+
+func brain() -> Companion:
+	return companion.get_node("Companion") as Companion if companion != null else null
+
+
 func _on_lane_changed(lane: int) -> void:
 	if area != null:
 		area.set_lane_audio(lane)
@@ -127,6 +159,7 @@ func collect_save() -> Dictionary:
 		"area": area.scene_file_path if area != null else "",
 		"player": player.save_state() if player != null else {},
 		"persist": area.collect_persist() if area != null else {},
+		"companion": brain().save_state() if companion != null else {},
 		"dropped": dropped,
 	}
 
@@ -138,6 +171,12 @@ func _load_save(d: Dictionary) -> void:
 	var pd: Dictionary = w.get("player", {})
 	_spawn_player(SaveManager.a2v(pd.get("pos"), area.spawn_point("start")))
 	player.load_state(pd)
+	var cd: Dictionary = w.get("companion", {})
+	if cd.is_empty():
+		despawn_companion()
+	else:
+		spawn_companion(SaveManager.a2v(cd.get("pos"), player.global_position))
+		brain().load_state(cd)
 	area.apply_persist(w.get("persist", {}))
 	var scene := preload("res://scenes/props/pickup.tscn")
 	for it in w.get("dropped", []):

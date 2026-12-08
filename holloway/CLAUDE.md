@@ -62,6 +62,7 @@ Chapters:
 10. **Small, modular scripts. Signals over reaching across the tree.**
    - The player is a hub plus components (Motor, Climb, Reach, Hide, Melee, Throw, Health).
    - The zombie is a hub plus Senses, Brain and Nav.
+   - Jamie is a `Human` body plus a `Companion` brain. He follows your route (`Player.traversed`), not a navmesh.
 11. **Build one phase at a time.** Each phase has to be runnable and confirmed before the next one starts.
 
 ## Autoloads (in this order)
@@ -86,6 +87,7 @@ holloway/
 │   ├── main/        Main: chapter flow, area loading, death, save/load glue
 │   ├── player/      Player hub + components, throw arc, interact prompt
 │   ├── zombie/      Zombie hub + Senses / Brain / Nav
+│   ├── human/       Human (a body others drive), Jamie = Human + Companion brain + hand
 │   ├── world/       Area, ChunkStreamer, LaneDoor, Ledge, ClimbPath, HidingSpot,
 │   │                SafeSpot, StoryTrigger, HouseSection, Lamp, StreetLight, WindowLight, SolidBlock
 │   ├── props/       Pickup, ThrownItem, GlassBurst
@@ -106,7 +108,7 @@ holloway/
 ```bash
 python3 tools/gen_art.py            # all art (about 3 s); or: python3 tools/gen_art.py street
 python3 tools/build_area.py         # regenerate areas/hazel_road/*.tscn
-godot --headless --path . res://tests/smoke.tscn   # 44 checks, prints "---- smoke: N checks, 0 failed ----"
+godot --headless --path . res://tests/smoke.tscn   # 64 checks, prints "---- smoke: N checks, 0 failed ----"
 ```
 
 Run the smoke test without `--headless` (any GPU, or lavapipe under xvfb) to

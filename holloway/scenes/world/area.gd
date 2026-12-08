@@ -29,6 +29,10 @@ func chunk_index(x: float) -> int:
 	return clampi(int(floor(x / chunk_width)), 0, chunk_count - 1)
 
 
+func has_spawn(spawn_name: String) -> bool:
+	return has_node("Spawns/" + spawn_name)
+
+
 func spawn_point(spawn_name: String) -> Vector2:
 	var n := get_node_or_null("Spawns/" + spawn_name) as Node2D
 	if n == null:

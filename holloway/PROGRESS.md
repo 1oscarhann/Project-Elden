@@ -111,7 +111,23 @@ rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
 ## Phase 2: Chapter 1 "jamie", the real prologue (IN PROGRESS)
 See `docs/phases/phase02_jamie.md` and the decisions above.
 
-- [ ] 2.1 Jamie: sprite, human base, shared LaneNav, the companion modes including hold hand, `HidingSpot.capacity`, zombies ignoring him
+- [x] 2.1 Jamie: sprite, human base, the companion modes including hold hand, `HidingSpot.capacity`, zombies ignoring him
+  - **Art** (`tools/art/humans.py`): the shared rig at size 0.72, scaled about the feet with the head kept big.
+    - A mustard hoodie three sizes too big: long hem, sleeves over his hands, cuffs flapping on the walk.
+    - Two sheets: `jamie` (hood down, indoors) and `jamie_hood` (hood up, outside), swapped automatically by lane.
+    - Anims: idle, walk, run, crouch, crouch_walk, huddle, climb, mantle, hurt, hold_idle, hold_walk, shove, flinch, hide_arm, look_up, show (his drawing), draw (on the floor).
+    - You get hold_idle, hold_walk, reach_out (held back) and kneel. The two hold poses put both hands on the same pixel when he's `hold_gap` (15) px behind you.
+  - **`Human`** (`scenes/human/human.gd`): a body other things drive (move_to, drive, place, hold_anim). Collision layer 0, so nothing bumps into it. Footsteps go through NoiseManager.
+  - **`Companion`**, Jamie's brain:
+    - FOLLOW: about 26 px behind you. Sneaks when you sneak and never runs while you do. Walks when you walk; runs (loud) when he's far behind.
+    - HOLD (`e` on him): pinned 15 px behind, hands joined, you can't sprint. The hands part over fences and through doors and rejoin after. Soft `hand_take` / `hand_let` sounds (cloth, a pat, a small breath).
+    - HIDE: in your spot if it holds two (car, doorway, cupboard, under the stairs, sofa, bus stop), else the nearest free spot within 80 px, else huddled beside you.
+    - CATCH UP: more than half a screen behind, or stuck for 1.5 s, and he's put back where you stood, just off screen, and runs in. Never popped in on screen (unless stuck there for 4 s).
+    - SCRIPTED: `script_take()` / `script_release()` for sequences.
+  - **He follows your route, not a navmesh.** Every door, fence, mantle, ladder, stairs or drop you take is a step (`Player.traversed`), and he takes it the same way when he gets there. (The spec said a shared LaneNav; this is simpler and can't get lost.)
+  - Zombies never see him: their senses only look at the `player` group. A zombie staring right at him does nothing.
+  - Saved with you: position, hand held, scratched.
+  - Smoke test: 64 checks, plus screenshots 14 to 18.
 - [ ] 2.2 Sequences: SequencePlayer and its step set, including `cut` and `title_card`
 - [ ] 2.3 The line: soldiers and Marsh, `weapons.json`, gunshot noise, vehicles and floodlights, scripted fire
 - [ ] 2.4 Marsh's close-up: `portraits.py` and the banded-light scene

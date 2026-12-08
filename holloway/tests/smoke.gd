@@ -283,6 +283,9 @@ func _run() -> void:
 	await _wait(0.4)
 	await _shot("13_bus_stop_tape")
 
+	# -- Jamie: following, hand in hand, hiding together, doors, stairs, fences
+	p = await _companion(p)
+
 	# -- debug view, back on the street, it chasing
 	p.teleport(Vector2(1700, 0))
 	z = _zombie()
@@ -296,6 +299,154 @@ func _run() -> void:
 	await _shot("10_debug_view")
 	dbg.on = false
 	_finish()
+
+
+# ---------------------------------------------------------------- jamie
+
+## Returns the player (a load replaces it).
+func _companion(p: Player) -> Player:
+	var main := get_tree().current_scene
+	var z := _zombie()
+	if z:
+		_reset_zombie(z, Vector2(2400, 0))
+	CaptionManager.clear()
+	p.teleport(Vector2(560, 0))
+	p.set_facing(1)
+	var j: Human = main.spawn_companion(Vector2(530, 0))
+	var jb: Companion = main.brain()
+	await _wait(0.3)
+	_check(j != null and not j.is_in_group("player") and j.collision_layer == 0, "jamie's here: not a target, nothing collides with him")
+
+	# Follows, hood up outside.
+	Input.action_press("move_right")
+	await _wait(1.6)
+	Input.action_release("move_right")
+	await _wait(1.2)
+	var gap := p.global_position.x - j.global_position.x
+	_check(gap > 10.0 and gap < 40.0, "he follows on your heels (%.0f px behind)" % gap)
+	_check(j.visual.sheet == "jamie_hood", "hood up outside (%s)" % j.visual.sheet)
+	await _shot("14_jamie_follows")
+
+	# Sneak: so does he.
+	NoiseManager.recent.clear()
+	Input.action_press("crouch")
+	Input.action_press("move_right")
+	await _wait(1.4)
+	_check(j.crouching and j.visual.anim.begins_with("crouch"), "you sneak, he sneaks (%s)" % j.visual.anim)
+	Input.action_release("move_right")
+	Input.action_release("crouch")
+	var loud := NoiseManager.recent.filter(func(n): return n.source == j and str(n.kind) != "step_sneak")
+	_check(loud.is_empty(), "and he's quiet about it")
+	await _wait(0.8)
+
+	# Hand in hand: [interact] on him, no sprinting, the hands meet.
+	p.set_facing(-1)
+	await _wait(0.1)
+	p.reach.use()
+	_check(jb.is_holding() and p.hand_mode, "e on him takes his hand")
+	p.set_facing(1)
+	Input.action_press("move_right")
+	Input.action_press("sprint")
+	await _wait(1.4)
+	_check(not p.motor.sprinting and absf(p.velocity.x) <= PlayerMotor.WALK + 1.0, "holding hands: no sprinting (%.0f px/s)" % absf(p.velocity.x))
+	_check(p.hand_joined and p.visual.anim == "hold_walk" and j.visual.anim == "hold_walk",
+			"hand in hand, both in the hold pose (%s / %s)" % [p.visual.anim, j.visual.anim])
+	_check(absf((p.global_position.x - j.global_position.x) - jb.hold_gap) < 1.5,
+			"right behind you, the hands together (%.1f px)" % (p.global_position.x - j.global_position.x))
+	await _shot("15_hand_in_hand")
+	Input.action_release("sprint")
+	Input.action_release("move_right")
+	await _wait(0.4)
+
+	# Hiding: behind the car (room for two), together.
+	p.teleport(Vector2(880, 0))
+	j.place(Vector2(866, 0))
+	await _wait(0.3)
+	p.reach.use()
+	await _wait(1.0)
+	var car: HidingSpot = p.hide.spot
+	_check(p.is_hidden() and car != null and car.guest == j and jb.mode == Companion.Mode.HIDE,
+			"he hides with you behind the car")
+	await _shot("16_hidden_together")
+	_tap("interact")
+	await _wait(0.4)
+	_check(car.guest == null and jb.is_holding(), "out together, still holding hands")
+	# A spot with room for one: he finds his own.
+	p.teleport(Vector2(1197, 0))
+	j.place(Vector2(1180, 0))
+	await _wait(0.3)
+	p.reach.use()
+	await _wait(1.5)
+	_check(p.is_hidden() and p.hide.spot.capacity == 1 and p.hide.spot.guest == null and jb.spot == null and j.pose == "huddle",
+			"no room behind the mattress, no other spot near: he huddles down beside you (%s)" % j.pose)
+	_tap("interact")
+	await _wait(0.3)
+
+	# Through the front door: he follows a beat later, hood down inside.
+	jb.set_hand(false)
+	p.teleport(Vector2(1295, 0))
+	j.place(Vector2(1272, 0))
+	await _wait(0.3)
+	p.reach.use()
+	await _until(func(): return j.lane == Lanes.INTERIOR, 3.0)
+	_check(j.lane == Lanes.INTERIOR, "he follows you through the door")
+	await _wait(0.8)
+	_check(j.visual.sheet == "jamie", "hood down indoors")
+	await _shot("17_jamie_inside")
+
+	# Up the stairs after you.
+	p.teleport(Vector2(1276, -2000))
+	j.place(Vector2(1252, -2000))
+	await _wait(0.3)
+	_tap("move_up")
+	await _wait(0.1)
+	Input.action_press("move_up")
+	await _wait(3.0)
+	Input.action_release("move_up")
+	await _until(func(): return absf(j.global_position.y - -2080.0) < 4.0, 5.0)
+	_check(absf(j.global_position.y - -2080.0) < 4.0, "he follows you up the stairs (y=%.0f)" % j.global_position.y)
+
+	# Over the garden fence after you.
+	p.teleport(Vector2(796, -1000))
+	j.place(Vector2(772, -1000))
+	p.set_facing(1)
+	await _wait(0.3)
+	_tap("jump")
+	await _wait(0.4)
+	await _shot("18_jamie_vaults")
+	await _until(func(): return j.global_position.x > 812.0 and not j.frozen, 4.0)
+	_check(j.global_position.x > 812.0 and absf(j.global_position.y - -1000.0) < 4.0,
+			"he vaults the fence after you (%.0f, %.0f)" % [j.global_position.x, j.global_position.y])
+
+	# A zombie looking right at him, you out of sight: nothing.
+	if z:
+		p.teleport(Vector2(400, 0))
+		jb.script_take()
+		j.place(Vector2(1500, 0))
+		j.set_facing(1)
+		_reset_zombie(z, Vector2(1530, 0))
+		z.set_facing(-1)
+		await _wait(1.5)
+		_check(not z.is_hunting() and z.senses.awareness < 0.05, "a zombie looking right at him doesn't go for him (%s)" % z.brain.state_name())
+		_reset_zombie(z, Vector2(2400, 0))
+		# Left behind: he's put back on your heels out of sight, then catches up.
+		jb.script_release()
+		await _wait(5.0)
+		_check(j.lane == p.lane and absf(j.global_position.x - p.global_position.x) < 90.0,
+				"left behind, he catches up (%.0f px off)" % absf(j.global_position.x - p.global_position.x))
+
+	# Saved with you: where he is, and his hand in yours.
+	jb.set_hand(true)
+	await _wait(0.6)
+	_check(SaveManager.save("manual"), "save with jamie")
+	jb.set_hand(false)
+	j.place(Vector2(100, 0))
+	SaveManager.load_slot("manual")
+	await _wait(1.5)
+	p = _player()
+	main = get_tree().current_scene
+	_check(main.companion != null and main.brain().is_holding() and p.hand_mode, "load brings him back, hand in hand")
+	return p
 
 
 # ------------------------------------------------------------------ helpers

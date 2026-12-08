@@ -1,5 +1,5 @@
-"""The human body base. The player and every zombie (and, later, the Cordon, the
-Free Roads, Jamie, Tash) are drawn by the SAME rig: a posed skeleton with
+"""The human body base. The player, Jamie, every zombie (and, later, the line,
+the crossroads, Tash) are drawn by the SAME rig: a posed skeleton with
 two-bone IK legs and arms, a shaded torso and a head. Only the LOOK changes:
 skin, hair, clothes, tears, blood and posture.
 
@@ -10,6 +10,9 @@ or a fall fits.
 
 Sheet layout: one ROW per animation, up to 8 frames each, 48x48 frames.
 Feet on y = 46, body centred on x = 24, facing RIGHT (Godot flips for left).
+A Look with size < 1 (Jamie) scales every pose about the feet: limbs and
+torso shrink, the head stays nearly full size, so he reads as a child.
+
 Each sheet also writes <name>.json: {"frame": [48, 48], "columns": 8,
 "anims": {name: {"row", "count", "fps", "loop"}}} so the game never hardcodes
 frame numbers.
@@ -77,7 +80,8 @@ class Look:
     """Everything about how a body is dressed. Colours are 3-4 tone lists."""
 
     def __init__(self, skin, hair, hair_style, top, top_style, legs, shoes,
-                 torn=0.0, blood=0.0, seed=1, outline=P.OUTLINE):
+                 torn=0.0, blood=0.0, seed=1, outline=P.OUTLINE, size=1.0):
+        self.size = size
         self.skin, self.hair, self.hair_style = skin, hair, hair_style
         self.top, self.top_style = top, top_style
         self.legs, self.shoes = legs, shoes
@@ -87,13 +91,25 @@ class Look:
 
 
 PLAYER = Look(P.SKIN[0], P.HAIR["player"], "ponytail", P.HOODIE, "hoodie", P.JEANS, P.TRAINERS)
+# Jamie: your brother, so the same skin and hair. A mustard hoodie far too big
+# for him (big_hoodie: long hem, sleeves over his hands). "jamie_hood" is the
+# same boy with the hood up, for outside.
+JAMIE = Look(P.SKIN[0], P.HAIR["player"], "kid", P.JAMIE_HOODIE, "big_hoodie", P.JOGGERS,
+             P.KID_TRAINERS, seed=9, size=0.72)
+JAMIE_HOOD = Look(P.SKIN[0], P.HAIR["player"], "hood", P.JAMIE_HOODIE, "big_hoodie", P.JOGGERS,
+                  P.KID_TRAINERS, seed=9, size=0.72)
 ZOMBIE_A = Look(P.ZOMBIE_SKIN[0], P.HAIR["zombie"], "messy", P.SHIRT_TORN, "shirt",
                 P.TROUSERS_TORN, P.SHOE_OLD, torn=0.35, blood=0.6, seed=7)
 
 
 # ------------------------------------------------------------------ drawing
-def _shoe(cv, foot, cols, flat=True):
+def _shoe(cv, foot, cols, flat=True, small=False):
     x, y = int(round(foot[0])), int(round(foot[1]))
+    if small:
+        cv.rect(x - 1, y - 1, 4, 1, cols[1], 0.65)
+        cv.rect(x - 1, y, 4, 1, cols[2], 0.35)
+        cv.px(x + 2, y - 1, cols[2], 0.7)                  # a scuffed white toe
+        return
     cv.rect(x - 2, y - 2, 6, 2, cols[0], 0.6)
     cv.rect(x - 2, y - 2, 5, 1, cols[1], 0.65)
     cv.rect(x - 2, y, 6, 1, cols[2] if flat else cols[1], 0.35)    # the pale sole
@@ -103,12 +119,15 @@ def _shoe(cv, foot, cols, flat=True):
 def _torso(cv, look, top, hip, lean, ox, oy, rng):
     """Shoulders to hips. lean: x offset of the shoulders over the hip."""
     T = look.top
+    big = look.top_style == "big_hoodie"
     hy, ty = int(round(hip[1])), int(round(top))
     hx = hip[0]
-    for y in range(ty, hy + 1):
-        k = (y - ty) / max(1, hy - ty)
+    # An oversized hoodie hangs past the hips and flares a little at the hem.
+    hem = hy + (2 if big else 0)
+    for y in range(ty, hem + 1):
+        k = min(1.0, (y - ty) / max(1, hy - ty))
         cx = hx + lean * (1 - k)
-        w = 10 if k < 0.35 else 9
+        w = (9 if y < hem - 1 else 10) if big else (10 if k < 0.35 else 9)
         x0 = int(round(cx - w / 2.0))
         for x in range(x0, x0 + w):
             col = T[2]
@@ -116,7 +135,12 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
                 col = T[1]                                   # the far side in shade
             if x >= x0 + w - 2:
                 col = T[3]                                   # the near side lit
-            if look.top_style == "hoodie":
+            if big:
+                if y >= hem - 1:
+                    col = T[1]                               # the hem, hanging low
+                elif y == int(ty + (hy - ty) * 0.6) and x0 + 2 <= x <= x0 + w - 2:
+                    col = T[1]                               # the big front pocket
+            elif look.top_style == "hoodie":
                 if y >= hy - 1:
                     col = T[1]                               # ribbed hem
                 elif k > 0.55 and x0 + 3 <= x <= x0 + w - 2:
@@ -130,7 +154,14 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
                 col = look.skin[0]                           # a hole showing skin
             cv.px(x + ox, y + oy, col, 0.82)
     sx = int(round(hx + lean - 5))
-    if look.top_style == "hoodie":
+    if big and look.hair_style != "hood":
+        cv.rect(sx + ox - 1, ty + oy - 2, 4, 4, T[1], 0.9)    # the hood down, a big lump at the back
+        cv.rect(sx + ox, ty + oy - 2, 2, 1, T[2], 0.95)
+        cv.px(sx + ox + 7, ty + oy + 2, T[3], 0.95)           # drawstrings, chewed
+        cv.px(sx + ox + 7, ty + oy + 3, T[3], 0.95)
+    elif big:
+        cv.px(sx + ox + 7, ty + oy + 1, T[3], 0.95)
+    elif look.top_style == "hoodie":
         cv.rect(sx + ox - 1, ty + oy - 1, 4, 3, T[1], 0.9)    # the hood, bunched at the back
         cv.px(sx + ox + 7, ty + oy + 2, T[3], 0.95)           # drawstrings
         cv.px(sx + ox + 7, ty + oy + 4, T[3], 0.95)
@@ -189,6 +220,37 @@ def _head(cv, look, top, cx, ox, oy, tilt=0, mouth_open=False, hair_swing=0):
             cv.px(x0 + dx, y0 - 1, H[2], 0.95)            # clumps sticking up
         cv.px(x0 + 3, y0 + 1, look.skin[0], 0.6)          # a bald patch, torn scalp
         cv.px(x0 + 4, y0 + 1, P.RED[0], 0.6)
+    elif look.hair_style == "kid":
+        # A mop that needs cutting: tufts on top, a fringe in his eyes.
+        cv.rect(x0 - 1, y0, 8, 3, H[1], 0.9)
+        cv.rect(x0 - 1, y0 + 3, 3, 3, H[1], 0.9)
+        cv.rect(x0, y0, 4, 1, H[2], 0.95)
+        for dx in (1, 4):
+            cv.px(x0 + dx, y0 - 1, H[1], 0.95)
+        cv.px(x0 + 4, y0 + 3, H[1], 0.9)
+        cv.px(x0 + 5, y0 + 3, H[0], 0.9)
+    elif look.hair_style == "hood":
+        # The hood up: it swallows the back and top of his head, peaks a little
+        # over his brow, and the face peeps out of the front with the rim
+        # catching the light.
+        T = look.top
+        for y in range(y0 - 1, y0 + 10):
+            if y == y0 - 1:
+                back, front = x0, x0 + 5            # a rounded crown
+            elif y <= y0 + 1:
+                back, front = x0 - 2, x0 + 6        # over the top, peaked forward
+            elif y == y0 + 2:
+                back, front = x0 - 2, x0 + 3
+            else:
+                back, front = x0 - 2, x0 + 1        # down the back; the face is open
+            for x in range(back, front + 1):
+                col = T[1] if x < x0 + 1 else T[2]
+                if y == y0 + 9:
+                    col = T[0]                      # where it sits on his shoulders
+                cv.px(x, y, col, 0.9)
+            if y >= y0:
+                cv.px(front + 1, y, T[3], 0.95)     # the rim
+        cv.px(x0 + 4, y0 + 3, H[1], 0.9)            # fringe poking out
     else:  # short
         cv.rect(x0 - 1, y0, 8, 3, H[1], 0.9)
         cv.rect(x0 - 1, y0 + 3, 2, 3, H[1], 0.9)
@@ -207,18 +269,70 @@ def _item(cv, kind, hand, angle, ox, oy):
     elif kind == "bottle":
         cv.rect(int(hx) - 1, int(hy) - 4, 2, 5, (34, 52, 40), 0.8)
         cv.px(int(hx) - 1, int(hy) - 5, (60, 74, 62), 0.9)
+    elif kind == "paper":
+        # His drawing: a sheet of paper, felt-tip scribbles on it.
+        x, y = int(hx) - 1, int(hy) - 6
+        cv.rect(x, y, 6, 7, (150, 146, 136), 0.95)
+        cv.px(x + 1, y + 2, (60, 66, 92), 0.95)
+        cv.px(x + 3, y + 2, (60, 66, 92), 0.95)
+        cv.px(x + 4, y + 4, (120, 40, 36), 0.95)
+        cv.rect(x + 1, y + 5, 4, 1, (70, 96, 60), 0.95)
     elif kind == "brick":
         cv.rect(int(hx) - 2, int(hy) - 3, 5, 3, P.BRICK[2], 0.85)
         cv.px(int(hx) + 2, int(hy) - 3, P.BRICK[4], 0.9)
 
 
+def scale_pose(p, s):
+    """A pose written for an adult, shrunk about the feet for a child of size s
+    (0.72 = Jamie). The head keeps most of its size: children's heads are big.
+    Joints given as <name>_px are already in final frame pixels (the hand that
+    has to meet yours in hold_walk) and are not scaled."""
+    def sc(q):
+        return (24 + (q[0] - 24) * s, FLOOR - (FLOOR - q[1]) * s)
+    q = dict(p)
+    for key in ("hip", "back_foot", "front_foot", "back_hand", "front_hand"):
+        if p.get(key):
+            q[key] = sc(p[key])
+        if p.get(key + "_px"):
+            q[key] = p[key + "_px"]
+    q["top"] = FLOOR - (FLOOR - p["top"]) * s
+    head_top = p.get("head_top", p["top"] - 12)
+    q["head_top"] = q["top"] - (p["top"] - head_top) * 0.85
+    q["lean"] = p.get("lean", 0.0) * s
+    q["head_fwd"] = p.get("head_fwd", 0.0) * s
+    return q
+
+
+def _sleeve(cv, shoulder, elbow, hand, cols, cuff, bare, skin, O):
+    """An arm lost in an oversized sleeve: baggy to the wrist, the cuff over
+    the hand (and flapping past it when `cuff`). `bare`: the hand pokes out."""
+    limb(cv, O(shoulder), O(elbow), 3, cols)
+    limb(cv, O(elbow), O(hand), 2, cols)
+    hx, hy = O(hand)
+    if bare:
+        cv.rect(int(round(hx)), int(round(hy)) - 1, 2, 2, skin[1], 0.8)
+        return
+    cv.rect(int(round(hx)) - 1, int(round(hy)) - 1, 2, 2, cols[0], 0.8)
+    if cuff:
+        dx, dy = hand[0] - elbow[0], hand[1] - elbow[1]
+        ln = math.hypot(dx, dy) or 1.0
+        cv.px(int(round(hx + dx / ln * 2)), int(round(hy + dy / ln * 2)), cols[0], 0.8)
+
+
 def draw_pose(cv, look, ox, oy, p, rng):
     """One frame. p: dict of joints in frame coords (see the pose builders)."""
+    s = look.size
+    if s != 1.0:
+        p = scale_pose(p, s)
+    big = look.top_style == "big_hoodie"
+    LEG, ARM = 9.0 * s, 6.0 * s
+    lw = 4 if s > 0.85 else 3
+    small = s < 0.85
     hip = p["hip"]
     lean = p.get("lean", 0.0)
     top = p["top"]
-    shoulder_f = (hip[0] + lean + 1.5, top + 2)
-    shoulder_b = (hip[0] + lean - 1.5, top + 2)
+    shoulder_f = (hip[0] + lean + 1.5 * s, top + 2 * s)
+    shoulder_b = (hip[0] + lean - 1.5 * s, top + 2 * s)
     dark_legs = [mix(c, (0, 0, 0), 0.32) for c in look.legs]
     dark_shoes = [mix(c, (0, 0, 0), 0.32) for c in look.shoes]
     dark_top = [mix(c, (0, 0, 0), 0.3) for c in look.top[:3]]
@@ -230,37 +344,53 @@ def draw_pose(cv, look, ox, oy, p, rng):
     # Back arm, back leg (darker, behind the body).
     if p.get("back_hand"):
         hb = p["back_hand"]
-        eb = ik(shoulder_b, hb, 6.0, 6.0, p.get("back_elbow", -1))
-        limb(cv, O(shoulder_b), O(eb), 3, dark_top)
-        limb(cv, O(eb), O(hb), 2, dark_skin)
+        eb = ik(shoulder_b, hb, ARM, ARM, p.get("back_elbow", -1))
+        if big:
+            _sleeve(cv, shoulder_b, eb, hb, dark_top, p.get("cuff", False), False, dark_skin, O)
+        else:
+            limb(cv, O(shoulder_b), O(eb), 3, dark_top)
+            limb(cv, O(eb), O(hb), 2, dark_skin)
         if p.get("item_hand") == "back":
             _item(cv, p["item"], hb, p.get("item_angle", 0.0), ox, oy)
     bf = p["back_foot"]
-    k = ik(hip, bf, 9.0, 9.0, p.get("back_knee", 1))
-    limb(cv, O(hip), O(k), 4, dark_legs)
-    limb(cv, O(k), O(bf), 4, dark_legs)
+    k = ik(hip, bf, LEG, LEG, p.get("back_knee", 1))
+    limb(cv, O(hip), O(k), lw, dark_legs)
+    limb(cv, O(k), O(bf), lw, dark_legs)
     if p.get("torn_leg") == "back":
         limb(cv, O(lerp2(k, bf, 0.55)), O(bf), 3, dark_skin)
-    _shoe(cv, O(bf), dark_shoes)
-    # Torso, front leg, head.
+    _shoe(cv, O(bf), dark_shoes, small=small)
+
+    def front_leg():
+        ff = p["front_foot"]
+        k = ik(hip, ff, LEG, LEG, p.get("front_knee", 1))
+        limb(cv, O(hip), O(k), lw, look.legs)
+        limb(cv, O(k), O(ff), lw, look.legs)
+        if p.get("torn_leg") == "front":
+            limb(cv, O(lerp2(k, ff, 0.55)), O(ff), 3, look.skin)
+        _shoe(cv, O(ff), look.shoes, small=small)
+
+    # Torso, front leg, head. (A hoodie that's too big hangs over both legs.)
+    if big:
+        front_leg()
     _torso(cv, look, top, hip, lean, ox, oy, rng)
-    ff = p["front_foot"]
-    k = ik(hip, ff, 9.0, 9.0, p.get("front_knee", 1))
-    limb(cv, O(hip), O(k), 4, look.legs)
-    limb(cv, O(k), O(ff), 4, look.legs)
-    if p.get("torn_leg") == "front":
-        limb(cv, O(lerp2(k, ff, 0.55)), O(ff), 3, look.skin)
-    _shoe(cv, O(ff), look.shoes)
+    if not big:
+        front_leg()
     head_cx = hip[0] + lean + 1 + p.get("head_fwd", 0.0)
     _head(cv, look, p.get("head_top", top - 12), head_cx, ox, oy, p.get("tilt", 0),
           p.get("mouth", False), p.get("hair_swing", 0))
     # Front arm last: over the body.
     if p.get("front_hand"):
         hf = p["front_hand"]
-        ef = ik(shoulder_f, hf, 6.0, 6.0, p.get("front_elbow", -1))
-        limb(cv, O(shoulder_f), O(ef), 3, look.top[1:4])
-        limb(cv, O(ef), O(hf), 2, look.skin)
-        cv.rect(int(round(hf[0])) + ox - 1, int(round(hf[1])) + oy - 1, 2, 2, look.skin[1], 0.8)
+        ef = ik(shoulder_f, hf, ARM, ARM, p.get("front_elbow", -1))
+        if big:
+            # The near sleeve gets the darkest tone on its shaded side, so the arm
+            # still reads against a body the same colour.
+            _sleeve(cv, shoulder_f, ef, hf, (look.top[0], look.top[2], look.top[3]), p.get("cuff", False),
+                    p.get("bare_hand", False), look.skin, O)
+        else:
+            limb(cv, O(shoulder_f), O(ef), 3, look.top[1:4])
+            limb(cv, O(ef), O(hf), 2, look.skin)
+            cv.rect(int(round(hf[0])) + ox - 1, int(round(hf[1])) + oy - 1, 2, 2, look.skin[1], 0.8)
         if p.get("item_hand") == "front":
             _item(cv, p["item"], hf, p.get("item_angle", 0.0), ox, oy)
 
@@ -298,6 +428,14 @@ def crouched(**kw):
              back_hand=(25, 37), front_hand=(30, 37))
     p.update(kw)
     return p
+
+
+# Where your hand and Jamie's meet when you hold hands (frame pixels), and how
+# far behind you he walks to make it line up (his hand is JAMIE_HAND[0] - 24 in
+# front of him, yours 24 - HOLD_HAND[0] behind you).
+HOLD_HAND = (16, 29)
+JAMIE_HAND = (31, 29)
+HOLD_GAP = (JAMIE_HAND[0] - 24) + (24 - HOLD_HAND[0])
 
 
 def player_anims():
@@ -385,6 +523,68 @@ def player_anims():
         dict(hip=(16, 42), top=38, head_top=34, lean=14.0, head_fwd=4.0, back_foot=(5, FLOOR), front_foot=(9, FLOOR - 1),
              back_knee=-1, front_knee=-1, back_hand=(36, 45), front_hand=(38, 45), tilt=1),
     ], 5, False)
+    # Holding Jamie's hand: your back arm reaches down and behind to him.
+    # HOLD_HAND is where the two hands meet in the frame; Jamie's sheet puts
+    # his hand on the same pixel when he stands HOLD_GAP px behind you.
+    A["hold_idle"] = ([stand(b, back_hand=HOLD_HAND, back_elbow=1) for b in (0, 0, 1, 1)], 3, True)
+    A["hold_walk"] = ([dict(f, back_hand=HOLD_HAND, back_elbow=1) for f in walk], 9, True)
+    # Held back by soldiers: straining forward, reaching for him.
+    A["reach_out"] = ([
+        stand(0, lean=7.0, head_fwd=2.0, back_foot=(12, FLOOR), front_foot=(30, FLOOR),
+              back_hand=(37, 21), front_hand=(39, 20), mouth=True),
+        stand(1, lean=8.0, head_fwd=2.5, back_foot=(12, FLOOR), front_foot=(31, FLOOR),
+              back_hand=(38, 23), front_hand=(40, 21), mouth=True),
+    ], 4, True)
+    # On your knees in the road.
+    A["kneel"] = ([
+        dict(hip=(23, 36), top=24, head_top=13, lean=2.0, back_foot=(16, FLOOR), front_foot=(30, FLOOR),
+             back_hand=(24, 34), front_hand=(28, 36)),
+        dict(hip=(23, 36), top=25, head_top=14, lean=2.5, head_fwd=0.5, back_foot=(16, FLOOR), front_foot=(30, FLOOR),
+             back_hand=(24, 35), front_hand=(28, 36), tilt=1),
+    ], 0.7, True)
+    return A
+
+
+def jamie_anims():
+    """Jamie (9). The same rig at size 0.72 (scale_pose), fidgety, the sleeves
+    flapping. Poses are written at adult scale like everyone else's."""
+    P_ = player_anims()
+    A = {}
+    A["idle"] = ([stand(0), stand(0), stand(1), stand(1, head_fwd=-1.0), stand(0, head_fwd=-1.5),
+                  stand(0)], 3, True)
+    walk = [dict(f, cuff=(i % 2 == 0)) for i, f in enumerate(P_["walk"][0])]
+    A["walk"] = (walk, 11, True)
+    A["run"] = ([dict(f, cuff=True) for f in P_["run"][0]], 14, True)
+    for k in ("crouch", "crouch_walk", "huddle", "climb", "mantle", "hurt"):
+        A[k] = P_[k]
+    # Hand in hand: his front hand up to yours (final pixels, not scaled).
+    A["hold_idle"] = ([stand(b, front_hand_px=JAMIE_HAND, bare_hand=True) for b in (0, 0, 1, 1)], 3, True)
+    A["hold_walk"] = ([dict(f, front_hand_px=JAMIE_HAND, bare_hand=True) for f in walk], 9, True)
+    # Shoving you clear: wind up, both arms out, all his weight behind it.
+    A["shove"] = ([
+        stand(0, lean=-2.0, back_hand=(27, 25), front_hand=(29, 24)),
+        stand(1, lean=7.0, head_fwd=2.0, back_hand=(37, 24), front_hand=(39, 23), back_foot=(14, FLOOR),
+              front_foot=(31, FLOOR), cuff=True),
+        stand(1, lean=6.0, head_fwd=2.0, back_hand=(37, 25), front_hand=(39, 24), back_foot=(14, FLOOR),
+              front_foot=(31, FLOOR)),
+        stand(0, lean=2.0, back_hand=(26, 29), front_hand=(29, 28)),
+    ], 12, False)
+    # Scratched: a flinch, then the arm held in close where you can't see it.
+    A["flinch"] = ([
+        stand(0, lean=-3.0, head_fwd=-1.0, back_hand=(19, 23), front_hand=(21, 27)),
+        stand(1, lean=-2.0, back_hand=(20, 27), front_hand=(21, 29)),
+    ], 8, False)
+    A["hide_arm"] = ([stand(b, back_hand=(19, 32), front_hand=(21, 31), front_elbow=1) for b in (0, 1)], 2, True)
+    # Looking up at someone (at the checkpoint).
+    A["look_up"] = ([stand(0, tilt=-1, lean=-1.0, back_hand=(19, 32), front_hand=(21, 31), front_elbow=1),
+                     stand(1, tilt=-1, lean=-1.0, back_hand=(19, 32), front_hand=(21, 31), front_elbow=1)], 1.5, True)
+    # "look at this": the drawing held up to show you.
+    A["show"] = ([stand(b, back_hand=(30, 22), front_hand=(31, 21), item="paper", item_hand="front")
+                  for b in (0, 1)], 2, True)
+    # On his knees on the floor, drawing.
+    A["draw"] = ([dict(hip=(21, 40), top=29, head_top=17, lean=4.0, tilt=1, back_foot=(14, FLOOR),
+                       front_foot=(16, FLOOR), back_knee=1, front_knee=1,
+                       back_hand=(29, 43), front_hand=(31 + dx, 44)) for dx in (0, 2, 1)], 3, True)
     return A
 
 
@@ -443,10 +643,11 @@ def zombie_anims():
 
 
 # --------------------------------------------------------------------- sheet
-def build_sheet(name, look, anims):
+def build_sheet(name, look, anims, extra=None):
     rows = len(anims)
     cv = Canvas(FW * COLS, FH * rows)
     meta = {"frame": [FW, FH], "columns": COLS, "anims": {}}
+    meta.update(extra or {})
     for r, (anim, (frames, fps, loop)) in enumerate(anims.items()):
         assert len(frames) <= COLS, anim
         meta["anims"][anim] = {"row": r, "count": len(frames), "fps": fps, "loop": loop}
@@ -469,4 +670,7 @@ def build_sheet(name, look, anims):
 
 def build():
     build_sheet("player", PLAYER, player_anims())
+    # hold_gap: how far behind you Jamie stands for the hands to meet.
+    build_sheet("jamie", JAMIE, jamie_anims(), {"hold_gap": HOLD_GAP})
+    build_sheet("jamie_hood", JAMIE_HOOD, jamie_anims(), {"hold_gap": HOLD_GAP})
     build_sheet("zombie_a", ZOMBIE_A, zombie_anims())

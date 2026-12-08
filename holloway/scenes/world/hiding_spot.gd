@@ -10,6 +10,8 @@ extends Area2D
 ##   wardrobe      a dumped wardrobe: in, door pulled to
 ##   shelter       the bus stop's ad panel: tucked in behind it
 ## Hidden and quiet, zombies lose you. Unless one watched you go in.
+## Some spots have room for Jamie too (capacity 2: he's small). He's the
+## spot's `guest`; `occupant` is always you.
 
 @export_enum("car", "doorway", "under_stairs", "cupboard", "bins", "sofa", "mattress", "wardrobe",
 		"shelter") var kind := "doorway"
@@ -23,12 +25,20 @@ extends Area2D
 @export var face := 1
 @export var sound := ""
 @export var reach := Vector2(28, 36)
+## How many fit: 0 = by kind (ROOM), else this many.
+@export var capacity := 0
+
+## Room for two (you and Jamie) by kind; the rest hold one.
+const ROOM := {"car": 2, "doorway": 2, "under_stairs": 2, "cupboard": 2, "sofa": 2, "shelter": 2}
 
 var occupant: Node = null
+var guest: Node = null
 
 
 func _ready() -> void:
 	add_to_group("hiding_spots")
+	if capacity <= 0:
+		capacity = int(ROOM.get(kind, 1))
 	AreaShape.ensure(self, reach)
 	collision_layer = Layers.INTERACT
 	collision_mask = 0
@@ -40,7 +50,12 @@ func occupied() -> bool:
 
 
 func can_interact(_p: Node) -> bool:
-	return occupant == null
+	return occupant == null and (guest == null or capacity >= 2)
+
+
+## Room for a companion to squeeze in (with you, or on his own).
+func has_room_for_guest() -> bool:
+	return guest == null and (occupant == null or capacity >= 2)
 
 
 func prompt_position() -> Vector2:

@@ -18,6 +18,10 @@ signal hid(spot: Node)
 signal unhid
 signal grabbed(by: Node)
 signal lane_changed(lane: int)
+## You got somewhere a companion has to follow you the same way: through a
+## door, over a fence, up a ladder. step: {"kind": "door" | "vault" |
+## "mantle" | "path" | "drop", "from": Vector2, "to": Vector2, ...}
+signal traversed(step: Dictionary)
 
 enum State { NORMAL, CLIMBING, HIDDEN, BUSY, GRABBED, DEAD }
 
@@ -26,6 +30,10 @@ var facing := 1
 ## False during title cards / cutscenes: no input reaches the components.
 var control := true
 var lane := Lanes.STREET
+## Holding Jamie's hand (his Companion sets these): hand_mode = no sprinting;
+## hand_joined = the hands are actually together right now (the hold anims).
+var hand_mode := false
+var hand_joined := false
 ## 0..1 how lit the player is (LightSense), refreshed a few times a second.
 var lit := 0.3
 var _lit_t := 0.0

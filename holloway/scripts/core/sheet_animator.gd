@@ -14,6 +14,7 @@ signal finished(anim: String)
 
 var anim := ""
 var _anims := {}
+var _meta := {}
 var _frame_t := 0.0
 var _index := 0
 var _speed := 1.0
@@ -21,6 +22,26 @@ var _done := false
 
 
 func _ready() -> void:
+	_load_sheet()
+
+
+## Swap to another sheet with the same layout (Jamie's hood up / down),
+## keeping the current animation and frame.
+func set_sheet(n: String) -> void:
+	if n == sheet:
+		return
+	sheet = n
+	_load_sheet()
+	if _anims.has(anim):
+		_apply()
+
+
+## Extra keys the art tool wrote into the sheet's json ("hold_gap").
+func meta(key: String, default: Variant = null) -> Variant:
+	return _meta.get(key, default)
+
+
+func _load_sheet() -> void:
 	var base := "res://art/characters/" + sheet
 	texture = load(base + ".tres")
 	var data = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
@@ -28,6 +49,7 @@ func _ready() -> void:
 		push_warning("SheetAnimator: no %s.json" % base)
 		return
 	_anims = data.anims
+	_meta = data
 	var fw := int(data.frame[0])
 	var fh := int(data.frame[1])
 	hframes = int(data.columns)

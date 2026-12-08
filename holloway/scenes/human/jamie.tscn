@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/human/human.gd" id="1_human"]
+[ext_resource type="Script" path="res://scripts/core/sheet_animator.gd" id="2_sheet"]
+[ext_resource type="Script" path="res://scenes/human/companion.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scenes/human/companion_hand.gd" id="4_hand"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(8, 22)
+
+[sub_resource type="Gradient" id="glow_g"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="glow_t"]
+gradient = SubResource("glow_g")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Jamie" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 5
+floor_snap_length = 4.0
+script = ExtResource("1_human")
+sheet = "jamie"
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -11)
+shape = SubResource("body")
+
+[node name="Visual" type="Sprite2D" parent="."]
+script = ExtResource("2_sheet")
+sheet = "jamie"
+
+[node name="Glow" type="PointLight2D" parent="."]
+position = Vector2(0, -14)
+color = Color(0.86, 0.8, 0.66, 1)
+energy = 0.14
+texture = SubResource("glow_t")
+texture_scale = 1.2
+height = 20.0
+
+[node name="Companion" type="Node" parent="."]
+script = ExtResource("3_companion")
+
+[node name="Hand" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_hand")

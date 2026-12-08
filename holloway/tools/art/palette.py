@@ -128,6 +128,11 @@ HAIR = {
 HOODIE = [(17, 20, 23), (25, 30, 34), (36, 42, 47), (50, 57, 62)]        # the player: charcoal hoodie
 JEANS = [(17, 21, 28), (26, 31, 40), (38, 45, 55)]
 TRAINERS = [(24, 24, 26), (60, 60, 60), (100, 98, 94)]
+# Jamie (9): a mustard hoodie three sizes too big, grey joggers, scuffed white
+# trainers. Muted, but the warmest thing on a dark street, so you can find him.
+JAMIE_HOODIE = [(44, 36, 17), (70, 58, 27), (98, 82, 39), (126, 106, 54)]
+JOGGERS = [(26, 26, 28), (38, 38, 41), (52, 52, 55)]
+KID_TRAINERS = [(30, 30, 32), (74, 74, 74), (118, 116, 110)]
 SHIRT_TORN = [(36, 38, 36), (50, 52, 48), (66, 68, 62), (80, 82, 75)]   # a zombie's work shirt
 TROUSERS_TORN = [(22, 22, 24), (32, 32, 34), (44, 44, 46)]
 SHOE_OLD = [(14, 13, 12), (26, 24, 22), (40, 37, 34)]

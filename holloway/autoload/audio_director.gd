@@ -281,6 +281,9 @@ func _build_library() -> void:
 	_streams["door"] = _to_wav(_synth_door())
 	_streams["land"] = _to_wav(_synth_thud())
 	_streams["pickup"] = _to_wav(_synth_click())
+	# Holding Jamie's hand: the game's title, so it gets its own soft sound.
+	_streams["hand_take"] = _to_wav(_synth_hand(true))
+	_streams["hand_let"] = _to_wav(_synth_hand(false))
 	for k in _streams:
 		_streams[k] = [_streams[k]]
 
@@ -387,6 +390,34 @@ func _synth_breath(inhale: bool) -> PackedFloat32Array:
 		lp += (_noise() - lp) * k
 		lp2 += (lp - lp2) * k
 		s[i] = (lp - lp2 * 0.6) * env * env * 1.8
+	return s
+
+
+## A hand taken (or let go): a sleeve brushing a sleeve, a soft pat of skin on
+## skin, and (taking it) a small breath out, like relief. Quiet on purpose.
+func _synth_hand(take: bool) -> PackedFloat32Array:
+	var dur := 0.55 if take else 0.32
+	var s := _buffer(dur)
+	var lp := 0.0
+	var lp2 := 0.0
+	var br := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		# Cloth: band-passed noise in two brushes (reach, then the grip).
+		lp += (_noise() - lp) * 0.22
+		lp2 += (lp - lp2) * 0.05
+		var brush := exp(-pow((t - 0.04) / 0.035, 2.0)) + 0.7 * exp(-pow((t - 0.13) / 0.04, 2.0))
+		var v := (lp - lp2) * brush * 0.9
+		# Skin: a low, soft pat as the hands meet.
+		var dt := t - 0.12
+		if dt > 0.0 and take:
+			v += sin(TAU * 170.0 * dt) * exp(-dt * 34.0) * 0.22
+		# A small breath out.
+		if take and t > 0.16:
+			br += (_noise() - br) * 0.05
+			var u := (t - 0.16) / (dur - 0.16)
+			v += br * sin(PI * u) * sin(PI * u) * 0.5
+		s[i] = clampf(v, -1.0, 1.0)
 	return s
 
 

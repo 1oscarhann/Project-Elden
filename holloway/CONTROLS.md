@@ -12,6 +12,7 @@ map, and every key can be rebound in settings.
 | ladders, stairs | w / s, up / down arrows | left stick, d-pad | walk onto the end and press up / down |
 | drop through a floor | s + space | down + a | off one-way platforms (shed roof, landings) |
 | doors, pick up, hide | e | x | again to come out |
+| hold jamie's hand | e (near him) | x | again to let go. he stays right behind you; no sprinting |
 | hold your breath | shift (while hidden) | l3 | 4 s at most, then you gasp (loud) |
 | swing | left click / j | rb | three hits put one down; each hit is loud |
 | throw | right click / f | lb | hold to aim (mouse or up / down), let go to throw |

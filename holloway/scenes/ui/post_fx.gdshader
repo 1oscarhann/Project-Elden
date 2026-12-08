@@ -6,7 +6,7 @@ shader_type canvas_item;
 //   keep_red  red survives the desaturation: the more a pixel is "red" (red
 //             channel well above green and blue), the less it's greyed. So
 //             blood and the line's armbands stay the one loud colour on screen.
-//   damage    0..1, a red-black closing of the edges when Mae is hurt.
+//   damage    0..1, a red-black closing of the edges when you are hurt.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform float grain = 0.07;

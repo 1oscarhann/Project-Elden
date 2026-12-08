@@ -70,6 +70,8 @@ func interact(p: Node) -> void:
 		return
 	var other := partner()
 	player.state = Player.State.BUSY
+	player.traversed.emit({"kind": "door", "from": player.global_position, "to": other.exit_global(),
+			"door": self, "crouch": crouch_through or other.crouch_through})
 	_noise_both(p)
 	var go := func():
 		player.teleport(other.exit_global())

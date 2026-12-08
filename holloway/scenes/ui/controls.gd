@@ -11,6 +11,7 @@ const ENTRIES := [
 	["climb / vault", ["jump"], "fences, sheds, low roofs"],
 	["ladders, stairs", ["move_up", "move_down"], ""],
 	["doors, pick up, hide", ["interact"], "again to come out"],
+	["hold jamie's hand", ["interact"], "near him; again to let go. no sprinting"],
 	["hold your breath", ["sprint"], "while hidden, 4 s at most"],
 	["swing", ["attack"], ""],
 	["throw", ["aim"], "hold to aim, let go to throw"],

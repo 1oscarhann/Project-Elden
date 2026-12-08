@@ -21,7 +21,7 @@ var _old_z := 0
 
 
 func hide_in(s: HidingSpot) -> void:
-	if p.state != Player.State.NORMAL or s.occupied():
+	if p.state != Player.State.NORMAL or not s.can_interact(p):
 		return
 	spot = s
 	s.occupant = p

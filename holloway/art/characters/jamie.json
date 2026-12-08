@@ -1,0 +1,112 @@
+{
+ "frame": [
+  48,
+  48
+ ],
+ "columns": 8,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "count": 6,
+   "fps": 3,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "count": 6,
+   "fps": 11,
+   "loop": true
+  },
+  "run": {
+   "row": 2,
+   "count": 6,
+   "fps": 14,
+   "loop": true
+  },
+  "crouch": {
+   "row": 3,
+   "count": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "crouch_walk": {
+   "row": 4,
+   "count": 4,
+   "fps": 7,
+   "loop": true
+  },
+  "huddle": {
+   "row": 5,
+   "count": 2,
+   "fps": 1.2,
+   "loop": true
+  },
+  "climb": {
+   "row": 6,
+   "count": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "mantle": {
+   "row": 7,
+   "count": 4,
+   "fps": 8,
+   "loop": false
+  },
+  "hurt": {
+   "row": 8,
+   "count": 2,
+   "fps": 8,
+   "loop": false
+  },
+  "hold_idle": {
+   "row": 9,
+   "count": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "hold_walk": {
+   "row": 10,
+   "count": 6,
+   "fps": 9,
+   "loop": true
+  },
+  "shove": {
+   "row": 11,
+   "count": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "flinch": {
+   "row": 12,
+   "count": 2,
+   "fps": 8,
+   "loop": false
+  },
+  "hide_arm": {
+   "row": 13,
+   "count": 2,
+   "fps": 2,
+   "loop": true
+  },
+  "look_up": {
+   "row": 14,
+   "count": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "show": {
+   "row": 15,
+   "count": 2,
+   "fps": 2,
+   "loop": true
+  },
+  "draw": {
+   "row": 16,
+   "count": 3,
+   "fps": 3,
+   "loop": true
+  }
+ },
+ "hold_gap": 15
+}

@@ -76,6 +76,30 @@
    "count": 3,
    "fps": 5,
    "loop": false
+  },
+  "hold_idle": {
+   "row": 12,
+   "count": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "hold_walk": {
+   "row": 13,
+   "count": 6,
+   "fps": 9,
+   "loop": true
+  },
+  "reach_out": {
+   "row": 14,
+   "count": 2,
+   "fps": 4,
+   "loop": true
+  },
+  "kneel": {
+   "row": 15,
+   "count": 2,
+   "fps": 0.7,
+   "loop": true
   }
  }
 }
