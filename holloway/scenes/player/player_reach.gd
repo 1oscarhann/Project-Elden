@@ -1,6 +1,6 @@
 class_name PlayerReach
 extends Area2D
-## What Mae can reach: an Area2D round her that sees interactables (layer 5)
+## What the player can reach: an Area2D round them that sees interactables (layer 5)
 ## and climbables (layer 6). Owns the little "you can use this" ring.
 ##
 ## An interactable is any Area2D with
@@ -25,7 +25,7 @@ func use() -> void:
 		it.interact(p)
 
 
-## The nearest usable thing, preferring what she's facing.
+## The nearest usable thing, preferring what they're facing.
 func best_interactable() -> Area2D:
 	var best: Area2D = null
 	var best_d := INF
@@ -52,7 +52,7 @@ func best_ledge() -> Ledge:
 	return best
 
 
-## A ladder / stairs with one end close to her feet. any_end: either end will do.
+## A ladder / stairs with one end close to their feet. any_end: either end will do.
 func best_path_end(any_end: bool) -> ClimbPath:
 	for a in get_overlapping_areas():
 		if a is ClimbPath:

@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## Mae. The hub: holds the state and the input, and hands each frame to the
+## The player ("you": never named). The hub: holds the state and the input, and hands each frame to the
 ## component that owns the current state. Each component is a child node with
 ## one job:
 ##   Motor     walk / sprint / sneak, gravity, footstep noise, landing
@@ -26,7 +26,7 @@ var facing := 1
 ## False during title cards / cutscenes: no input reaches the components.
 var control := true
 var lane := Lanes.STREET
-## 0..1 how lit Mae is (LightSense), refreshed a few times a second.
+## 0..1 how lit the player is (LightSense), refreshed a few times a second.
 var lit := 0.3
 var _lit_t := 0.0
 
@@ -117,7 +117,7 @@ func is_dead() -> bool:
 	return state == State.DEAD
 
 
-## How easy Mae is to see, 0..1: light, then crouching, then moving fast.
+## How easy the player is to see, 0..1: light, then crouching, then moving fast.
 func visibility() -> float:
 	if state == State.HIDDEN:
 		return 0.0
@@ -129,7 +129,7 @@ func visibility() -> float:
 	return v
 
 
-## Where a zombie looks to see her (chest height).
+## Where a zombie looks to see the player (chest height).
 func eye_target() -> Vector2:
 	return global_position + Vector2(0, -12 if motor.crouching else -22)
 
@@ -142,7 +142,7 @@ func set_control(on: bool) -> void:
 		thrower.cancel()
 
 
-## Put Mae somewhere (doors, loading). Camera snaps.
+## Put the player somewhere (doors, loading). Camera snaps.
 func teleport(pos: Vector2) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
@@ -159,7 +159,7 @@ func set_facing(dir: int) -> void:
 	visual.flip_h = facing < 0
 
 
-## A zombie got hold of her (Health runs the struggle).
+## A zombie got hold of the player (Health runs the struggle).
 func grab(by: Node) -> bool:
 	if state in [State.DEAD, State.GRABBED, State.HIDDEN] or not control:
 		return false

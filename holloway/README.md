@@ -23,7 +23,7 @@ The street wakes up to the Cordon's megaphone (`???`). Home is No. 14.
 
 ### What to test
 
-1. **Captions.** The intro plays: `???` twice over the megaphone, then Mae. Inside, the TV line renames `???` to `holloway`.
+1. **Captions.** The intro plays: `???` twice over the megaphone, then `you`. Inside, the TV line renames `???` to `holloway`.
 2. **Moving.**
    - Walk (a/d).
    - Sprint (shift): loud, and F3 shows the big noise rings.
@@ -45,7 +45,7 @@ The street wakes up to the Cordon's megaphone (`???`). Home is No. 14.
 7. **The back-garden route.**
    - Go through the ginnel gate between Nos. 6 and 8 into the gardens.
    - Vault the fences (space).
-   - The wall is too high (Mae says so), so go shed roof → wall top → drop down → over the last fence → the back door of No. 14.
+   - The wall is too high (you say so in a caption), so go shed roof → wall top → drop down → over the last fence → the back door of No. 14.
    - The bins on the far side are the step back up if you go the other way.
 8. **Saves.**
    - Chapter start autosaves.

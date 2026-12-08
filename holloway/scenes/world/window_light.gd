@@ -10,10 +10,11 @@ const COLORS := {
 	"warm": Color(0.95, 0.74, 0.45),
 	"tv": Color(0.55, 0.66, 0.9),
 	"candle": Color(1.0, 0.7, 0.36),
+	"panel": Color(0.78, 0.84, 0.9),       # a bus stop ad panel, still lit
 }
 
 @export var size := Vector2(24, 40)
-@export_enum("warm", "tv", "candle") var kind := "warm"
+@export_enum("warm", "tv", "candle", "panel") var kind := "warm"
 @export var glow := 0.32
 @export var spill := 0.6
 
@@ -37,5 +38,5 @@ func _ready() -> void:
 	l.color = col
 	l.energy = spill
 	l.height = 20.0
-	l.flicker = "tv" if kind == "tv" else ("candle" if kind == "candle" else "none")
+	l.flicker = {"tv": "tv", "candle": "candle", "panel": "sodium"}.get(kind, "none")
 	add_child(l)

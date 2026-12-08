@@ -2,13 +2,13 @@ class_name Zombie
 extends CharacterBody2D
 ## One of them. The body: moves, falls, takes hits, bleeds, dies. What it
 ## wants is ZombieBrain; what it notices is ZombieSenses; how it looks is the
-## sheet (zombie_a, the same body base as Mae: humans.py).
+## sheet (zombie_a, the same body base as the player: humans.py).
 
 signal died
 
 const SHAMBLE := 15.0
 const WALK := 26.0              # searching: purposeful
-const LURCH := 60.0             # chasing: faster than Mae walks, slower than her sprint
+const LURCH := 60.0             # chasing: faster than the player walks, slower than a sprint
 const GRAVITY := 900.0
 const MAX_HP := 3
 const BLOOD := preload("res://art/props/blood.png")
@@ -98,7 +98,7 @@ func _steps(_delta: float) -> void:
 		sound("z_step", -16.0 if brain.state != ZombieBrain.S.CHASE else -9.0)
 
 
-## A positional sound, muffled when Mae's in another lane.
+## A positional sound, muffled when the player's in another lane.
 func sound(s: String, vol := -6.0) -> void:
 	var p := get_tree().get_first_node_in_group("player") as Node2D
 	var muffled := p != null and Lanes.of(p.global_position.y) != Lanes.of(global_position.y)
@@ -119,7 +119,7 @@ func take_hit(dmg: int, dir: int, kind: String) -> void:
 		brain.stagger(dir, kind)
 
 
-## Mae shoved it off (won the struggle).
+## The player shoved it off (won the struggle).
 func shoved(dir: int) -> void:
 	if not dead:
 		brain.stagger(dir, "shove")

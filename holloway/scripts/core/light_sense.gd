@@ -20,7 +20,10 @@ static func at(tree: SceneTree, pos: Vector2) -> float:
 		if n == null or not n.is_lit() or Lanes.of(n.global_position.y) != lane:
 			continue
 		var r: float = n.light_radius
-		var d := n.global_position.distance_to(pos)
+		# A light squashed into an oval (a pool on the ground) reaches as far
+		# as it looks: measure in its own scaled space.
+		var sc := n.global_scale
+		var d := ((pos - n.global_position) / Vector2(maxf(absf(sc.x), 0.01), maxf(absf(sc.y), 0.01))).length()
 		if d < r:
 			var f := 1.0 - d / r
 			total += float(n.light_strength) * f * f

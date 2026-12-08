@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
@@ -12,14 +12,27 @@
 [ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="10_story_trigger"]
 [ext_resource type="Script" path="res://scenes/world/street_light.gd" id="11_street_light"]
 [ext_resource type="Texture2D" path="res://art/street/bins.tres" id="12_bins"]
-[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="13_barrier"]
-[ext_resource type="Texture2D" path="res://art/garden/ground.tres" id="14_ground"]
-[ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="15_rear_a"]
-[ext_resource type="Texture2D" path="res://art/garden/rear_b.tres" id="16_rear_b"]
-[ext_resource type="Texture2D" path="res://art/garden/gate.tres" id="17_gate"]
-[ext_resource type="Script" path="res://scenes/world/lamp.gd" id="18_lamp"]
-[ext_resource type="Texture2D" path="res://art/garden/washing_line.tres" id="19_washing_line"]
-[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="20_pickup"]
+[ext_resource type="Texture2D" path="res://art/clutter/bin_bags.tres" id="13_bin_bags"]
+[ext_resource type="Texture2D" path="res://art/clutter/sofa.tres" id="14_sofa"]
+[ext_resource type="Texture2D" path="res://art/clutter/armchair.tres" id="15_armchair"]
+[ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="16_litter"]
+[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="17_barrier"]
+[ext_resource type="Texture2D" path="res://art/garden/ground.tres" id="18_ground"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="19_rear_a"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_b.tres" id="20_rear_b"]
+[ext_resource type="Texture2D" path="res://art/garden/gate.tres" id="21_gate"]
+[ext_resource type="Script" path="res://scenes/world/lamp.gd" id="22_lamp"]
+[ext_resource type="Texture2D" path="res://art/garden/washing_line.tres" id="23_washing_line"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="24_pickup"]
+
+[sub_resource type="OccluderPolygon2D" id="s1"]
+polygon = PackedVector2Array(179, -6, 205, -6, 205, 12, 179, 12)
+
+[sub_resource type="OccluderPolygon2D" id="s2"]
+polygon = PackedVector2Array(403, -8, 453, -8, 453, 12, 403, 12)
+
+[sub_resource type="OccluderPolygon2D" id="s3"]
+polygon = PackedVector2Array(463, -6, 485, -6, 485, 12, 463, 12)
 
 [node name="chunk_0" type="Node2D"]
 
@@ -104,20 +117,138 @@ script = ExtResource("11_street_light")
 position = Vector2(700, -4)
 script = ExtResource("11_street_light")
 
-[node name="Bins" type="Sprite2D" parent="."]
-position = Vector2(214, -28)
+[node name="Bins2" type="Sprite2D" parent="."]
+position = Vector2(176, -12)
 texture = ExtResource("12_bins")
 centered = false
+z_index = 1
+
+[node name="Bins2Shadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s1")
+
+[node name="HideBins2" type="Area2D" parent="."]
+position = Vector2(192, 0)
+script = ExtResource("7_hiding_spot")
+kind = "bins"
+pose = "huddle"
+hide_offset = Vector2(0, 13)
+hidden_z = 0
+reach = Vector2(26, 36)
+
+[node name="BinBags2" type="Sprite2D" parent="."]
+position = Vector2(210, 0)
+texture = ExtResource("13_bin_bags")
+centered = false
+z_index = 1
+
+[node name="Sofa" type="Sprite2D" parent="."]
+position = Vector2(400, -14)
+texture = ExtResource("14_sofa")
+centered = false
+z_index = 1
+
+[node name="SofaShadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s2")
+
+[node name="HideSofa" type="Area2D" parent="."]
+position = Vector2(428, 0)
+script = ExtResource("7_hiding_spot")
+kind = "sofa"
+pose = "huddle"
+hide_offset = Vector2(0, 12)
+hidden_z = 0
+reach = Vector2(40, 36)
+
+[node name="Armchair" type="Sprite2D" parent="."]
+position = Vector2(460, -12)
+texture = ExtResource("15_armchair")
+centered = false
+z_index = 1
+
+[node name="ArmchairShadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s3")
+
+[node name="Litter1" type="Sprite2D" parent="."]
+position = Vector2(720, 4)
+centered = false
+hframes = 8
+frame = 4
+flip_h = false
+texture = ExtResource("16_litter")
+
+[node name="Litter8" type="Sprite2D" parent="."]
+position = Vector2(469, 4)
+centered = false
+hframes = 8
+frame = 5
+flip_h = true
+texture = ExtResource("16_litter")
+
+[node name="Litter9" type="Sprite2D" parent="."]
+position = Vector2(723, 45)
+centered = false
+hframes = 8
+frame = 5
+flip_h = false
+texture = ExtResource("16_litter")
+
+[node name="Litter11" type="Sprite2D" parent="."]
+position = Vector2(-21, 2)
+centered = false
+hframes = 8
+frame = 5
+flip_h = false
+texture = ExtResource("16_litter")
+
+[node name="Litter17" type="Sprite2D" parent="."]
+position = Vector2(595, 0)
+centered = false
+hframes = 8
+frame = 5
+flip_h = false
+texture = ExtResource("16_litter")
+
+[node name="Litter19" type="Sprite2D" parent="."]
+position = Vector2(-83, 5)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("16_litter")
+
+[node name="Litter20" type="Sprite2D" parent="."]
+position = Vector2(233, 37)
+centered = false
+hframes = 8
+frame = 3
+flip_h = false
+texture = ExtResource("16_litter")
+
+[node name="Litter30" type="Sprite2D" parent="."]
+position = Vector2(563, 58)
+centered = false
+hframes = 8
+frame = 1
+flip_h = false
+texture = ExtResource("16_litter")
+
+[node name="Litter33" type="Sprite2D" parent="."]
+position = Vector2(-99, 20)
+centered = false
+hframes = 8
+frame = 2
+flip_h = true
+texture = ExtResource("16_litter")
 
 [node name="BarrierW" type="Sprite2D" parent="."]
 position = Vector2(-20, -14)
-texture = ExtResource("13_barrier")
+texture = ExtResource("17_barrier")
 centered = false
 z_index = 1
 
 [node name="GardenGround" type="Sprite2D" parent="."]
 position = Vector2(280, -1004)
-texture = ExtResource("14_ground")
+texture = ExtResource("18_ground")
 centered = false
 texture_repeat = 2
 region_enabled = true
@@ -140,17 +271,17 @@ centered = false
 
 [node name="Back6" type="Sprite2D" parent="."]
 position = Vector2(300, -1220)
-texture = ExtResource("15_rear_a")
+texture = ExtResource("19_rear_a")
 centered = false
 
 [node name="Back8" type="Sprite2D" parent="."]
 position = Vector2(588, -1220)
-texture = ExtResource("16_rear_b")
+texture = ExtResource("20_rear_b")
 centered = false
 
 [node name="GinnelGate" type="Sprite2D" parent="."]
 position = Vector2(536, -1066)
-texture = ExtResource("17_gate")
+texture = ExtResource("21_gate")
 centered = false
 
 [node name="GinnelBack" type="Area2D" parent="."]
@@ -162,7 +293,7 @@ reach = Vector2(40, 40)
 
 [node name="Moon420" type="PointLight2D" parent="."]
 position = Vector2(420, -1150)
-script = ExtResource("18_lamp")
+script = ExtResource("22_lamp")
 radius = 320.0
 strength = 0.12
 color = Color(0.62, 0.7, 0.92, 1)
@@ -171,13 +302,13 @@ height = 140.0
 
 [node name="WashingLine" type="Sprite2D" parent="."]
 position = Vector2(610, -1056)
-texture = ExtResource("19_washing_line")
+texture = ExtResource("23_washing_line")
 centered = false
 
-[node name="Pickup_bottle_0" parent="." instance=ExtResource("20_pickup")]
+[node name="Pickup_bottle_0" parent="." instance=ExtResource("24_pickup")]
 position = Vector2(250, 0)
 item = "bottle"
 
-[node name="Pickup_brick_2" parent="." instance=ExtResource("20_pickup")]
+[node name="Pickup_brick_2" parent="." instance=ExtResource("24_pickup")]
 position = Vector2(700, -1000)
 item = "brick"

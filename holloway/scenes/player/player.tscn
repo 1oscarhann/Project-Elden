@@ -44,7 +44,7 @@ shape = SubResource("body")
 
 [node name="Visual" type="Sprite2D" parent="."]
 script = ExtResource("2_sheet")
-sheet = "mae"
+sheet = "player"
 
 [node name="Glow" type="PointLight2D" parent="."]
 position = Vector2(0, -20)

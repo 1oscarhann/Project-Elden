@@ -86,6 +86,17 @@ static func ellipse(width: int, height: int) -> GradientTexture2D:
 	return t
 
 
+## A streetlight's pool: a bright plateau, then a quick falloff, so the pool
+## has an edge you can see (and stay out of). Squash the light node's scale
+## to lay it on the ground as an oval.
+static func pool(size: int) -> GradientTexture2D:
+	var t := radial(size)
+	var g := t.gradient
+	g.add_point(0.45, Color(0.86, 0.86, 0.86, 0.86))
+	g.add_point(0.78, Color(0.22, 0.22, 0.22, 0.22))
+	return t
+
+
 ## Round, soft light: the player's dim glow, the exit sign.
 static func radial(size: int) -> GradientTexture2D:
 	var g := Gradient.new()

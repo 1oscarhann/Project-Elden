@@ -30,9 +30,9 @@ of it for a side-on, streamed, multi-lane zombie story.
 | `GameState` | `ChapterManager` | chapters from `data/chapters.json`, story flags, title-card headings |
 | `post_fx.gdshader` | same | `keep_red` (red survives desaturation), a red-black `damage` edge, per-lane grain / vignette / desaturate |
 | `player.gd` (one big script) | `scenes/player/` hub + 7 components | torch removed. Added: sprint, sneak, climb/vault/mantle, ladders and stairs, melee, throwing, health, grab struggle, hiding with held breath, doors |
-| `player_visual.gd` | `scripts/core/sheet_animator.gd` | generic sheet player, shared by Mae and the zombies |
+| `player_visual.gd` | `scripts/core/sheet_animator.gd` | generic sheet player, shared by the player and the zombies |
 | `props/hiding_spot.gd` | `scenes/world/hiding_spot.gd` | kinds (car, doorway, cupboard, under stairs), z-sorting behind the cover, breath noise |
-| `props/stairs.gd` | `scenes/world/climb_path.gd` | ladders + stairs, used by both Mae and the zombies |
+| `props/stairs.gd` | `scenes/world/climb_path.gd` | ladders + stairs, used by both the player and the zombies |
 | `debug_gizmos.gd` | `scenes/ui/debug_draw.gd` | F3: noise rings, zombie state and awareness, sight lines |
 | `pause_menu.gd`, `controls.gd` | same | save (safe spots only) / load entries, new control list |
 | `main.gd` | `scenes/main/main.gd` | chapter flow: title card → area streams in behind the black → autosave → intro captions |

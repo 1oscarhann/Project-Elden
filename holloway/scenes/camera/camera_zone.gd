@@ -1,10 +1,10 @@
 class_name CameraZone
 extends Node2D
-## A rectangle that tells the camera how to frame things while Mae's in it.
-##   limits   (default) the camera follows her but never shows past the rect
+## A rectangle that tells the camera how to frame things while the player's in it.
+##   limits   (default) the camera follows the player but never shows past the rect
 ##   fixed    the camera holds still on fixed_center (a house cross-section:
 ##            the whole building in shot, like a stage)
-## The highest priority zone containing her wins. Rect is from the node.
+## The highest priority zone containing the player wins. Rect is from the node.
 
 @export var size := Vector2(640, 360)
 @export var fixed := false

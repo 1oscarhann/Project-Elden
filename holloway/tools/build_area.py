@@ -16,6 +16,7 @@ area by hand in the editor, stop running it for that area.
 Lanes (scripts/core/lanes.gd): street floor y=0, gardens y=-1000, inside y=-2000.
 """
 import os
+import random
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "areas", "hazel_road")
@@ -35,7 +36,7 @@ TERRACE = [(2, "facade_h", -148), (4, "facade_i", 76), (6, "facade_d", 300), (8,
 # The gardens behind these (the rest are walled off).
 GARDEN_HOUSES = [6, 8, 10, 12, 14, 16, 18]
 GINNEL = (524, 588)
-HOME = 1260                          # No. 14: Mae and Jamie's
+HOME = 1260                          # No. 14: home (yours and Jamie's)
 FACADE_H = 216
 # street.py facade(): the door is x 24..46, the recess 18..52
 DOOR_X = 35
@@ -47,6 +48,30 @@ DOORWAYS = [8, 10, 12, 16]           # recesses you can press into
 PICKUPS = [("bottle", 250, STREET_Y), ("bottle", 1150, STREET_Y), ("brick", 700, GARDEN_Y),
            ("bottle", 1580, GARDEN_Y)]
 ZOMBIES = [("pryce", 1450, STREET_Y, 110.0)]
+
+# Street clutter at the kerb, nearer the camera than the pavement: you walk
+# behind it, and the ones with a hide entry are hiding spots.
+#   (name, art, left x, w, h, hide) ; hide = (kind, x in the art, pose, sound, feet y)
+KERB = 12                            # the clutter stands with its foot here
+CLUTTER = [
+    ("Bins2", "street/bins", 176, 32, 24, ("bins", 16, "huddle", "", 13)),
+    ("BinBags2", "clutter/bin_bags", 210, 26, 12, None),
+    ("Sofa", "clutter/sofa", 400, 56, 26, ("sofa", 28, "huddle", "", 12)),
+    ("Armchair", "clutter/armchair", 460, 28, 24, None),
+    ("BinBags12", "clutter/bin_bags", 1098, 26, 12, None),
+    ("Mattress", "clutter/mattress", 1182, 30, 56, ("mattress", 16, "crouch", "", 10)),
+    ("Wardrobe", "clutter/wardrobe", 1770, 32, 62, ("wardrobe", 16, "crouch", "creak", 10)),
+    ("BinBags18", "clutter/bin_bags", 1806, 26, 12, None),
+    ("PoliceSign", "clutter/police_sign", 1938, 18, 26, None),
+    ("BusStop", "clutter/bus_stop", 2050, 84, 70, ("shelter", 70, "crouch", "", 10)),
+    ("Bins24", "street/bins", 2470, 32, 24, ("bins", 16, "huddle", "", 13)),
+    ("BinBags24", "clutter/bin_bags", 2504, 26, 12, None),
+]
+# Police tape: No. 20 is taped off (a span from the A-board to the bus stop
+# flag, and a cross over its door).
+TAPE_SPAN = (1956, KERB - 26)        # 96 wide: the sign's top to the flag pole
+TAPE_DOOR = (1954, -50)
+LITTER_COUNT, LITTER_SEED = 46, 2024
 
 # Gardens: fences you vault, the wall you can't (go via the shed roof).
 FENCES = [812, 1260, 1484, 1708]
@@ -125,6 +150,12 @@ def sprite(sc, name, tex, x, y, parent=".", z=0, region=None):
     sc.node(name, "Sprite2D", parent, props)
 
 
+def occluder(sc, name, x0, y0, x1, y1):
+    occ = sc.subres("OccluderPolygon2D", [("polygon", "PackedVector2Array(%d, %d, %d, %d, %d, %d, %d, %d)" % (
+        x0, y0, x1, y0, x1, y1, x0, y1))])
+    sc.node(name, "LightOccluder2D", ".", [("occluder", occ)])
+
+
 def solid(sc, name, x, y, w, h, one_way=False, occlude=False):
     props = [("position", v(x, y)), ("script", sc.res("Script", "res://scenes/world/solid_block.gd")),
              ("size", v(w, h))]
@@ -176,7 +207,7 @@ def build_chunk(i):
         if num == 14:
             scripted(sc, "Door14", "Area2D", "res://scenes/world/lane_door.gd", door, STREET_Y,
                      [("pair_id", q("front14"))])
-            # The coal hatch in the pavement, and what she says about it.
+            # The coal hatch in the pavement, and what you say about it.
             sc.node("CoalHatch", "ColorRect", ".", [("offset_left", str(x + 64)), ("offset_top", str(STREET_Y - 3)),
                                                      ("offset_right", str(x + 77)), ("offset_bottom", str(STREET_Y - 1)),
                                                      ("color", col(0.03, 0.03, 0.035))])
@@ -221,8 +252,39 @@ def build_chunk(i):
         sc.node("CarShadow%d" % x, "LightOccluder2D", ".", [("occluder", occ)])
         scripted(sc, "BehindCar%d" % x, "Area2D", "res://scenes/world/hiding_spot.gd", x, STREET_Y,
                  [("kind", q("car")), ("hide_offset", v(-8, 36)), ("hidden_z", "0"), ("reach", v(w - 24, 36))])
-    if in_chunk(230, i):
-        sprite(sc, "Bins", "street/bins", 214, STREET_Y - 8 - 24 + 4)
+    for name, art, x, w, h, hide in CLUTTER:
+        if not in_chunk(x + w // 2, i):
+            continue
+        sprite(sc, name, art, x, STREET_Y + KERB - h, z=1)
+        if h >= 20:                      # throws a shadow onto the road
+            ox0, ox1 = (x + 59, x + 81) if art == "clutter/bus_stop" else (x + 3, x + w - 3)
+            occluder(sc, name + "Shadow", ox0, STREET_Y + KERB - h + 6, ox1, STREET_Y + KERB)
+        if hide:
+            kind, hx, pose, sound, feet = hide
+            props = [("kind", q(kind)), ("pose", q(pose)), ("hide_offset", v(0, feet)), ("hidden_z", "0"),
+                     ("reach", v(max(26, min(w - 8, 40)), 36))]
+            if sound:
+                props.append(("sound", q(sound)))
+            scripted(sc, "Hide" + name, "Area2D", "res://scenes/world/hiding_spot.gd", x + hx, STREET_Y, props)
+        if art == "clutter/bus_stop":    # the ad panel is still lit
+            scripted(sc, "AdPanel", "Node2D", "res://scenes/world/window_light.gd", x + 62, STREET_Y + KERB - h + 13,
+                     [("size", v(16, 46)), ("kind", q("panel")), ("glow", "0.1"), ("spill", "0.7"), ("z_index", "1")])
+    if in_chunk(TAPE_SPAN[0] + 48, i):
+        sprite(sc, "PoliceTape", "clutter/police_tape", TAPE_SPAN[0], STREET_Y + TAPE_SPAN[1], z=1)
+    if in_chunk(TAPE_DOOR[0], i):
+        sprite(sc, "TapeDoor20", "clutter/tape_cross", TAPE_DOOR[0], STREET_Y + TAPE_DOOR[1])
+    rng = random.Random(LITTER_SEED)
+    for k in range(LITTER_COUNT):
+        lx = rng.randrange(-100, 2780)
+        on_road = rng.random() < 0.45
+        ly = rng.randrange(24, 70) if on_road else rng.randrange(3, 11)
+        frame = rng.randrange(8)
+        if not in_chunk(lx, i) or 1318 <= lx <= 1342:     # (not over the coal hatch)
+            continue
+        sc.node("Litter%d" % k, "Sprite2D", ".", [
+            ("position", v(lx, STREET_Y + ly - 5)), ("centered", "false"), ("hframes", "8"), ("frame", str(frame)),
+            ("flip_h", "true" if rng.random() < 0.5 else "false"),
+            ("texture", sc.res("Texture2D", "res://art/clutter/litter.tres"))])
     if in_chunk(40, i):
         sprite(sc, "BarrierW", "street/barrier", -20, 50 - 64, z=1)
     if in_chunk(2860, i):
@@ -341,6 +403,22 @@ def backdrop(sc, name, floor_y, mat):
         ("texture", sc.res("Texture2D", "res://art/street/skyline.png")), ("centered", "false")])
 
 
+def foreground(sc, name, floor_y, strip, posts, mat):
+    """Dark shapes between the camera and the lane, sliding past faster than
+    the world (scroll_scale 1.5). Unshaded near-black silhouettes. The lane's
+    camera zone stops 100 px below its floor, so the strip's foot sits just
+    under the bottom of the screen and the posts run off the top."""
+    bottom = floor_y + 104
+    sc.node(name, "Parallax2D", ".", [("z_index", "20"), ("scroll_scale", v(1.5, 1)),
+                                      ("repeat_size", v(1024, 0)), ("repeat_times", "3")])
+    sc.node("Strip", "Sprite2D", name, [("material", mat), ("position", v(0, bottom - 96)), ("centered", "false"),
+                                        ("texture", sc.res("Texture2D", "res://art/%s.png" % strip))])
+    for k, (art, x) in enumerate(posts):
+        sc.node("Post%d" % k, "Sprite2D", name, [("material", mat), ("position", v(x, bottom - 384)),
+                                                 ("centered", "false"),
+                                                 ("texture", sc.res("Texture2D", "res://art/%s.png" % art))])
+
+
 def build_area():
     sc = Scene()
     sc.node("HazelRoad", "Node2D", None, [("script", sc.res("Script", "res://scenes/world/area.gd")),
@@ -354,6 +432,8 @@ def build_area():
     backdrop(sc, "SkyGarden", GARDEN_Y, mat)
     backdrop(sc, "SkyInside", INSIDE_Y + 40, mat)
     sc.node("Chunks", "Node2D", ".", [("z_index", "0")])
+    foreground(sc, "ForegroundStreet", STREET_Y, "fg/street_strip", [("fg/lamppost", 380), ("fg/pole", 860)], mat)
+    foreground(sc, "ForegroundGarden", GARDEN_Y, "fg/garden_strip", [("fg/pole", 640)], mat)
     sc.node("Spawns", "Node2D", ".")
     sc.node("start", "Marker2D", "Spawns", [("position", v(110, STREET_Y))])
     sc.node("garden", "Marker2D", "Spawns", [("position", v(700, GARDEN_Y))])

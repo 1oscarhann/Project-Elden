@@ -1,8 +1,8 @@
 class_name ChunkStreamer
 extends Node
-## Keeps the chunks around Mae loaded: her chunk and one each side, requested
+## Keeps the chunks around the player loaded: their chunk and one each side, requested
 ## on a background thread (ResourceLoader.load_threaded_request) well before
-## she gets there; anything two or more chunks away is saved and freed.
+## they get there; anything two or more chunks away is saved and freed.
 ##
 ## Roamers (zombies) that have wandered out of their own chunk are moved into
 ## the loaded chunk they're standing in before theirs unloads, so nothing

@@ -3,7 +3,7 @@ extends Area2D
 ## A way between lanes: a front door (street <-> inside), a back door (garden
 ## <-> inside), the ginnel gate (street <-> gardens), a coal hatch (street <->
 ## cellar). Two LaneDoors with the same pair_id are the two sides.
-## [interact] goes through: a quick dip to black, and Mae comes out of the
+## [interact] goes through: a quick dip to black, and the player comes out of the
 ## other side. Doors are noisy on both sides. Zombies use them too (carry()).
 ## A door with no partner, or `locked`, just rattles (and can say something).
 
@@ -14,7 +14,7 @@ extends Area2D
 @export var sound := "door"
 ## Where you come out, relative to the door.
 @export var exit_offset := Vector2.ZERO
-## Hatches: Mae comes out crouched.
+## Hatches: the player comes out crouched.
 @export var crouch_through := false
 @export var reach := Vector2(24, 40)
 

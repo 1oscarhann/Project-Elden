@@ -8,7 +8,7 @@ extends Node
 ##            then up/down (stairs: left/right too) along it
 ## Ledges and paths live in the world (Ledge, ClimbPath); Reach finds them.
 
-const MAX_REACH := 72.0         # highest ledge above her feet she can pull up to
+const MAX_REACH := 72.0         # highest ledge above the feet that can be pulled up to
 const VAULT_TIME := 0.5
 const MANTLE_TIME := 0.6
 const LADDER_SPEED := 40.0

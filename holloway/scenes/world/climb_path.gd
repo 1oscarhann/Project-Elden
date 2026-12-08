@@ -1,7 +1,7 @@
 class_name ClimbPath
 extends Area2D
 ## A ladder or a flight of stairs: a straight line from `bottom` to `top`
-## (relative to the node). Mae gets on at either end ([up] at the bottom,
+## (relative to the node). The player gets on at either end ([up] at the bottom,
 ## [down] at the top). Zombies can take stairs, never ladders.
 ## Builds its own reach area along the line.
 

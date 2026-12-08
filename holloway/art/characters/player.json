@@ -35,38 +35,44 @@
    "fps": 7,
    "loop": true
   },
-  "climb": {
+  "huddle": {
    "row": 5,
+   "count": 2,
+   "fps": 1.2,
+   "loop": true
+  },
+  "climb": {
+   "row": 6,
    "count": 4,
    "fps": 6,
    "loop": true
   },
   "mantle": {
-   "row": 6,
+   "row": 7,
    "count": 4,
    "fps": 8,
    "loop": false
   },
   "swing": {
-   "row": 7,
+   "row": 8,
    "count": 5,
    "fps": 14,
    "loop": false
   },
   "throw": {
-   "row": 8,
+   "row": 9,
    "count": 3,
    "fps": 12,
    "loop": false
   },
   "hurt": {
-   "row": 9,
+   "row": 10,
    "count": 2,
    "fps": 8,
    "loop": false
   },
   "dead": {
-   "row": 10,
+   "row": 11,
    "count": 3,
    "fps": 5,
    "loop": false

@@ -4,7 +4,7 @@ extends Node2D
 ## The root of an area scene holds what's always there: the darkness
 ## (CanvasModulate), the sky, spawn points. Everything else is in CHUNKS,
 ## strips of the world chunk_width wide (all three lanes of that strip),
-## streamed in and out around Mae by ChunkStreamer. No loading screens.
+## streamed in and out around the player by ChunkStreamer. No loading screens.
 ##
 ## Saving: every node in the "persist" group with save_state()/load_state()
 ## is keyed by its persist_id (if it has one) or its path from here.

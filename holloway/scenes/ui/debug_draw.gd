@@ -1,8 +1,8 @@
 extends Node2D
 ## F3: the systems made visible, drawn in the world.
 ##   noises         rings at their radius (fading), labelled by kind
-##   zombies        state, awareness, sight range toward Mae
-##   lanes          which lane Mae is in, how lit she is
+##   zombies        state, awareness, sight range toward the player
+##   lanes          which lane the player is in, how lit they are
 ## Off by default.
 
 var on := false

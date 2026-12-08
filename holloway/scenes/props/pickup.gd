@@ -1,7 +1,7 @@
 class_name Pickup
 extends Area2D
-## Something on the ground Mae can carry and throw: a bottle or a brick.
-## [interact] picks it up; if she's already holding something, they swap.
+## Something on the ground the player can carry and throw: a bottle or a brick.
+## [interact] picks it up; if they're already holding something, they swap.
 ## Saved: a placed pickup remembers being taken; a dropped one (a thrown brick
 ## lying where it landed) is saved by Main as a loose item.
 

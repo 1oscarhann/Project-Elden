@@ -1,25 +1,25 @@
 class_name ZombieSenses
 extends Node
 ## What a zombie notices.
-##   sight    Mae, in its lane, on its floor, in front of it, not hidden, with
-##            nothing solid between. How far it sees depends on how visible she
-##            is (Player.visibility: light, crouching, sprinting). Seeing her
+##   sight    the player, in its lane, on its floor, in front of it, not hidden, with
+##            nothing solid between. How far it sees depends on how visible they
+##            are (Player.visibility: light, crouching, sprinting). Seeing them
 ##            fills `awareness`; at 1 it knows. A glimpse only alerts it.
 ##   hearing  every NoiseManager noise; how loud it is here (lanes muffle).
-##   hiding   if it was watching when she hid, it knows where.
+##   hiding   if it was watching when they hid, it knows where.
 
 signal heard(pos: Vector2, loudness: float, kind: String)
 
-const SIGHT_MIN := 34.0         # even in the dark, this close, it sees her
+const SIGHT_MIN := 34.0         # even in the dark, this close, it sees them
 const SIGHT_MAX := 240.0        # lit up under a streetlight
 const SAME_FLOOR := 40.0
-const BEHIND := 14.0            # it "feels" her this close behind it
+const BEHIND := 14.0            # it "feels" them this close behind it
 const EYE := Vector2(0, -38)
 
 var awareness := 0.0
 var sees := false
 var last_seen := Vector2.ZERO
-var knows_spot: Node = null      # the hiding spot it watched her get into
+var knows_spot: Node = null      # the hiding spot it watched them get into
 
 @onready var z: Zombie = owner
 
@@ -66,7 +66,7 @@ func can_see(p: Player) -> bool:
 	return z.get_world_2d().direct_space_state.intersect_ray(q).is_empty()
 
 
-## Mae just hid. If it was looking at her, it saw where.
+## The player just hid. If it was looking at them, it saw where.
 func player_hid(spot: Node) -> void:
 	if sees or awareness > 0.6:
 		knows_spot = spot

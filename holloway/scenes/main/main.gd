@@ -1,5 +1,5 @@
 extends Node2D
-## The game scene. Holds the World (the current area + Mae), the camera, the
+## The game scene. Holds the World (the current area + the player), the camera, the
 ## post effects and the UI, and runs the flow between them:
 ##   new game   ChapterManager.start -> title card (black) -> load the area
 ##              behind it -> card lifts -> auto-save -> the chapter's captions

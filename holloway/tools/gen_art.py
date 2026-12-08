@@ -11,20 +11,23 @@ library only; deterministic (same output every run).
   tools/art/core.py      canvas + height channel, Bayer dithering, noise, writer
                          (kept from Night Shift as-is)
   tools/art/palette.py   colour ramps per region (red is the only saturated one)
-  tools/art/humans.py    the shared body base: Mae, zombies (+ .json anim tables)
+  tools/art/humans.py    the shared body base: the player, zombies (+ .json anim tables)
   tools/art/street.py    town at night: ground, terrace fronts, streetlights, cars, sky
   tools/art/garden.py    back gardens: rear walls, fences, shed, lawn
   tools/art/interior.py  the house cross-section (+ .json layout for collision)
   tools/art/props.py     throwables, candle, ladder, shards
+  tools/art/clutter.py   street clutter: bins, sofa, mattress, wardrobe, bus stop, tape, litter
+  tools/art/foreground.py  dark foreground silhouettes (hedges, railings, lamp posts)
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from art import humans, street, garden, interior, props  # noqa: E402
+from art import humans, street, garden, interior, props, clutter, foreground  # noqa: E402
 
-MODULES = {"humans": humans, "street": street, "garden": garden, "interior": interior, "props": props}
+MODULES = {"humans": humans, "street": street, "garden": garden, "interior": interior, "props": props,
+           "clutter": clutter, "foreground": foreground}
 
 
 def main():

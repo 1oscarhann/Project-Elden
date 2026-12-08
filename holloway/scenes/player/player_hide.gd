@@ -1,13 +1,13 @@
 class_name PlayerHide
 extends Node
 ## In and out of hiding spots (Night Shift's hide_in / leave_hiding + breath).
-## Hidden, Mae can't be seen, only heard: and the only sound she makes is her
-## breathing when one of them is right on top of her. Hold [sprint] to hold
-## your breath, 4 s at most; then she gasps (loud).
+## Hidden, you can't be seen, only heard: and the only sound you make is your
+## breathing when one of them is right on top of you. Hold [sprint] to hold
+## your breath, 4 s at most; then you gasp (loud).
 
 const BREATH_MAX := 4.0
 const BREATH_EVERY := 1.7
-const CLOSE := 70.0             # a zombie this close and she breathes quietly
+const CLOSE := 70.0             # a zombie this close and you breathe quietly
 const BREATH_RADIUS := 34.0
 const GASP_RADIUS := 110.0
 
@@ -33,7 +33,7 @@ func hide_in(s: HidingSpot) -> void:
 	p.global_position = s.hide_global()
 	p.set_facing(s.face)
 	p.visual.modulate = Color(0.5, 0.5, 0.55)
-	p.visual.play("crouch")
+	p.visual.play(s.pose if p.visual.has_anim(s.pose) else "crouch")
 	p.set_collision_layer_value(2, false)
 	breath = BREATH_MAX
 	if s.sound != "":
@@ -59,7 +59,7 @@ func leave() -> void:
 	p.unhid.emit()
 
 
-## Pulled out (a zombie found her).
+## Pulled out (a zombie found you).
 func force_out() -> void:
 	leave()
 

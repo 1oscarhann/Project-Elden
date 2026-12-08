@@ -1,4 +1,4 @@
-"""The human body base. Mae and every zombie (and, later, the Cordon, the
+"""The human body base. The player and every zombie (and, later, the Cordon, the
 Free Roads, Jamie, Tash) are drawn by the SAME rig: a posed skeleton with
 two-bone IK legs and arms, a shaded torso and a head. Only the LOOK changes:
 skin, hair, clothes, tears, blood and posture.
@@ -86,7 +86,7 @@ class Look:
         self.outline = outline
 
 
-MAE = Look(P.SKIN[0], P.HAIR["mae"], "ponytail", P.HOODIE, "hoodie", P.JEANS, P.TRAINERS)
+PLAYER = Look(P.SKIN[0], P.HAIR["player"], "ponytail", P.HOODIE, "hoodie", P.JEANS, P.TRAINERS)
 ZOMBIE_A = Look(P.ZOMBIE_SKIN[0], P.HAIR["zombie"], "messy", P.SHIRT_TORN, "shirt",
                 P.TROUSERS_TORN, P.SHOE_OLD, torn=0.35, blood=0.6, seed=7)
 
@@ -300,8 +300,8 @@ def crouched(**kw):
     return p
 
 
-def mae_anims():
-    """Mae (17). Every animation the player uses."""
+def player_anims():
+    """You (17, never named). Every animation the player uses."""
     A = {}
     A["idle"] = ([stand(b, hair_swing=0) for b in (0, 0, 1, 1)], 3, True)
     walk = []
@@ -329,6 +329,12 @@ def mae_anims():
                    ((22, FLOOR), (28, FLOOR)), ((18, FLOOR), (31, FLOOR - 2))):
         cw.append(crouched(back_foot=bf, front_foot=ff))
     A["crouch_walk"] = (cw, 7, True)
+    # Huddled down behind low cover (a sofa, bins): knees hugged, head down,
+    # about 23 px tall against the crouch's 31.
+    A["huddle"] = ([crouched(hip=(23, 41), top=32, head_top=23, lean=5.0, back_foot=(20, FLOOR),
+                             front_foot=(28, FLOOR), back_hand=(28, 39), front_hand=(29, 40)),
+                    crouched(hip=(23, 41), top=33, head_top=24, lean=5.0, back_foot=(20, FLOOR),
+                             front_foot=(28, FLOOR), back_hand=(28, 40), front_hand=(29, 41))], 1.2, True)
     # Climbing a ladder, side on: hands up on the rungs, knees high, alternating.
     climb = []
     for i in range(4):
@@ -446,14 +452,21 @@ def build_sheet(name, look, anims):
         meta["anims"][anim] = {"row": r, "count": len(frames), "fps": fps, "loop": loop}
         for i, pose in enumerate(frames):
             rng = random.Random(look.seed * 1000 + r * 31 + i)
+            # Each frame on its own canvas, then copied in: nothing a pose
+            # draws past its cell (a foot's outline) can bleed into the next.
+            fc = Canvas(FW, FH)
+            draw_pose(fc, look, 0, 0, pose, rng)
+            _outline(fc, look, 0, 0)
             ox, oy = i * FW, r * FH
-            draw_pose(cv, look, ox, oy, pose, rng)
-            _outline(cv, look, ox, oy)
+            for y in range(FH):
+                for x in range(FW):
+                    if fc.c[y][x] is not None:
+                        cv.px(ox + x, oy + y, fc.c[y][x], fc.hg[y][x])
     save(cv, "characters/" + name)
     with open(os.path.join(ART, "characters", name + ".json"), "w") as f:
         json.dump(meta, f, indent=1)
 
 
 def build():
-    build_sheet("mae", MAE, mae_anims())
+    build_sheet("player", PLAYER, player_anims())
     build_sheet("zombie_a", ZOMBIE_A, zombie_anims())

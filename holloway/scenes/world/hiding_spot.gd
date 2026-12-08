@@ -1,17 +1,24 @@
 class_name HidingSpot
 extends Area2D
 ## Somewhere to disappear (Night Shift's HidingSpot, generalised):
-##   car           crouched down behind a parked car (Mae drawn behind it)
+##   car           crouched down behind a parked car (the player drawn behind it)
 ##   doorway       pressed into a dark door recess
 ##   under_stairs  the cupboard under the stairs
 ##   cupboard      a wardrobe / a cupboard
+##   bins, sofa    low street clutter at the kerb: you huddle down behind it
+##   mattress      a mattress leaning on a lamp post: squeezed in behind
+##   wardrobe      a dumped wardrobe: in, door pulled to
+##   shelter       the bus stop's ad panel: tucked in behind it
 ## Hidden and quiet, zombies lose you. Unless one watched you go in.
 
-@export_enum("car", "doorway", "under_stairs", "cupboard") var kind := "doorway"
-## Where Mae goes, and where she comes back out (relative).
+@export_enum("car", "doorway", "under_stairs", "cupboard", "bins", "sofa", "mattress", "wardrobe",
+		"shelter") var kind := "doorway"
+## The animation while hidden: "crouch", or "huddle" behind low cover.
+@export var pose := "crouch"
+## Where the player goes, and where they come back out (relative).
 @export var hide_offset := Vector2.ZERO
 @export var exit_offset := Vector2.ZERO
-## z_index while hidden: below the thing hiding her.
+## z_index while hidden: below the thing hiding them.
 @export var hidden_z := -1
 @export var face := 1
 @export var sound := ""

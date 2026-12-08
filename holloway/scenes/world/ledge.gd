@@ -1,6 +1,6 @@
 class_name Ledge
 extends Area2D
-## Something to get over or up onto. The area is where Mae can reach it from;
+## Something to get over or up onto. The area is where the player can reach it from;
 ## `top` is the edge.
 ##   vault    a garden fence: over and down the other side
 ##   mantle   a shed roof, a wall top, a low roof: pull up onto it
@@ -9,12 +9,12 @@ extends Area2D
 @export_enum("vault", "mantle") var kind := "vault"
 ## The edge, relative to the node.
 @export var top := Vector2(0, -40)
-## Vaults: how far past the edge she lands.
+## Vaults: how far past the edge the player lands.
 @export var land_distance := 14.0
 @export var climbable := true
-## "dialogue_id:sequence", said when she can't.
+## "dialogue_id:sequence", said when the player can't.
 @export var refuse_line := ""
-## Where she can reach it from (bottom-centred on the node).
+## Where the player can reach it from (bottom-centred on the node).
 @export var reach := Vector2(40, 40)
 
 var _said := false

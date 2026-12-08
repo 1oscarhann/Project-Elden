@@ -14,6 +14,8 @@ extends PointLight2D
 @export var strength := 0.8
 @export_enum("none", "sodium", "candle", "tv") var flicker := "none"
 @export var lit := true
+## "soft": fades all the way out. "pool": a plateau with an edge (streetlight pools).
+@export_enum("soft", "pool") var falloff := "soft"
 
 var light_radius: float:
 	get:
@@ -29,7 +31,7 @@ var _dip := 0.0
 
 func _ready() -> void:
 	add_to_group("light_sources")
-	texture = LightTextures.radial(256)
+	texture = LightTextures.pool(256) if falloff == "pool" else LightTextures.radial(256)
 	texture_scale = radius * 2.0 / 256.0
 	_base_energy = energy
 	enabled = lit

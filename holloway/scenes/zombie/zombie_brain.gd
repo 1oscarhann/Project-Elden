@@ -4,15 +4,15 @@ extends Node
 ##
 ##   IDLE           shamble about near home, stop, sway, groan
 ##   ALERTED        something (a noise, a glimpse): stop, turn to it, a beat
-##   CHASE          it knows where she is: lurch after her (follows through
+##   CHASE          it knows where the player is: lurch after them (follows through
 ##                  doors and up stairs; never ladders or fences)
-##   ATTACK         close enough: lunge and grab. Mae struggles or is bitten.
-##   SEARCH         go to where it last saw / heard her and look about
+##   ATTACK         close enough: lunge and grab. The player struggles or is bitten.
+##   SEARCH         go to where it last saw / heard them and look about
 ##   LOSE_INTEREST  give up, stand a moment, drift home
 ##   STAGGER        hit or shoved: reels, then comes back angrier
 ##
-## Hidden and quiet, she's lost: sight gives nothing, and a search with nothing
-## new to hear runs out. Unless it watched her hide.
+## Hidden and quiet, the player's lost: sight gives nothing, and a search with nothing
+## new to hear runs out. Unless it watched them hide.
 
 enum S { IDLE, ALERTED, CHASE, ATTACK, SEARCH, LOSE_INTEREST, STAGGER, DEAD }
 const NAMES := ["idle", "alerted", "chase", "attack", "search", "lose interest", "stagger", "dead"]
@@ -109,7 +109,7 @@ func _on_heard(pos: Vector2, loudness: float, _kind: String) -> void:
 		return
 	if state == S.CHASE:
 		if not senses.sees:
-			target = pos            # lost sight, but it can hear her running
+			target = pos            # lost sight, but it can hear them running
 		return
 	if loudness > 0.02:
 		_alert(pos)
@@ -123,7 +123,7 @@ func _alert(pos: Vector2) -> void:
 		_enter(S.SEARCH)            # something new: go there instead
 
 
-## Hit by Mae / a brick / a bottle, or shoved off her.
+## Hit by the player / a brick / a bottle, or shoved off them.
 func stagger(dir: int, kind: String) -> void:
 	_release()
 	_stagger_time = 1.3 if kind == "shove" else 0.6
@@ -172,7 +172,7 @@ func _chase(delta: float) -> void:
 		target = senses.last_seen
 	else:
 		_unseen += delta
-	# Watched her hide: go and drag her out.
+	# Watched them hide: go and drag them out.
 	if senses.knows_spot != null:
 		target = (senses.knows_spot as Node2D).global_position
 		if z.global_position.distance_to(target) < ATTACK_RANGE + 6.0 and p != null and p.is_hidden():
@@ -192,7 +192,7 @@ func _chase(delta: float) -> void:
 func _attack() -> void:
 	var p := senses.player()
 	if _grabbing != null:
-		# Holding her: she struggles (PlayerHealth) or she's bitten.
+		# Holding them: they struggle (PlayerHealth) or they're bitten.
 		if not is_instance_valid(_grabbing) or _grabbing.state != Player.State.GRABBED:
 			_release()
 			_enter(S.CHASE)

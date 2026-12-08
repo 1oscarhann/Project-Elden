@@ -68,7 +68,7 @@ func stop(delta: float) -> void:
 			_animate(0.0)
 
 
-## After a vault / mantle: she placed her feet, no landing thump.
+## After a vault / mantle: feet placed, no landing thump.
 func landed_quietly() -> void:
 	_air_speed = 0.0
 

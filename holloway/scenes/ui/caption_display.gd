@@ -1,7 +1,7 @@
 class_name CaptionDisplay
 extends Control
 ## Film subtitles: bottom-centre, PixelifySans 11 (22 with large text),
-## lowercase, the speaker's name tinted: "mae: turn that off."
+## lowercase, the speaker's name tinted: "you: turn that off."
 ## CaptionManager decides what and when; this fades each line in and out.
 
 const FADE_IN := 0.2

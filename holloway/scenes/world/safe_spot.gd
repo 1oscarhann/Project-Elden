@@ -1,7 +1,7 @@
 class_name SafeSpot
 extends Area2D
-## Somewhere safe enough to save: while Mae's inside (and nothing is hunting
-## her), the pause menu's "save" works.
+## Somewhere safe enough to save: while the player's inside (and nothing is hunting
+## them), the pause menu's "save" works.
 
 
 @export var reach := Vector2(60, 60)

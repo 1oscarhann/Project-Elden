@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://y3o0lo1kl60w"
-path="res://.godot/imported/mae_n.png-c9dd9db259a7b64c7acf090ccb06c996.ctex"
+uid="uid://bnmyx31e8y0ci"
+path="res://.godot/imported/wardrobe_n.png-cbc6cd1e028ae042f60edd1bf3537260.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/characters/mae_n.png"
-dest_files=["res://.godot/imported/mae_n.png-c9dd9db259a7b64c7acf090ccb06c996.ctex"]
+source_file="res://art/clutter/wardrobe_n.png"
+dest_files=["res://.godot/imported/wardrobe_n.png-cbc6cd1e028ae042f60edd1bf3537260.ctex"]
 
 [params]
 

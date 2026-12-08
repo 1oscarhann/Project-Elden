@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
@@ -12,22 +12,28 @@
 [ext_resource type="Texture2D" path="res://art/street/facade_f.tres" id="10_facade_f"]
 [ext_resource type="Script" path="res://scenes/world/street_light.gd" id="11_street_light"]
 [ext_resource type="Texture2D" path="res://art/street/car_hatch.tres" id="12_car_hatch"]
-[ext_resource type="Texture2D" path="res://art/garden/ground.tres" id="13_ground"]
-[ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="14_rear_a"]
-[ext_resource type="Texture2D" path="res://art/garden/rear_b.tres" id="15_rear_b"]
-[ext_resource type="Texture2D" path="res://art/garden/fence.tres" id="16_fence"]
-[ext_resource type="Script" path="res://scenes/world/ledge.gd" id="17_ledge"]
-[ext_resource type="Texture2D" path="res://art/garden/wall.tres" id="18_wall"]
-[ext_resource type="Texture2D" path="res://art/garden/shed.tres" id="19_shed"]
-[ext_resource type="Texture2D" path="res://art/street/bins.tres" id="20_bins"]
-[ext_resource type="Script" path="res://scenes/world/lamp.gd" id="21_lamp"]
-[ext_resource type="Texture2D" path="res://art/garden/bike.tres" id="22_bike"]
-[ext_resource type="Script" path="res://scenes/world/house_section.gd" id="23_house_section"]
-[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="24_pickup"]
-[ext_resource type="PackedScene" path="res://scenes/zombie/zombie.tscn" id="25_zombie"]
+[ext_resource type="Texture2D" path="res://art/clutter/bin_bags.tres" id="13_bin_bags"]
+[ext_resource type="Texture2D" path="res://art/clutter/mattress.tres" id="14_mattress"]
+[ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="15_litter"]
+[ext_resource type="Texture2D" path="res://art/garden/ground.tres" id="16_ground"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="17_rear_a"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_b.tres" id="18_rear_b"]
+[ext_resource type="Texture2D" path="res://art/garden/fence.tres" id="19_fence"]
+[ext_resource type="Script" path="res://scenes/world/ledge.gd" id="20_ledge"]
+[ext_resource type="Texture2D" path="res://art/garden/wall.tres" id="21_wall"]
+[ext_resource type="Texture2D" path="res://art/garden/shed.tres" id="22_shed"]
+[ext_resource type="Texture2D" path="res://art/street/bins.tres" id="23_bins"]
+[ext_resource type="Script" path="res://scenes/world/lamp.gd" id="24_lamp"]
+[ext_resource type="Texture2D" path="res://art/garden/bike.tres" id="25_bike"]
+[ext_resource type="Script" path="res://scenes/world/house_section.gd" id="26_house_section"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="27_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/zombie/zombie.tscn" id="28_zombie"]
 
 [sub_resource type="OccluderPolygon2D" id="s1"]
 polygon = PackedVector2Array(842, 22, 918, 22, 920, 40, 840, 40)
+
+[sub_resource type="OccluderPolygon2D" id="s2"]
+polygon = PackedVector2Array(1185, -38, 1209, -38, 1209, 12, 1185, 12)
 
 [node name="chunk_1" type="Node2D"]
 
@@ -168,9 +174,121 @@ hide_offset = Vector2(-8, 36)
 hidden_z = 0
 reach = Vector2(64, 36)
 
+[node name="BinBags12" type="Sprite2D" parent="."]
+position = Vector2(1098, 0)
+texture = ExtResource("13_bin_bags")
+centered = false
+z_index = 1
+
+[node name="Mattress" type="Sprite2D" parent="."]
+position = Vector2(1182, -44)
+texture = ExtResource("14_mattress")
+centered = false
+z_index = 1
+
+[node name="MattressShadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s2")
+
+[node name="HideMattress" type="Area2D" parent="."]
+position = Vector2(1198, 0)
+script = ExtResource("4_hiding_spot")
+kind = "mattress"
+pose = "crouch"
+hide_offset = Vector2(0, 10)
+hidden_z = 0
+reach = Vector2(26, 36)
+
+[node name="Litter9" type="Sprite2D" parent="."]
+position = Vector2(1314, 3)
+centered = false
+hframes = 8
+frame = 6
+flip_h = true
+texture = ExtResource("15_litter")
+
+[node name="Litter12" type="Sprite2D" parent="."]
+position = Vector2(960, 3)
+centered = false
+hframes = 8
+frame = 6
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter13" type="Sprite2D" parent="."]
+position = Vector2(1256, 1)
+centered = false
+hframes = 8
+frame = 3
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter14" type="Sprite2D" parent="."]
+position = Vector2(1397, 42)
+centered = false
+hframes = 8
+frame = 7
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter16" type="Sprite2D" parent="."]
+position = Vector2(1274, 5)
+centered = false
+hframes = 8
+frame = 2
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter20" type="Sprite2D" parent="."]
+position = Vector2(836, 37)
+centered = false
+hframes = 8
+frame = 3
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter23" type="Sprite2D" parent="."]
+position = Vector2(1134, 27)
+centered = false
+hframes = 8
+frame = 4
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter26" type="Sprite2D" parent="."]
+position = Vector2(1352, -2)
+centered = false
+hframes = 8
+frame = 6
+flip_h = false
+texture = ExtResource("15_litter")
+
+[node name="Litter40" type="Sprite2D" parent="."]
+position = Vector2(1176, 30)
+centered = false
+hframes = 8
+frame = 5
+flip_h = true
+texture = ExtResource("15_litter")
+
+[node name="Litter42" type="Sprite2D" parent="."]
+position = Vector2(813, 4)
+centered = false
+hframes = 8
+frame = 0
+flip_h = true
+texture = ExtResource("15_litter")
+
+[node name="Litter44" type="Sprite2D" parent="."]
+position = Vector2(1260, 40)
+centered = false
+hframes = 8
+frame = 4
+flip_h = false
+texture = ExtResource("15_litter")
+
 [node name="GardenGround" type="Sprite2D" parent="."]
 position = Vector2(768, -1004)
-texture = ExtResource("13_ground")
+texture = ExtResource("16_ground")
 centered = false
 texture_repeat = 2
 region_enabled = true
@@ -183,17 +301,17 @@ size = Vector2(768, 64)
 
 [node name="Back10" type="Sprite2D" parent="."]
 position = Vector2(812, -1220)
-texture = ExtResource("14_rear_a")
+texture = ExtResource("17_rear_a")
 centered = false
 
 [node name="Back12" type="Sprite2D" parent="."]
 position = Vector2(1036, -1220)
-texture = ExtResource("15_rear_b")
+texture = ExtResource("18_rear_b")
 centered = false
 
 [node name="Back14" type="Sprite2D" parent="."]
 position = Vector2(1260, -1220)
-texture = ExtResource("14_rear_a")
+texture = ExtResource("17_rear_a")
 centered = false
 
 [node name="BackDoor14" type="Area2D" parent="."]
@@ -203,7 +321,7 @@ pair_id = "back14"
 
 [node name="Back16" type="Sprite2D" parent="."]
 position = Vector2(1484, -1220)
-texture = ExtResource("15_rear_b")
+texture = ExtResource("18_rear_b")
 centered = false
 
 [node name="Win16Back" type="Node2D" parent="."]
@@ -216,7 +334,7 @@ spill = 0.35
 
 [node name="Fence812" type="Sprite2D" parent="."]
 position = Vector2(800, -1056)
-texture = ExtResource("16_fence")
+texture = ExtResource("19_fence")
 centered = false
 
 [node name="FenceBlock812" type="StaticBody2D" parent="."]
@@ -226,7 +344,7 @@ size = Vector2(6, 50)
 
 [node name="FenceVault812" type="Area2D" parent="."]
 position = Vector2(812, -1000)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "vault"
 top = Vector2(0, -52)
 land_distance = 16.0
@@ -234,7 +352,7 @@ reach = Vector2(48, 40)
 
 [node name="Fence1260" type="Sprite2D" parent="."]
 position = Vector2(1248, -1056)
-texture = ExtResource("16_fence")
+texture = ExtResource("19_fence")
 centered = false
 
 [node name="FenceBlock1260" type="StaticBody2D" parent="."]
@@ -244,7 +362,7 @@ size = Vector2(6, 50)
 
 [node name="FenceVault1260" type="Area2D" parent="."]
 position = Vector2(1260, -1000)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "vault"
 top = Vector2(0, -52)
 land_distance = 16.0
@@ -252,7 +370,7 @@ reach = Vector2(48, 40)
 
 [node name="Fence1484" type="Sprite2D" parent="."]
 position = Vector2(1472, -1056)
-texture = ExtResource("16_fence")
+texture = ExtResource("19_fence")
 centered = false
 
 [node name="FenceBlock1484" type="StaticBody2D" parent="."]
@@ -262,7 +380,7 @@ size = Vector2(6, 50)
 
 [node name="FenceVault1484" type="Area2D" parent="."]
 position = Vector2(1484, -1000)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "vault"
 top = Vector2(0, -52)
 land_distance = 16.0
@@ -270,7 +388,7 @@ reach = Vector2(48, 40)
 
 [node name="Wall" type="Sprite2D" parent="."]
 position = Vector2(1036, -1084)
-texture = ExtResource("18_wall")
+texture = ExtResource("21_wall")
 centered = false
 
 [node name="WallBlock" type="StaticBody2D" parent="."]
@@ -280,14 +398,14 @@ size = Vector2(20, 84)
 
 [node name="WallTop" type="Area2D" parent="."]
 position = Vector2(1046, -1052)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "mantle"
 top = Vector2(0, -32)
 reach = Vector2(64, 48)
 
 [node name="WallFoot" type="Area2D" parent="."]
 position = Vector2(1046, -1000)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "mantle"
 top = Vector2(0, -84)
 climbable = false
@@ -296,7 +414,7 @@ reach = Vector2(50, 36)
 
 [node name="Shed" type="Sprite2D" parent="."]
 position = Vector2(944, -1060)
-texture = ExtResource("19_shed")
+texture = ExtResource("22_shed")
 centered = false
 
 [node name="ShedRoof" type="StaticBody2D" parent="."]
@@ -307,14 +425,14 @@ one_way = true
 
 [node name="ShedClimb" type="Area2D" parent="."]
 position = Vector2(948, -1000)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "mantle"
 top = Vector2(0, -58)
 reach = Vector2(36, 40)
 
 [node name="GardenBins" type="Sprite2D" parent="."]
 position = Vector2(1062, -1024)
-texture = ExtResource("20_bins")
+texture = ExtResource("23_bins")
 centered = false
 
 [node name="GardenBinsTop" type="StaticBody2D" parent="."]
@@ -324,7 +442,7 @@ size = Vector2(28, 22)
 
 [node name="BinsClimb" type="Area2D" parent="."]
 position = Vector2(1092, -1000)
-script = ExtResource("17_ledge")
+script = ExtResource("20_ledge")
 kind = "mantle"
 top = Vector2(-6, -22)
 reach = Vector2(30, 36)
@@ -337,7 +455,7 @@ reach = Vector2(40, 60)
 
 [node name="Moon820" type="PointLight2D" parent="."]
 position = Vector2(820, -1150)
-script = ExtResource("21_lamp")
+script = ExtResource("24_lamp")
 radius = 320.0
 strength = 0.12
 color = Color(0.62, 0.7, 0.92, 1)
@@ -346,7 +464,7 @@ height = 140.0
 
 [node name="Moon1220" type="PointLight2D" parent="."]
 position = Vector2(1220, -1150)
-script = ExtResource("21_lamp")
+script = ExtResource("24_lamp")
 radius = 320.0
 strength = 0.12
 color = Color(0.62, 0.7, 0.92, 1)
@@ -355,12 +473,12 @@ height = 140.0
 
 [node name="Bike" type="Sprite2D" parent="."]
 position = Vector2(1110, -1016)
-texture = ExtResource("22_bike")
+texture = ExtResource("25_bike")
 centered = false
 
 [node name="House14" type="Node2D" parent="."]
 position = Vector2(1260, -2000)
-script = ExtResource("23_house_section")
+script = ExtResource("26_house_section")
 front_pair = "front14"
 back_pair = "back14"
 grate_pair = "grate14"
@@ -386,11 +504,11 @@ sequence = "jamies_room"
 requires_flag = "home"
 reach = Vector2(80, 60)
 
-[node name="Pickup_bottle_1" parent="." instance=ExtResource("24_pickup")]
+[node name="Pickup_bottle_1" parent="." instance=ExtResource("27_pickup")]
 position = Vector2(1150, 0)
 item = "bottle"
 
-[node name="Zombie_pryce" parent="." instance=ExtResource("25_zombie")]
+[node name="Zombie_pryce" parent="." instance=ExtResource("28_zombie")]
 position = Vector2(1450, 0)
 persist_id = "pryce"
 patrol = 110

@@ -1,8 +1,8 @@
 class_name CinematicCamera
 extends Camera2D
-## Frames Mae like a film, not a platformer:
-##   - she sits a little below centre (the street's floor on the lower third)
-##   - it looks ahead where she's going, more when she sprints, less when she
+## Frames the player like a film, not a platformer:
+##   - the player sits a little below centre (the street's floor on the lower third)
+##   - it looks ahead where they're going, more when they sprint, less when they
 ##     sneaks, and drifts there slowly (no snap on every turn)
 ##   - CameraZones clamp it (end of a street) or hold it still (a house)
 ##   - pixel-perfect: the position it renders from is always whole pixels
@@ -11,7 +11,7 @@ extends Camera2D
 const LOOK_AHEAD := 44.0
 const LOOK_SPRINT := 72.0
 const LOOK_SNEAK := 22.0
-const FRAME_Y := -46.0           # camera centre above her feet
+const FRAME_Y := -46.0           # camera centre above the player's feet
 const FOLLOW := 3.2              # how quickly it catches up (1/s)
 const AHEAD_RATE := 1.4
 const ZONE_BLEND := 2.5

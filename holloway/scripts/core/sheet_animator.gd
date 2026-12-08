@@ -8,7 +8,7 @@ extends Sprite2D
 
 signal finished(anim: String)
 
-@export var sheet := "mae"
+@export var sheet := "player"
 ## Feet at the node's origin: the sheet's floor row (humans.py FLOOR).
 @export var floor_row := 46
 

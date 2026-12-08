@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Post effects over the world, under the UI (Night Shift's PostFX). Grain,
-## vignette, desaturation with red kept; the damage edge when Mae's hurt or
+## vignette, desaturation with red kept; the damage edge when the player's hurt or
 ## held. Values per lane: the street is greyest, inside is a touch warmer.
 
 const LANE_FX := {

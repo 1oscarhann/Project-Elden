@@ -2,9 +2,9 @@ class_name PlayerHealth
 extends Node
 ## Health, and the one thing health can't fix.
 ##   hp           falls, glass, being shoved about. Comes back slowly over time.
-##   the bite     a zombie that gets hold of her starts a struggle: hammer
+##   the bite     a zombie that gets hold of you starts a struggle: hammer
 ##                [attack] / [interact] to shove it off before it bites.
-##                Fail and she's bitten. A bite or a scratch means you turn:
+##                Fail and you're bitten. A bite or a scratch means you turn:
 ##                that's death, whatever hp says.
 
 signal health_changed(hp: float)

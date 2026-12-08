@@ -1,6 +1,6 @@
 class_name StoryTrigger
 extends Area2D
-## Mae walks in: a caption sequence plays (once, remembered in the save as a
+## The player walks in: a caption sequence plays (once, remembered in the save as a
 ## flag). Optionally only after / before another flag.
 
 @export var dialogue := "ch01_jamie"
@@ -11,7 +11,7 @@ extends Area2D
 @export var sets_flag := ""
 @export var reach := Vector2(40, 80)
 
-## Mae is inside but a required flag isn't set yet: keep checking.
+## The player is inside but a required flag isn't set yet: keep checking.
 var _waiting: Node = null
 
 
