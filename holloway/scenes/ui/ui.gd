@@ -80,6 +80,18 @@ func door_fade(cb: Callable) -> void:
 	tw.tween_property(_fade, "modulate:a", 0.0, 0.28)
 
 
+## Black over the game (a sequence's cut or fade). time 0 = a hard cut.
+func black(on: bool, time := 0.0) -> void:
+	if time <= 0.0:
+		_fade.modulate.a = 1.0 if on else 0.0
+		return
+	create_tween().tween_property(_fade, "modulate:a", 1.0 if on else 0.0, time)
+
+
+func is_black() -> bool:
+	return _fade.modulate.a > 0.99
+
+
 func fade_in(time := 0.8) -> void:
 	_fade.modulate.a = 1.0
 	create_tween().tween_property(_fade, "modulate:a", 0.0, time)

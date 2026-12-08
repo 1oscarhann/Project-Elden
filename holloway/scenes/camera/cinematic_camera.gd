@@ -21,6 +21,8 @@ var _ahead := 0.0
 var _pos := Vector2.ZERO
 var _shake := 0.0
 var _fixed_blend := 0.0
+## A sequence can point the camera somewhere else (INF = follow the target).
+var focus := Vector2.INF
 
 
 func _ready() -> void:
@@ -36,6 +38,15 @@ func snap() -> void:
 	_pos = _desired(true)
 	global_position = _pos.round()
 	reset_smoothing()
+
+
+## Look at a point (a sequence: the checkpoint, the truck) until release_focus().
+func focus_on(pos: Vector2) -> void:
+	focus = pos
+
+
+func release_focus() -> void:
+	focus = Vector2.INF
 
 
 func shake(amount: float) -> void:
@@ -60,6 +71,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _desired(instant: bool) -> Vector2:
+	if focus != Vector2.INF:
+		return focus
 	var p := target as Player
 	var zone := _zone()
 	if zone != null and zone.fixed:

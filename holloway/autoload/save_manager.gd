@@ -82,8 +82,12 @@ func can_manual_save() -> bool:
 
 # ----------------------------------------------------------------- writing
 
+## Nothing saves while a sequence plays (SequencePlayer holds this up).
+var blocked := 0
+
+
 func save(slot: String) -> bool:
-	if world == null or not world.has_method("collect_save"):
+	if world == null or not world.has_method("collect_save") or blocked > 0:
 		return false
 	var data := {
 		"version": VERSION,

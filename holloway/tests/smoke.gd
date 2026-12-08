@@ -285,6 +285,8 @@ func _run() -> void:
 
 	# -- Jamie: following, hand in hand, hiding together, doors, stairs, fences
 	p = await _companion(p)
+	# -- a scripted scene: control locked and back, Jamie driven, a cut, a card
+	await _sequence(p)
 
 	# -- debug view, back on the street, it chasing
 	p.teleport(Vector2(1700, 0))
@@ -447,6 +449,41 @@ func _companion(p: Player) -> Player:
 	main = get_tree().current_scene
 	_check(main.companion != null and main.brain().is_holding() and p.hand_mode, "load brings him back, hand in hand")
 	return p
+
+
+# ------------------------------------------------------------- sequences
+
+func _sequence(p: Player) -> void:
+	var main := get_tree().current_scene
+	var seq: SequencePlayer = main.sequences
+	var jb: Companion = main.brain()
+	var j: Human = main.companion
+	CaptionManager.clear()
+	p.teleport(Vector2(600, 0))
+	p.set_facing(1)
+	j.place(Vector2(585, 0))
+	await _wait(0.5)
+	var j_from := j.global_position.x
+	seq.play("sandbox/demo")
+	await _wait(0.3)
+	_check(seq.is_playing() and not p.control, "a sequence takes control away")
+	_check(jb.mode == Companion.Mode.SCRIPTED, "and takes jamie over")
+	_check(not SaveManager.save("manual"), "nothing saves during a sequence")
+	await _until(func(): return j.visual.anim == "show", 12.0)
+	_check(j.global_position.x > j_from + 40.0 and j.visual.anim == "show",
+			"it walks him over and he shows you his drawing (x %+.0f)" % (j.global_position.x - j_from))
+	await _until(func(): return CaptionManager.is_busy(), 3.0)
+	await _wait(0.6)
+	await _shot("19_sequence_drawing")
+	await _until(func(): return main.ui.is_black(), 15.0)
+	_check(main.ui.is_black(), "a hard cut to black")
+	await _until(func(): return main.ui.title_card.showing, 5.0)
+	_check(main.ui.title_card.showing, "then a title card")
+	await _wait(1.6)
+	await _shot("20_sequence_title_card")
+	await _until(func(): return not seq.is_playing(), 10.0)
+	_check(not seq.is_playing() and p.control, "it ends and you get control back")
+	_check(ChapterManager.has_flag("demo_seen") and jb.is_holding(), "its flag is set, and jamie's hand is back in yours")
 
 
 # ------------------------------------------------------------------ helpers

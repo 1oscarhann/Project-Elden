@@ -1,0 +1,12 @@
+{
+	"_comment": "lines for the sandbox's test scenes (tests/smoke.tscn). not in the game.",
+	"sequences": {
+		"demo_a": [
+			{"speaker": "jamie", "text": "wait. look. i made you something."}
+		],
+		"demo_b": [
+			{"speaker": "jamie", "text": "it's us. that's mum. that's her work coat."},
+			{"speaker": "you", "text": "it's good, {brother}."}
+		]
+	}
+}

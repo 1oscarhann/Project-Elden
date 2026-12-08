@@ -128,7 +128,20 @@ See `docs/phases/phase02_jamie.md` and the decisions above.
   - Zombies never see him: their senses only look at the `player` group. A zombie staring right at him does nothing.
   - Saved with you: position, hand held, scratched.
   - Smoke test: 64 checks, plus screenshots 14 to 18.
-- [ ] 2.2 Sequences: SequencePlayer and its step set, including `cut` and `title_card`
+- [x] 2.2 Sequences: SequencePlayer and its step set, including `cut` and `title_card`
+  - `SequencePlayer` (a child of Main, group `sequences`) plays `data/sequences/<id>.json`.
+    - A chapter can open with one (`"sequence"` in chapters.json), and a StoryTrigger can start one (`plays`).
+  - One small script per step in `scripts/sequence/steps/`, each a static `run(seq, args)`. A new step is a new file.
+  - The steps so far:
+    - Captions and waiting: `say` (a key, or a named line `dialogue:key`), `wait`, `wait_flag`, `wait_caption`, `wait_near`.
+    - Actors: `move`, `place`, `face`, `anim`.
+    - Camera, control and effects: `camera` (focus / release / snap), `control`, `shake`, `sound`, `noise`, `flag`, `fade`.
+    - Cuts and cards: `cut` (hard to black, a sound in the dark, steps run unseen, then back), `title_card` (can stay black).
+    - Jamie and flow: `jamie` (take / release / hand / scratched), `together` (run steps at once), `end` (title screen or the next chapter).
+  - Steps block unless `"wait": false`.
+  - When a sequence ends it gives back control, the camera and Jamie (unless `"end": "keep"`).
+  - You keep control unless a step takes it. Nothing saves while one plays.
+  - Smoke test: 72 checks. `sandbox/demo` locks control, walks Jamie over to show his drawing, cuts to black, shows the card, then gives everything back.
 - [ ] 2.3 The line: soldiers and Marsh, `weapons.json`, gunshot noise, vehicles and floodlights, scripted fire
 - [ ] 2.4 Marsh's close-up: `portraits.py` and the banded-light scene
 - [ ] 2.5 The level: the sandbox split off, Hazel Road rebuilt for (a) to (f), checkpoints

@@ -70,6 +70,24 @@ func stop(delta: float) -> void:
 			_animate(0.0)
 
 
+## A sequence is walking you to p.auto_x (no input).
+func auto(delta: float) -> void:
+	sprinting = false
+	var dx := p.auto_x - p.global_position.x
+	var step := p.auto_speed * delta
+	if absf(dx) <= step:
+		p.global_position.x = p.auto_x
+		p.velocity.x = 0.0
+		p.auto_x = NAN
+	else:
+		p.velocity.x = signf(dx) * p.auto_speed
+		p.set_facing(int(signf(dx)))
+	_gravity(delta)
+	p.move_and_slide()
+	_steps(delta)
+	_animate(signf(p.velocity.x))
+
+
 ## After a vault / mantle: feet placed, no landing thump.
 func landed_quietly() -> void:
 	_air_speed = 0.0
@@ -109,7 +127,9 @@ func _steps(_delta: float) -> void:
 
 func _animate(x: float) -> void:
 	var v := p.visual
-	if crouching:
+	if p.pose != "":
+		v.play(p.pose)
+	elif crouching:
 		v.play("crouch_walk" if absf(x) > 0.1 else "crouch")
 	elif p.hand_joined:
 		v.play("hold_walk" if absf(x) > 0.1 else "hold_idle")

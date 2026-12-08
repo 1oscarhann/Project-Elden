@@ -1,0 +1,23 @@
+{
+	"_comment": "a test scene for tests/smoke.tscn: every kind of step from 2.2 once.",
+	"dialogue": "sandbox",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "camera", "focus": {"rel": 40}},
+		{"do": "together", "steps": [
+			{"do": "move", "who": "jamie", "to": {"rel": 46}, "gait": "walk"},
+			{"do": "say", "line": "demo_a"}
+		]},
+		{"do": "face", "who": "jamie", "to": "player"},
+		{"do": "anim", "who": "jamie", "anim": "show"},
+		{"do": "say", "line": "demo_b"},
+		{"do": "anim", "who": "jamie", "anim": ""},
+		{"do": "flag", "name": "demo_seen"},
+		{"do": "shake", "amount": 3},
+		{"do": "cut", "sound": "thud", "hold": 1.0, "in_black": [
+			{"do": "place", "who": "jamie", "at": {"at": "player", "offset": [-15, 0]}, "face": 1}
+		]},
+		{"do": "title_card", "heading": "", "title": "{game}", "hold": 1.0},
+		{"do": "jamie", "release": true, "hold": true}
+	]
+}

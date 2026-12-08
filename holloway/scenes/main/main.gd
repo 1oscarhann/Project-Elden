@@ -6,6 +6,8 @@ extends Node2D
 ##   continue   SaveManager's pending save -> load the area -> put everything
 ##              back -> fade in
 ##   death      "you turned." -> back to the newest save
+##   sequences  scripted scenes (SequencePlayer, a child): a chapter can open
+##              with one ("sequence" in chapters.json) instead of captions
 ##   jamie      if the area has a "jamie" spawn point, he's there at chapter
 ##              start, following you (spawn_companion). He's saved with you.
 ## SaveManager calls collect_save() here.
@@ -22,11 +24,17 @@ var area: Area = null
 var player: Player = null
 ## Jamie (a Human with a Companion brain), when he's with you.
 var companion: Human = null
+var sequences: SequencePlayer
 var _chapter := {}
 
 
 func _ready() -> void:
 	SaveManager.world = self
+	SaveManager.blocked = 0
+	sequences = SequencePlayer.new()
+	sequences.name = "Sequences"
+	sequences.main = self
+	add_child(sequences)
 	AudioDirector.set_world_silent(false)
 	ChapterManager.chapter_started.connect(_on_chapter_started)
 	ui.death_done.connect(_after_death)
@@ -69,7 +77,9 @@ func _on_chapter_started(c: Dictionary) -> void:
 	await ui.title_card.finished
 	player.set_control(true)
 	SaveManager.autosave()
-	if str(c.get("dialogue", "")) != "" and str(c.get("intro", "")) != "":
+	if str(c.get("sequence", "")) != "":
+		sequences.play(str(c.sequence))
+	elif str(c.get("dialogue", "")) != "" and str(c.get("intro", "")) != "":
 		CaptionManager.play(str(c.dialogue), str(c.intro))
 
 

@@ -45,8 +45,9 @@ func _make(fs: int, col: Color, y: float) -> Label:
 	return l
 
 
-## Black now; the text fades up, holds, goes; then the black lifts.
-func play(heading: String, title: String) -> void:
+## Black now; the text fades up, holds, goes; then the black lifts (unless
+## `lift` is false: the end of the prologue stays black).
+func play(heading: String, title: String, lift := true, hold := HOLD) -> void:
 	showing = true
 	visible = true
 	_bg.modulate.a = 1.0
@@ -59,10 +60,11 @@ func play(heading: String, title: String) -> void:
 	tw.tween_interval(0.5)
 	tw.tween_property(_heading, "modulate:a", 1.0, TEXT_IN)
 	tw.parallel().tween_property(_title, "modulate:a", 1.0, TEXT_IN).set_delay(0.35)
-	tw.tween_interval(HOLD)
+	tw.tween_interval(hold)
 	tw.tween_property(_heading, "modulate:a", 0.0, TEXT_OUT)
 	tw.parallel().tween_property(_title, "modulate:a", 0.0, TEXT_OUT)
-	tw.tween_property(_bg, "modulate:a", 0.0, BLACK_OUT)
+	if lift:
+		tw.tween_property(_bg, "modulate:a", 0.0, BLACK_OUT)
 	tw.tween_callback(func():
 		visible = false
 		showing = false

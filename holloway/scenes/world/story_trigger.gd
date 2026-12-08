@@ -1,10 +1,13 @@
 class_name StoryTrigger
 extends Area2D
 ## The player walks in: a caption sequence plays (once, remembered in the save as a
-## flag). Optionally only after / before another flag.
+## flag), or a scripted scene (`plays`: a data/sequences id). Optionally only
+## after / before another flag.
 
 @export var dialogue := "ch01_jamie"
 @export var sequence := ""
+## A scripted scene to play (data/sequences/<plays>.json) instead of captions.
+@export var plays := ""
 @export var once := true
 @export var requires_flag := ""
 @export var blocked_by_flag := ""
@@ -24,7 +27,7 @@ func _ready() -> void:
 
 
 func flag_key() -> String:
-	return "said_%s_%s" % [dialogue, sequence]
+	return "played_" + plays if plays != "" else "said_%s_%s" % [dialogue, sequence]
 
 
 func _on_body(b: Node) -> void:
@@ -48,5 +51,8 @@ func fire() -> bool:
 	ChapterManager.set_flag(flag_key())
 	if sets_flag != "":
 		ChapterManager.set_flag(sets_flag)
-	CaptionManager.play(dialogue, sequence)
+	if plays != "":
+		get_tree().call_group("sequences", "play", plays)
+	else:
+		CaptionManager.play(dialogue, sequence)
 	return true

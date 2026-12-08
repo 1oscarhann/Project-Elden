@@ -34,6 +34,11 @@ var lane := Lanes.STREET
 ## hand_joined = the hands are actually together right now (the hold anims).
 var hand_mode := false
 var hand_joined := false
+## Sequences: walk here on your own (control off), and a held pose
+## ("reach_out" while soldiers hold you back). NAN / "" = none.
+var auto_x := NAN
+var auto_speed := 52.0
+var pose := ""
 ## 0..1 how lit the player is (LightSense), refreshed a few times a second.
 var lit := 0.3
 var _lit_t := 0.0
@@ -66,6 +71,8 @@ func _physics_process(delta: float) -> void:
 					motor.stop(delta)
 				elif not climb.try_start():
 					motor.physics(delta)
+			elif not is_nan(auto_x):
+				motor.auto(delta)
 			else:
 				motor.stop(delta)
 		State.CLIMBING:
@@ -148,6 +155,23 @@ func set_control(on: bool) -> void:
 	control = on
 	if not on:
 		thrower.cancel()
+
+
+## A sequence walks you somewhere (control off). arrived: auto_x goes NAN.
+func walk_to(x: float, speed := 52.0) -> void:
+	auto_x = x
+	auto_speed = speed
+
+
+func is_walking_to() -> bool:
+	return not is_nan(auto_x)
+
+
+## Hold a pose ("" to let go of it).
+func hold_pose(anim: String) -> void:
+	pose = anim
+	if anim != "":
+		visual.play(anim)
 
 
 ## Put the player somewhere (doors, loading). Camera snaps.
