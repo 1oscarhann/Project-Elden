@@ -1,0 +1,97 @@
+extends Node
+## ChapterManager (autoload): where we are in the story.
+##
+##   data/chapters.json   the nine chapters, in order:
+##       {"id", "number", "title", "area" (scene path, "" = not built yet),
+##        "spawn" (a SpawnPoint name in the area), "dialogue", "intro" (the
+##        caption sequence that plays after the title card), "cutscene"?}
+##
+## Holds the story flags too (met_jamie, saw_cordon...): anything a trigger,
+## a caption line or a door wants to remember. Flags are saved.
+## Main does the actual scene work; this only says what and emits.
+
+signal chapter_started(chapter: Dictionary)
+signal flag_changed(flag_name: String, value: Variant)
+
+const PATH := "res://data/chapters.json"
+
+var chapters: Array[Dictionary] = []
+var current_id := ""
+var flags := {}
+
+
+func _ready() -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(PATH)) if FileAccess.file_exists(PATH) else null
+	if data is Array:
+		for c in data:
+			chapters.append(c as Dictionary)
+	else:
+		push_warning("ChapterManager: no chapters.json")
+
+
+func get_chapter(id: String) -> Dictionary:
+	for c in chapters:
+		if str(c.id) == id:
+			return c
+	return {}
+
+
+func current() -> Dictionary:
+	return get_chapter(current_id)
+
+
+func first_id() -> String:
+	return str(chapters[0].id) if not chapters.is_empty() else ""
+
+
+## The chapter after `id` ("" if it's the last).
+func next_id(id: String) -> String:
+	for i in chapters.size():
+		if str(chapters[i].id) == id and i + 1 < chapters.size():
+			return str(chapters[i + 1].id)
+	return ""
+
+
+## Begin a chapter. Main listens: title card, load the area, auto-save.
+func start(id: String) -> void:
+	var c := get_chapter(id)
+	if c.is_empty():
+		push_warning("ChapterManager: no chapter '%s'" % id)
+		return
+	current_id = id
+	chapter_started.emit(c)
+
+
+## "chapter one" style heading for the card.
+func card_heading(c: Dictionary) -> String:
+	const WORDS := ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+	var n := int(c.get("number", 0))
+	return "chapter " + (WORDS[n] if n < WORDS.size() else str(n))
+
+
+# ------------------------------------------------------------------ flags
+
+func set_flag(flag_name: String, value: Variant = true) -> void:
+	if flags.get(flag_name) == value:
+		return
+	flags[flag_name] = value
+	flag_changed.emit(flag_name, value)
+
+
+func get_flag(flag_name: String, default: Variant = false) -> Variant:
+	return flags.get(flag_name, default)
+
+
+func has_flag(flag_name: String) -> bool:
+	return bool(flags.get(flag_name, false))
+
+
+# ------------------------------------------------------------------ saving
+
+func get_state() -> Dictionary:
+	return {"chapter": current_id, "flags": flags.duplicate(true)}
+
+
+func set_state(d: Dictionary) -> void:
+	current_id = str(d.get("chapter", first_id()))
+	flags = (d.get("flags", {}) as Dictionary).duplicate(true)

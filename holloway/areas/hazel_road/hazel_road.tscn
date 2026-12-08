@@ -1,0 +1,140 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/area.gd" id="1_area"]
+[ext_resource type="Texture2D" path="res://art/street/sky.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://art/street/skyline.png" id="3_skyline"]
+[ext_resource type="Script" path="res://scenes/camera/camera_zone.gd" id="4_camera_zone"]
+[ext_resource type="Script" path="res://scenes/world/chunk_streamer.gd" id="5_chunk_streamer"]
+
+[sub_resource type="CanvasItemMaterial" id="s1"]
+light_mode = 1
+
+[node name="HazelRoad" type="Node2D"]
+script = ExtResource("1_area")
+area_name = "hazel road"
+chunk_width = 768
+chunk_count = 4
+chunk_pattern = "res://areas/hazel_road/chunk_%d.tscn"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.42, 0.44, 0.55, 1)
+
+[node name="SkyStreet" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Night" type="ColorRect" parent="SkyStreet"]
+material = SubResource("s1")
+offset_top = -900
+offset_right = 640
+offset_bottom = 120
+color = Color(0.02, 0.024, 0.035, 1)
+
+[node name="Sky0" type="Sprite2D" parent="SkyStreet"]
+material = SubResource("s1")
+position = Vector2(0, -420)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Sky1" type="Sprite2D" parent="SkyStreet"]
+material = SubResource("s1")
+position = Vector2(320, -420)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Skyline" type="Sprite2D" parent="SkyStreet"]
+material = SubResource("s1")
+position = Vector2(0, -320)
+texture = ExtResource("3_skyline")
+centered = false
+
+[node name="SkyGarden" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Night" type="ColorRect" parent="SkyGarden"]
+material = SubResource("s1")
+offset_top = -1900
+offset_right = 640
+offset_bottom = -880
+color = Color(0.02, 0.024, 0.035, 1)
+
+[node name="Sky0" type="Sprite2D" parent="SkyGarden"]
+material = SubResource("s1")
+position = Vector2(0, -1420)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Sky1" type="Sprite2D" parent="SkyGarden"]
+material = SubResource("s1")
+position = Vector2(320, -1420)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Skyline" type="Sprite2D" parent="SkyGarden"]
+material = SubResource("s1")
+position = Vector2(0, -1320)
+texture = ExtResource("3_skyline")
+centered = false
+
+[node name="SkyInside" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+
+[node name="Night" type="ColorRect" parent="SkyInside"]
+material = SubResource("s1")
+offset_top = -2860
+offset_right = 640
+offset_bottom = -1840
+color = Color(0.02, 0.024, 0.035, 1)
+
+[node name="Sky0" type="Sprite2D" parent="SkyInside"]
+material = SubResource("s1")
+position = Vector2(0, -2380)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Sky1" type="Sprite2D" parent="SkyInside"]
+material = SubResource("s1")
+position = Vector2(320, -2380)
+texture = ExtResource("2_sky")
+centered = false
+
+[node name="Skyline" type="Sprite2D" parent="SkyInside"]
+material = SubResource("s1")
+position = Vector2(0, -2280)
+texture = ExtResource("3_skyline")
+centered = false
+
+[node name="Chunks" type="Node2D" parent="."]
+z_index = 0
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(110, 0)
+
+[node name="garden" type="Marker2D" parent="Spawns"]
+position = Vector2(700, -1000)
+
+[node name="home" type="Marker2D" parent="Spawns"]
+position = Vector2(1320, -2000)
+
+[node name="CameraStreet" type="Node2D" parent="."]
+position = Vector2(-20, -430)
+script = ExtResource("4_camera_zone")
+size = Vector2(2912, 530)
+
+[node name="CameraGarden" type="Node2D" parent="."]
+position = Vector2(256, -1430)
+script = ExtResource("4_camera_zone")
+size = Vector2(1728, 530)
+
+[node name="ChunkStreamer" type="Node" parent="."]
+script = ExtResource("5_chunk_streamer")

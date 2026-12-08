@@ -1,0 +1,96 @@
+class_name CinematicCamera
+extends Camera2D
+## Frames Mae like a film, not a platformer:
+##   - she sits a little below centre (the street's floor on the lower third)
+##   - it looks ahead where she's going, more when she sprints, less when she
+##     sneaks, and drifts there slowly (no snap on every turn)
+##   - CameraZones clamp it (end of a street) or hold it still (a house)
+##   - pixel-perfect: the position it renders from is always whole pixels
+## Night Shift's _update_camera / shake(), pulled out into its own node.
+
+const LOOK_AHEAD := 44.0
+const LOOK_SPRINT := 72.0
+const LOOK_SNEAK := 22.0
+const FRAME_Y := -46.0           # camera centre above her feet
+const FOLLOW := 3.2              # how quickly it catches up (1/s)
+const AHEAD_RATE := 1.4
+const ZONE_BLEND := 2.5
+
+var target: Node2D = null
+var _ahead := 0.0
+var _pos := Vector2.ZERO
+var _shake := 0.0
+var _fixed_blend := 0.0
+
+
+func _ready() -> void:
+	add_to_group("camera")
+	position_smoothing_enabled = false
+	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
+
+
+func snap() -> void:
+	if target == null:
+		return
+	_ahead = 0.0
+	_pos = _desired(true)
+	global_position = _pos.round()
+	reset_smoothing()
+
+
+func shake(amount: float) -> void:
+	if Settings.screen_shake:
+		_shake = maxf(_shake, amount)
+
+
+func _physics_process(delta: float) -> void:
+	if target == null or not is_instance_valid(target):
+		return
+	var want := _desired(false)
+	var zone := _zone()
+	var k := 1.0 - exp(-FOLLOW * delta)
+	if zone != null and zone.fixed:
+		k = 1.0 - exp(-ZONE_BLEND * delta)
+	_pos = _pos.lerp(want, k)
+	var out := _pos
+	if _shake > 0.05:
+		out += Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
+		_shake = move_toward(_shake, 0.0, 12.0 * delta)
+	global_position = out.round()
+
+
+func _desired(instant: bool) -> Vector2:
+	var p := target as Player
+	var zone := _zone()
+	if zone != null and zone.fixed:
+		return zone.center_global()
+	var look := LOOK_AHEAD
+	if p != null:
+		if p.motor.sprinting:
+			look = LOOK_SPRINT
+		elif p.motor.crouching:
+			look = LOOK_SNEAK
+		var dir := float(p.facing)
+		if p.state == Player.State.HIDDEN:
+			look = 0.0
+		var goal := dir * look
+		if instant:
+			_ahead = goal
+		else:
+			_ahead = move_toward(_ahead, goal, AHEAD_RATE * look * get_physics_process_delta_time())
+	var c := target.global_position + Vector2(_ahead, FRAME_Y)
+	if zone != null:
+		var half := get_viewport_rect().size * 0.5
+		var r := zone.rect()
+		c.x = clampf(c.x, r.position.x + half.x, maxf(r.position.x + half.x, r.end.x - half.x))
+		c.y = clampf(c.y, r.position.y + half.y, maxf(r.position.y + half.y, r.end.y - half.y))
+	return c
+
+
+func _zone() -> CameraZone:
+	var best: CameraZone = null
+	for z in get_tree().get_nodes_in_group("camera_zones"):
+		var cz := z as CameraZone
+		if cz.contains(target.global_position) and (best == null or cz.priority > best.priority):
+			best = cz
+	return best

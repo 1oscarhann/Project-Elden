@@ -1,0 +1,70 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
+[ext_resource type="Texture2D" path="res://art/street/facade_l.tres" id="3_facade_l"]
+[ext_resource type="Texture2D" path="res://art/street/facade_m.tres" id="4_facade_m"]
+[ext_resource type="Script" path="res://scenes/world/street_light.gd" id="5_street_light"]
+[ext_resource type="Texture2D" path="res://art/street/car_hatch.tres" id="6_car_hatch"]
+[ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="7_hiding_spot"]
+[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="8_barrier"]
+
+[sub_resource type="OccluderPolygon2D" id="s1"]
+polygon = PackedVector2Array(2282, 22, 2358, 22, 2360, 40, 2280, 40)
+
+[node name="chunk_3" type="Node2D"]
+
+[node name="StreetGround" type="Sprite2D" parent="."]
+position = Vector2(2304, -8)
+texture = ExtResource("1_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 768, 96)
+
+[node name="StreetFloor" type="StaticBody2D" parent="."]
+position = Vector2(2304, 0)
+script = ExtResource("2_solid_block")
+size = Vector2(768, 64)
+
+[node name="StreetEndR" type="StaticBody2D" parent="."]
+position = Vector2(2892, -400)
+script = ExtResource("2_solid_block")
+size = Vector2(16, 464)
+
+[node name="No24" type="Sprite2D" parent="."]
+position = Vector2(2380, -224)
+texture = ExtResource("3_facade_l")
+centered = false
+
+[node name="No26" type="Sprite2D" parent="."]
+position = Vector2(2604, -224)
+texture = ExtResource("4_facade_m")
+centered = false
+
+[node name="Lamp2700" type="Node2D" parent="."]
+position = Vector2(2700, -4)
+script = ExtResource("5_street_light")
+
+[node name="Car2320" type="Sprite2D" parent="."]
+position = Vector2(2276, 6)
+texture = ExtResource("6_car_hatch")
+centered = false
+z_index = 1
+
+[node name="CarShadow2320" type="LightOccluder2D" parent="."]
+occluder = SubResource("s1")
+
+[node name="BehindCar2320" type="Area2D" parent="."]
+position = Vector2(2320, 0)
+script = ExtResource("7_hiding_spot")
+kind = "car"
+hide_offset = Vector2(-8, 36)
+hidden_z = 0
+reach = Vector2(64, 36)
+
+[node name="BarrierE" type="Sprite2D" parent="."]
+position = Vector2(2800, -14)
+texture = ExtResource("8_barrier")
+centered = false
+z_index = 1

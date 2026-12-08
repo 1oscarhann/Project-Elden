@@ -1,0 +1,183 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
+[ext_resource type="Texture2D" path="res://art/street/facade_h.tres" id="3_facade_h"]
+[ext_resource type="Texture2D" path="res://art/street/facade_i.tres" id="4_facade_i"]
+[ext_resource type="Texture2D" path="res://art/street/facade_d.tres" id="5_facade_d"]
+[ext_resource type="Texture2D" path="res://art/street/facade_e.tres" id="6_facade_e"]
+[ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="7_hiding_spot"]
+[ext_resource type="Texture2D" path="res://art/garden/wall.tres" id="8_wall"]
+[ext_resource type="Script" path="res://scenes/world/lane_door.gd" id="9_lane_door"]
+[ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="10_story_trigger"]
+[ext_resource type="Script" path="res://scenes/world/street_light.gd" id="11_street_light"]
+[ext_resource type="Texture2D" path="res://art/street/bins.tres" id="12_bins"]
+[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="13_barrier"]
+[ext_resource type="Texture2D" path="res://art/garden/ground.tres" id="14_ground"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="15_rear_a"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_b.tres" id="16_rear_b"]
+[ext_resource type="Texture2D" path="res://art/garden/gate.tres" id="17_gate"]
+[ext_resource type="Script" path="res://scenes/world/lamp.gd" id="18_lamp"]
+[ext_resource type="Texture2D" path="res://art/garden/washing_line.tres" id="19_washing_line"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="20_pickup"]
+
+[node name="chunk_0" type="Node2D"]
+
+[node name="StreetGround" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("1_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 768, 96)
+
+[node name="StreetFloor" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("2_solid_block")
+size = Vector2(768, 64)
+
+[node name="StreetEndL" type="StaticBody2D" parent="."]
+position = Vector2(-16, -400)
+script = ExtResource("2_solid_block")
+size = Vector2(16, 464)
+
+[node name="No2" type="Sprite2D" parent="."]
+position = Vector2(-148, -224)
+texture = ExtResource("3_facade_h")
+centered = false
+
+[node name="No4" type="Sprite2D" parent="."]
+position = Vector2(76, -224)
+texture = ExtResource("4_facade_i")
+centered = false
+
+[node name="No6" type="Sprite2D" parent="."]
+position = Vector2(300, -224)
+texture = ExtResource("5_facade_d")
+centered = false
+
+[node name="No8" type="Sprite2D" parent="."]
+position = Vector2(588, -224)
+texture = ExtResource("6_facade_e")
+centered = false
+
+[node name="Doorway8" type="Area2D" parent="."]
+position = Vector2(623, 0)
+script = ExtResource("7_hiding_spot")
+kind = "doorway"
+hide_offset = Vector2(0, -2)
+hidden_z = 0
+
+[node name="GinnelDark" type="ColorRect" parent="."]
+offset_left = 524
+offset_top = -158
+offset_right = 588
+offset_bottom = -8
+color = Color(0.015, 0.015, 0.02, 1)
+
+[node name="GinnelLintel" type="Sprite2D" parent="."]
+position = Vector2(524, -224)
+texture = ExtResource("8_wall")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 66)
+
+[node name="Ginnel" type="Area2D" parent="."]
+position = Vector2(556, 0)
+script = ExtResource("9_lane_door")
+pair_id = "ginnel"
+sound = "creak"
+reach = Vector2(40, 40)
+
+[node name="SayGinnel" type="Area2D" parent="."]
+position = Vector2(556, 0)
+script = ExtResource("10_story_trigger")
+sequence = "ginnel"
+reach = Vector2(80, 60)
+
+[node name="Lamp150" type="Node2D" parent="."]
+position = Vector2(150, -4)
+script = ExtResource("11_street_light")
+
+[node name="Lamp700" type="Node2D" parent="."]
+position = Vector2(700, -4)
+script = ExtResource("11_street_light")
+
+[node name="Bins" type="Sprite2D" parent="."]
+position = Vector2(214, -28)
+texture = ExtResource("12_bins")
+centered = false
+
+[node name="BarrierW" type="Sprite2D" parent="."]
+position = Vector2(-20, -14)
+texture = ExtResource("13_barrier")
+centered = false
+z_index = 1
+
+[node name="GardenGround" type="Sprite2D" parent="."]
+position = Vector2(280, -1004)
+texture = ExtResource("14_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 488, 48)
+
+[node name="GardenFloor" type="StaticBody2D" parent="."]
+position = Vector2(280, -1000)
+script = ExtResource("2_solid_block")
+size = Vector2(488, 64)
+
+[node name="GardenEndL" type="StaticBody2D" parent="."]
+position = Vector2(264, -1400)
+script = ExtResource("2_solid_block")
+size = Vector2(16, 464)
+
+[node name="GardenWallL" type="Sprite2D" parent="."]
+position = Vector2(260, -1088)
+texture = ExtResource("8_wall")
+centered = false
+
+[node name="Back6" type="Sprite2D" parent="."]
+position = Vector2(300, -1220)
+texture = ExtResource("15_rear_a")
+centered = false
+
+[node name="Back8" type="Sprite2D" parent="."]
+position = Vector2(588, -1220)
+texture = ExtResource("16_rear_b")
+centered = false
+
+[node name="GinnelGate" type="Sprite2D" parent="."]
+position = Vector2(536, -1066)
+texture = ExtResource("17_gate")
+centered = false
+
+[node name="GinnelBack" type="Area2D" parent="."]
+position = Vector2(556, -1000)
+script = ExtResource("9_lane_door")
+pair_id = "ginnel"
+sound = "creak"
+reach = Vector2(40, 40)
+
+[node name="Moon420" type="PointLight2D" parent="."]
+position = Vector2(420, -1150)
+script = ExtResource("18_lamp")
+radius = 320.0
+strength = 0.12
+color = Color(0.62, 0.7, 0.92, 1)
+energy = 1.7
+height = 140.0
+
+[node name="WashingLine" type="Sprite2D" parent="."]
+position = Vector2(610, -1056)
+texture = ExtResource("19_washing_line")
+centered = false
+
+[node name="Pickup_bottle_0" parent="." instance=ExtResource("20_pickup")]
+position = Vector2(250, 0)
+item = "bottle"
+
+[node name="Pickup_brick_2" parent="." instance=ExtResource("20_pickup")]
+position = Vector2(700, -1000)
+item = "brick"

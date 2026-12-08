@@ -1,0 +1,12 @@
+[
+	{"id": "ch01", "number": 1, "title": "jamie", "area": "res://areas/hazel_road/hazel_road.tscn", "spawn": "start",
+	 "dialogue": "ch01_jamie", "intro": "intro"},
+	{"id": "ch02", "number": 2, "title": "alone", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch03", "number": 3, "title": "the cordon", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch04", "number": 4, "title": "the free roads", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch05", "number": 5, "title": "tash", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch06", "number": 6, "title": "the scratch", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch07", "number": 7, "title": "harrowfield", "area": "", "spawn": "start", "dialogue": "", "intro": "", "cutscene": "holloway_queue"},
+	{"id": "ch08", "number": 8, "title": "the letter", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch09", "number": 9, "title": "the gate", "area": "", "spawn": "start", "dialogue": "", "intro": ""}
+]

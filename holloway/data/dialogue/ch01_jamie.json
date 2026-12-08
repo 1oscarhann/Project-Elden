@@ -1,0 +1,45 @@
+{
+	"_comment": "chapter one, the start of the prologue. speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; 'flag' sets a story flag when the line shows.",
+	"sequences": {
+		"intro": [
+			{"speaker": "megaphone", "text": "this is the cordon. stay in your homes.", "delay": 1.2},
+			{"speaker": "megaphone", "text": "do not approach the infected. do not let them in."},
+			{"speaker": "mae", "text": "jamie's on his own.", "delay": 0.6},
+			{"speaker": "mae", "text": "come on. number fourteen. keep your head down."}
+		],
+		"boarded": [
+			{"speaker": "mae", "text": "the pryces boarded up on tuesday."},
+			{"speaker": "mae", "text": "they're not answering."}
+		],
+		"first_zombie": [
+			{"speaker": "mae", "text": "oh god.", "duration": 1.6},
+			{"speaker": "mae", "text": "that's mr pryce."},
+			{"speaker": "mae", "text": "don't run. don't run. it hears you run."}
+		],
+		"ginnel": [
+			{"speaker": "mae", "text": "round the back. over the fences."}
+		],
+		"wall": [
+			{"speaker": "mae", "text": "too high. the shed roof."}
+		],
+		"grate": [
+			{"speaker": "mae", "text": "the coal hatch. dad never fixed the bolt."}
+		],
+		"home": [
+			{"speaker": "jamie", "text": "mae? is that you?", "flag": "home"},
+			{"speaker": "mae", "text": "it's me. stay upstairs. stay quiet."}
+		],
+		"tv": [
+			{"speaker": "tv", "text": "residents of the eastern districts must remain indoors."},
+			{"speaker": "tv", "text": "commander holloway asks that you do not obstruct the cordon.", "rename": {"megaphone": "holloway"}},
+			{"speaker": "mae", "text": "turn that off."}
+		],
+		"jamies_room": [
+			{"speaker": "jamie", "text": "i kept the candle on. like you said."},
+			{"speaker": "mae", "text": "good lad. we wait here till it's light.", "flag": "with_jamie"}
+		],
+		"megaphone_again": [
+			{"speaker": "megaphone", "text": "stay in your homes. we are clearing the street."}
+		]
+	}
+}

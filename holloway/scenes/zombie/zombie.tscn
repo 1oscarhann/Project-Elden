@@ -1,0 +1,33 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/zombie/zombie.gd" id="1_zombie"]
+[ext_resource type="Script" path="res://scripts/core/sheet_animator.gd" id="2_sheet"]
+[ext_resource type="Script" path="res://scenes/zombie/zombie_senses.gd" id="3_senses"]
+[ext_resource type="Script" path="res://scenes/zombie/zombie_brain.gd" id="4_brain"]
+[ext_resource type="Script" path="res://scenes/zombie/zombie_nav.gd" id="5_nav"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(10, 32)
+
+[node name="Zombie" type="CharacterBody2D"]
+collision_layer = 8
+collision_mask = 5
+floor_snap_length = 4.0
+script = ExtResource("1_zombie")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("body")
+
+[node name="Visual" type="Sprite2D" parent="."]
+script = ExtResource("2_sheet")
+sheet = "zombie_a"
+
+[node name="Senses" type="Node" parent="."]
+script = ExtResource("3_senses")
+
+[node name="Nav" type="Node" parent="."]
+script = ExtResource("5_nav")
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("4_brain")

@@ -1,0 +1,52 @@
+class_name StoryTrigger
+extends Area2D
+## Mae walks in: a caption sequence plays (once, remembered in the save as a
+## flag). Optionally only after / before another flag.
+
+@export var dialogue := "ch01_jamie"
+@export var sequence := ""
+@export var once := true
+@export var requires_flag := ""
+@export var blocked_by_flag := ""
+@export var sets_flag := ""
+@export var reach := Vector2(40, 80)
+
+## Mae is inside but a required flag isn't set yet: keep checking.
+var _waiting: Node = null
+
+
+func _ready() -> void:
+	collision_layer = 0
+	collision_mask = Layers.PLAYER
+	AreaShape.ensure(self, reach)
+	body_entered.connect(_on_body)
+	body_exited.connect(func(b: Node): if b == _waiting: _waiting = null)
+
+
+func flag_key() -> String:
+	return "said_%s_%s" % [dialogue, sequence]
+
+
+func _on_body(b: Node) -> void:
+	if b is Player and not fire():
+		_waiting = b
+
+
+func _physics_process(_delta: float) -> void:
+	if _waiting != null and fire():
+		_waiting = null
+
+
+## True once it has fired (or never will: already said / blocked).
+func fire() -> bool:
+	if once and ChapterManager.has_flag(flag_key()):
+		return true
+	if blocked_by_flag != "" and ChapterManager.has_flag(blocked_by_flag):
+		return true
+	if requires_flag != "" and not ChapterManager.has_flag(requires_flag):
+		return false
+	ChapterManager.set_flag(flag_key())
+	if sets_flag != "":
+		ChapterManager.set_flag(sets_flag)
+	CaptionManager.play(dialogue, sequence)
+	return true

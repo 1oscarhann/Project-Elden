@@ -1,0 +1,196 @@
+class_name Player
+extends CharacterBody2D
+## Mae. The hub: holds the state and the input, and hands each frame to the
+## component that owns the current state. Each component is a child node with
+## one job:
+##   Motor     walk / sprint / sneak, gravity, footstep noise, landing
+##   Climb     vault fences, mantle onto low roofs, ladders and stairs
+##   Reach     what's in reach (doors, pickups, hiding spots, climbables)
+##   Hide      in and out of hiding spots, holding your breath
+##   Melee     the pipe
+##   Throw     aim + throw a bottle / brick
+##   Health    hp, hurt, the bite
+##   Visual    the sprite sheet (SheetAnimator)
+## (Night Shift's player, minus the torch, split up.)
+
+signal died(cause: String)
+signal hid(spot: Node)
+signal unhid
+signal grabbed(by: Node)
+signal lane_changed(lane: int)
+
+enum State { NORMAL, CLIMBING, HIDDEN, BUSY, GRABBED, DEAD }
+
+var state := State.NORMAL
+var facing := 1
+## False during title cards / cutscenes: no input reaches the components.
+var control := true
+var lane := Lanes.STREET
+## 0..1 how lit Mae is (LightSense), refreshed a few times a second.
+var lit := 0.3
+var _lit_t := 0.0
+
+@onready var motor: PlayerMotor = $Motor
+@onready var climb: PlayerClimb = $Climb
+@onready var reach: PlayerReach = $Reach
+@onready var hide: PlayerHide = $Hide
+@onready var melee: PlayerMelee = $Melee
+@onready var thrower: PlayerThrow = $Throw
+@onready var health: PlayerHealth = $Health
+@onready var visual: SheetAnimator = $Visual
+
+
+func _ready() -> void:
+	add_to_group("player")
+	lane = Lanes.of(global_position.y)
+	health.died.connect(func(cause: String): _die(cause))
+
+
+func _physics_process(delta: float) -> void:
+	_lit_t -= delta
+	if _lit_t <= 0.0:
+		_lit_t = 0.15
+		lit = LightSense.at(get_tree(), global_position + Vector2(0, -16))
+	match state:
+		State.NORMAL:
+			if control:
+				if thrower.busy() or melee.busy():
+					motor.stop(delta)
+				elif not climb.try_start():
+					motor.physics(delta)
+			else:
+				motor.stop(delta)
+		State.CLIMBING:
+			climb.physics(delta)
+		State.HIDDEN:
+			hide.physics(delta)
+		State.BUSY, State.GRABBED, State.DEAD:
+			motor.stop(delta)
+	var l := Lanes.of(global_position.y)
+	if l != lane:
+		lane = l
+		lane_changed.emit(lane)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not control or state == State.DEAD:
+		return
+	if state == State.GRABBED:
+		if event.is_action_pressed("attack") or event.is_action_pressed("interact"):
+			health.struggle()
+		return
+	if event.is_action_pressed("interact"):
+		if state == State.HIDDEN:
+			hide.leave()
+		elif state == State.NORMAL and not thrower.aiming:
+			reach.use()
+	elif state == State.NORMAL:
+		if event.is_action_pressed("attack") and not thrower.aiming:
+			melee.swing()
+		elif event.is_action_pressed("aim"):
+			thrower.start_aim()
+		elif event.is_action_released("aim"):
+			thrower.release()
+
+
+# ------------------------------------------------------------------ input
+
+func input_x() -> float:
+	return Input.get_axis("move_left", "move_right") if control else 0.0
+
+
+func input_y() -> float:
+	return Input.get_axis("move_up", "move_down") if control else 0.0
+
+
+# ------------------------------------------------------------------ queries
+
+func is_hidden() -> bool:
+	return state == State.HIDDEN
+
+
+func is_crouching() -> bool:
+	return motor.crouching
+
+
+func is_dead() -> bool:
+	return state == State.DEAD
+
+
+## How easy Mae is to see, 0..1: light, then crouching, then moving fast.
+func visibility() -> float:
+	if state == State.HIDDEN:
+		return 0.0
+	var v := lit
+	if motor.crouching:
+		v *= 0.55
+	if motor.sprinting:
+		v = minf(1.0, v * 1.4 + 0.1)
+	return v
+
+
+## Where a zombie looks to see her (chest height).
+func eye_target() -> Vector2:
+	return global_position + Vector2(0, -12 if motor.crouching else -22)
+
+
+# ------------------------------------------------------------------ control
+
+func set_control(on: bool) -> void:
+	control = on
+	if not on:
+		thrower.cancel()
+
+
+## Put Mae somewhere (doors, loading). Camera snaps.
+func teleport(pos: Vector2) -> void:
+	global_position = pos
+	velocity = Vector2.ZERO
+	reset_physics_interpolation()
+	lane = Lanes.of(pos.y)
+	lane_changed.emit(lane)
+	get_tree().call_group("camera", "snap")
+
+
+func set_facing(dir: int) -> void:
+	if dir == 0:
+		return
+	facing = signi(dir)
+	visual.flip_h = facing < 0
+
+
+## A zombie got hold of her (Health runs the struggle).
+func grab(by: Node) -> bool:
+	if state in [State.DEAD, State.GRABBED, State.HIDDEN] or not control:
+		return false
+	thrower.cancel()
+	if state == State.CLIMBING:
+		climb.abort()
+	state = State.GRABBED
+	health.start_struggle(by)
+	grabbed.emit(by)
+	return true
+
+
+func _die(cause: String) -> void:
+	if state == State.DEAD:
+		return
+	state = State.DEAD
+	thrower.cancel()
+	visual.play("dead")
+	died.emit(cause)
+
+
+# ------------------------------------------------------------------ saving
+
+func save_state() -> Dictionary:
+	return {"pos": SaveManager.v2a(global_position), "facing": facing, "hp": health.hp,
+			"held": thrower.held, "crouch": motor.crouching}
+
+
+func load_state(d: Dictionary) -> void:
+	teleport(SaveManager.a2v(d.get("pos"), global_position))
+	set_facing(int(d.get("facing", 1)))
+	health.hp = float(d.get("hp", PlayerHealth.MAX_HP))
+	thrower.held = str(d.get("held", ""))
+	motor.crouching = bool(d.get("crouch", false))

@@ -1,0 +1,10 @@
+# Godot 4 editor cache / import data
+.godot/
+/android/
+*.translation
+/build/
+# (export_presets.cfg IS committed: no secrets in it. Signing passwords live
+# in .godot/export_credentials.cfg, ignored above.)
+
+# Python bytecode from tools/
+__pycache__/

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/thrown_item.gd" id="1_thrown"]
+
+[node name="ThrownItem" type="Node2D"]
+z_index = 2
+script = ExtResource("1_thrown")
+
+[node name="Sprite" type="Sprite2D" parent="."]

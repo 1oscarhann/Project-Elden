@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scenes/camera/cinematic_camera.gd" id="2_cam"]
+[ext_resource type="Script" path="res://scenes/ui/debug_draw.gd" id="3_debug"]
+[ext_resource type="PackedScene" path="res://scenes/ui/post_fx.tscn" id="4_fx"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui.tscn" id="5_ui"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="DebugDraw" type="Node2D" parent="World"]
+script = ExtResource("3_debug")
+
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("2_cam")
+
+[node name="PostFX" parent="." instance=ExtResource("4_fx")]
+
+[node name="UI" parent="." instance=ExtResource("5_ui")]

@@ -1,0 +1,75 @@
+{
+ "frame": [
+  48,
+  48
+ ],
+ "columns": 8,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "count": 4,
+   "fps": 3,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "count": 6,
+   "fps": 9,
+   "loop": true
+  },
+  "run": {
+   "row": 2,
+   "count": 6,
+   "fps": 12,
+   "loop": true
+  },
+  "crouch": {
+   "row": 3,
+   "count": 2,
+   "fps": 1.5,
+   "loop": true
+  },
+  "crouch_walk": {
+   "row": 4,
+   "count": 4,
+   "fps": 7,
+   "loop": true
+  },
+  "climb": {
+   "row": 5,
+   "count": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "mantle": {
+   "row": 6,
+   "count": 4,
+   "fps": 8,
+   "loop": false
+  },
+  "swing": {
+   "row": 7,
+   "count": 5,
+   "fps": 14,
+   "loop": false
+  },
+  "throw": {
+   "row": 8,
+   "count": 3,
+   "fps": 12,
+   "loop": false
+  },
+  "hurt": {
+   "row": 9,
+   "count": 2,
+   "fps": 8,
+   "loop": false
+  },
+  "dead": {
+   "row": 10,
+   "count": 3,
+   "fps": 5,
+   "loop": false
+  }
+ }
+}

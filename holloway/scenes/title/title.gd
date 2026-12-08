@@ -1,0 +1,99 @@
+extends Control
+## The title: HOLLOWAY over a dead street, a sodium glow, and the menu.
+##   continue    the newest save (auto or manual), if there is one
+##   new game    from chapter one (asks first if it would bury a save)
+##   settings    (SettingsMenu, kept from Night Shift)
+##   quit
+
+const COL_TITLE := Color(0.9, 0.88, 0.84)
+
+var menu: MenuList
+var settings_menu: SettingsMenu
+var _confirm := false
+
+
+func _ready() -> void:
+	get_tree().paused = false
+	AudioDirector.set_world_silent(false)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := TextureRect.new()
+	bg.texture = load("res://art/street/sky.png")
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.modulate = Color(0.7, 0.7, 0.75)
+	add_child(bg)
+	var skyline := TextureRect.new()
+	skyline.texture = load("res://art/street/skyline.png")
+	skyline.position = Vector2(0, 360 - 150)
+	skyline.size = Vector2(640, 120)
+	add_child(skyline)
+	var ground := ColorRect.new()
+	ground.color = Color(0.02, 0.02, 0.03)
+	ground.position = Vector2(0, 330)
+	ground.size = Vector2(640, 30)
+	add_child(ground)
+	var lamp := TextureRect.new()
+	lamp.texture = load("res://art/street/streetlight.png")
+	lamp.position = Vector2(470, 360 - 168)
+	add_child(lamp)
+	var glow := TextureRect.new()
+	glow.texture = LightTextures.radial(128)
+	glow.modulate = Color(1.0, 0.66, 0.34, 0.35)
+	glow.position = Vector2(492 - 64 + 0, 360 - 150 - 64)
+	glow.size = Vector2(128, 128)
+	add_child(glow)
+	var title := Label.new()
+	title.text = "holloway"
+	GameFonts.use_display(title, GameFonts.DISPLAY_HUGE)
+	title.add_theme_color_override("font_color", COL_TITLE)
+	title.position = Vector2(26, 70)
+	add_child(title)
+	menu = MenuList.new()
+	menu.position = Vector2(30, 150)
+	menu.font_size = GameFonts.DISPLAY_SIZE
+	menu.spacing = 15.0
+	add_child(menu)
+	_items()
+	menu.activated.connect(_on_menu)
+	settings_menu = SettingsMenu.new()
+	settings_menu.visible = false
+	settings_menu.closed.connect(func():
+		menu.visible = true
+		menu.active = true
+		menu.select_id("settings"))
+	add_child(settings_menu)
+	var ver := Label.new()
+	ver.text = "v" + str(ProjectSettings.get_setting("application/config/version", "0"))
+	GameFonts.use_display(ver, GameFonts.DISPLAY_SIZE)
+	ver.add_theme_color_override("font_color", Color(0.5, 0.5, 0.48, 0.6))
+	ver.position = Vector2(8, 340)
+	add_child(ver)
+
+
+func _items() -> void:
+	var has := SaveManager.has_save()
+	menu.set_items([
+		{"id": "continue", "text": "continue", "enabled": has},
+		{"id": "new", "text": "new game", "value": "sure? it starts over" if _confirm else ""},
+		{"id": "settings", "text": "settings"},
+		{"id": "quit", "text": "quit"},
+	])
+	menu.select(0 if has else 1, false)
+
+
+func _on_menu(id: String) -> void:
+	match id:
+		"continue":
+			SaveManager.load_slot()
+		"new":
+			if SaveManager.has_save() and not _confirm:
+				_confirm = true
+				menu.set_value("new", "sure? it starts over")
+				return
+			SaveManager.new_game()
+		"settings":
+			menu.visible = false
+			menu.active = false
+			settings_menu.open()
+		"quit":
+			get_tree().quit()
