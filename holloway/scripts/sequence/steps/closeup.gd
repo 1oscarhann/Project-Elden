@@ -1,0 +1,30 @@
+extends SequenceStep
+## {"do": "closeup", "of": "marsh", "light": 200, "height": 90, "time": 2.0}:
+## a hard cut to a close-up drawing (art/closeup/<of>, at 1 texel = 1 px),
+## lit by the floodlight from that angle (0 right, 90 below, 180 left, 270
+## above). "light": [from, to] sweeps it round over "time" (the light finding
+## his face as he turns to you). Then "hold" seconds, then it cuts back,
+## unless "stay": true. {"do": "closeup", "close": true} cuts back.
+
+
+static func run(seq: SequencePlayer, a: Dictionary) -> void:
+	var c := seq.main.get_node_or_null("Closeup") as Closeup
+	if c == null:
+		c = Closeup.new()
+		c.name = "Closeup"
+		seq.main.add_child(c)
+	if bool(a.get("close", false)):
+		c.close()
+		return
+	var light = a.get("light", 200.0)
+	var h := float(a.get("height", 90.0))
+	var time := float(a.get("time", 0.0))
+	if light is Array:
+		c.open(str(a.get("of", "marsh")), float(light[0]), h)
+		await c.sweep(float(light[0]), float(light[1]), maxf(0.05, time))
+	else:
+		c.open(str(a.get("of", "marsh")), float(light), h)
+		await seq.wait(time)
+	await seq.wait(float(a.get("hold", 0.0)))
+	if not bool(a.get("stay", false)):
+		c.close()

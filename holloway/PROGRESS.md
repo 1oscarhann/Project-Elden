@@ -167,6 +167,14 @@ See `docs/phases/phase02_jamie.md` and the decisions above.
   - New steps: `spawn`, `despawn`, `vehicle`, `restrain`, `fire`.
   - Also new sounds: `engine`, `megaphone_on` (for 2.6), `dry_fire`.
   - Smoke test: 85 checks, screenshots 21 to 23. `sandbox/the_line` sets up a checkpoint, drives the truck up, walks Marsh over, holds you back, fires a warning shot, and drives off. Three test zombies listen: up the street and in the gardens they come running; one too far doesn't.
-- [ ] 2.4 Marsh's close-up: `portraits.py` and the banded-light scene
+- [x] 2.4 Marsh's close-up: `portraits.py` and the banded-light scene
+  - **`tools/art/portraits.py`**, adapted from Night Shift's `ending_paint.py`: a drawing is a height field (px of relief), a material per pixel and a few hand-placed pixels. The light isn't baked in.
+    - Albedo is flat per material, darker in creases and lighter on ridges (cavity). Normals come from the relief; a specular map makes the cap's peak and his eyes glossy.
+    - Standard library only, like the rest of `tools/art` (Night Shift's used numpy).
+  - **Marsh**, head and shoulders, 200x232, looking straight at you. Eyes narrowed under heavy lids and shaded by the peak, a thin hard mouth turned down, deep lines from the nose, grey at the temples, a pale scar through his right eyebrow, the greatcoat's collar up. The only colour is the cap's red band.
+  - **`scenes/closeup/closeup.gd`** (`Closeup`, a CanvasLayer under the post FX and the captions): the drawing at 1 texel = 1 px on black, lit by one cold floodlight through Night Shift's `light()` shader, with 4 flat bands and a hard highlight.
+    - The light sits on a circle round him: `set_light(angle, height)`, or `sweep(from, to, time)`, and the bands walk across his face.
+  - Step **`closeup`**: `{"do": "closeup", "of": "marsh", "light": [200, 320], "time": 2, "hold": 1}` cuts to it, sweeps the light, and cuts back (or `"stay": true`).
+  - Smoke test: 88 checks (89 rendered: the lit side of his face flips with the light), screenshots 24 to 26 (light from the left, above, the right).
 - [ ] 2.5 The level: the sandbox split off, Hazel Road rebuilt for (a) to (f), checkpoints
 - [ ] 2.6 The script: all the dialogue and sequences, and `tests/prologue.tscn`

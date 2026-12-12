@@ -93,6 +93,7 @@ holloway/
 │   ├── human/       Human (a body others drive), Jamie = Human + Companion brain + hand
 │   ├── sequence/    SequencePlayer: scripted scenes from data/sequences/*.json
 │   ├── vehicle/     Vehicle: the line's patrol 4x4 and floodlight truck (scripted only)
+│   ├── closeup/     Closeup: a 1x drawing lit in flat bands (Marsh's face)
 │   ├── world/       Area, ChunkStreamer, LaneDoor, Ledge, ClimbPath, HidingSpot,
 │   │                SafeSpot, StoryTrigger, HouseSection, Lamp, StreetLight, Floodlight,
 │   │                WindowLight, SolidBlock
@@ -113,9 +114,9 @@ holloway/
 ## Commands
 
 ```bash
-python3 tools/gen_art.py            # all art (about 3 s); or: python3 tools/gen_art.py street
+python3 tools/gen_art.py            # all art (a few seconds); or: python3 tools/gen_art.py street
 python3 tools/build_area.py         # regenerate areas/hazel_road/*.tscn
-godot --headless --path . res://tests/smoke.tscn   # 85 checks, prints "---- smoke: N checks, 0 failed ----"
+godot --headless --path . res://tests/smoke.tscn   # 88 checks, prints "---- smoke: N checks, 0 failed ----"
 ```
 
 Run the smoke test without `--headless` (any GPU, or lavapipe under xvfb) to
@@ -130,8 +131,8 @@ Debug builds:
 
 **Phase 1 is done**, plus the post-Phase-1 art pass (see `PROGRESS.md`).
 **Phase 2 (the prologue) is in progress**, one step at a time, from
-`docs/phases/phase02_jamie.md`. Done: 2.1 Jamie, 2.2 sequences, 2.3 the line.
-Next: 2.4 Marsh's close-up. `PROGRESS.md` has the checklist.
+`docs/phases/phase02_jamie.md`. Done: 2.1 Jamie, 2.2 sequences, 2.3 the line,
+2.4 Marsh's close-up. Next: 2.5 the level. `PROGRESS.md` has the checklist.
 
 The protagonist is **never named**: always `you` in captions and the
 `player` sprite sheet in files. No "Mae" anywhere (removed after Phase 1).

@@ -289,6 +289,8 @@ func _run() -> void:
 	await _sequence(p)
 	# -- the line: soldiers, Marsh, the truck, a gunshot every zombie hears
 	await _the_line(p)
+	# -- Marsh's close-up: a 1x drawing lit in bands from three angles
+	await _closeup()
 
 	# -- debug view, back on the street, it chasing
 	p.teleport(Vector2(1700, 0))
@@ -574,6 +576,54 @@ func _the_line(p: Player) -> void:
 	_check(seq.actor("truck") == null and seq.actor("flood") == null, "despawn takes them all away")
 	if pryce:
 		pryce.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _closeup() -> void:
+	var main := get_tree().current_scene
+	var seq: SequencePlayer = main.sequences
+	await seq.run_step({"do": "closeup", "of": "marsh", "light": 180, "height": 90, "stay": true})
+	var c := main.get_node_or_null("Closeup") as Closeup
+	var d := c.drawing() if c else null
+	_check(c != null and c.visible and c.showing == "marsh" and d.scale == Vector2.ONE
+			and d.position == d.position.floor() and d.texture.get_size() == Vector2(200, 232),
+			"a hard cut to marsh's face, at 1 texel = 1 px")
+	await _wait(0.3)
+	var left := await _face_sides()
+	await _shot("24_closeup_left")
+	c.set_light(270, 110)
+	await _wait(0.3)
+	await _shot("25_closeup_above")
+	c.set_light(20, 70)
+	await _wait(0.3)
+	var right := await _face_sides()
+	await _shot("26_closeup_right")
+	if not headless:
+		_check(left.x > left.y * 1.3 and right.y > right.x * 1.3,
+				"the light walks across his face: lit from the left, the left side's brighter (%.2f / %.2f); from the right, the right (%.2f / %.2f)" % [left.x, left.y, right.x, right.y])
+	await seq.run_step({"do": "closeup", "close": true})
+	_check(not c.visible and c.showing == "", "and a hard cut back")
+	# A sweep: the light finding his face as he turns to you, then cut back.
+	await seq.run_step({"do": "closeup", "of": "marsh", "light": [200, 320], "time": 0.4, "hold": 0.1})
+	_check(not c.visible and absf(c.angle - 320.0) < 1.0, "the light sweeps round (to %.0f) and it cuts back" % c.angle)
+
+
+## Mean brightness of the left and right halves of the close-up's face.
+func _face_sides() -> Vector2:
+	if headless:
+		return Vector2.ZERO
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var k := img.get_width() / 640.0
+	var sides := Vector2.ZERO
+	for side in 2:
+		var total := 0.0
+		var n := 0
+		for y in range(int(160 * k), int(214 * k), 2):
+			for x in range(int((262 + side * 58) * k), int((320 + side * 58) * k), 2):
+				total += img.get_pixel(x, y).get_luminance()
+				n += 1
+		sides[side] = total / maxf(1.0, n)
+	return sides
 
 
 # ------------------------------------------------------------------ helpers
