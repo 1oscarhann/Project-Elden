@@ -6,6 +6,10 @@ extends Node2D
 ## strips of the world chunk_width wide (all three lanes of that strip),
 ## streamed in and out around the player by ChunkStreamer. No loading screens.
 ##
+## Actors: people and things standing there from the start (the evacuation
+## point's soldiers, Marsh, the vehicles, floodlights), under Actors/.
+## Sequences reach them by name (SequencePlayer.actor).
+##
 ## Saving: every node in the "persist" group with save_state()/load_state()
 ## is keyed by its persist_id (if it has one) or its path from here.
 
@@ -39,6 +43,11 @@ func spawn_point(spawn_name: String) -> Vector2:
 		push_warning("Area: no spawn '%s'" % spawn_name)
 		return Vector2.ZERO
 	return n.global_position
+
+
+## One of the area's actors by name (null if there's no such one).
+func actor(actor_name: String) -> Node2D:
+	return get_node_or_null("Actors/" + actor_name) as Node2D
 
 
 func persist_key(n: Node) -> String:

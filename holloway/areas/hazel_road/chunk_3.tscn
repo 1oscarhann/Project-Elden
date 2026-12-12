@@ -1,22 +1,20 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
-[ext_resource type="Texture2D" path="res://art/street/facade_l.tres" id="3_facade_l"]
-[ext_resource type="Texture2D" path="res://art/street/facade_m.tres" id="4_facade_m"]
-[ext_resource type="Script" path="res://scenes/world/street_light.gd" id="5_street_light"]
-[ext_resource type="Texture2D" path="res://art/street/car_hatch.tres" id="6_car_hatch"]
-[ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="7_hiding_spot"]
-[ext_resource type="Texture2D" path="res://art/street/bins.tres" id="8_bins"]
-[ext_resource type="Texture2D" path="res://art/clutter/bin_bags.tres" id="9_bin_bags"]
-[ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="10_litter"]
-[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="11_barrier"]
+[ext_resource type="Texture2D" path="res://art/street/facade_p.tres" id="3_facade_p"]
+[ext_resource type="Script" path="res://scenes/world/street_light.gd" id="4_street_light"]
+[ext_resource type="Texture2D" path="res://art/clutter/bus_stop.tres" id="5_bus_stop"]
+[ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="6_hiding_spot"]
+[ext_resource type="Script" path="res://scenes/world/window_light.gd" id="7_window_light"]
+[ext_resource type="Texture2D" path="res://art/clutter/police_sign.tres" id="8_police_sign"]
+[ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="9_litter"]
 
 [sub_resource type="OccluderPolygon2D" id="s1"]
-polygon = PackedVector2Array(2282, 22, 2358, 22, 2360, 40, 2280, 40)
+polygon = PackedVector2Array(2579, -52, 2601, -52, 2601, 12, 2579, 12)
 
 [sub_resource type="OccluderPolygon2D" id="s2"]
-polygon = PackedVector2Array(2473, -6, 2499, -6, 2499, 12, 2473, 12)
+polygon = PackedVector2Array(2693, -8, 2705, -8, 2705, 12, 2693, 12)
 
 [node name="chunk_3" type="Node2D"]
 
@@ -33,108 +31,168 @@ position = Vector2(2304, 0)
 script = ExtResource("2_solid_block")
 size = Vector2(768, 64)
 
-[node name="StreetEndR" type="StaticBody2D" parent="."]
-position = Vector2(2892, -400)
-script = ExtResource("2_solid_block")
-size = Vector2(16, 464)
-
-[node name="No24" type="Sprite2D" parent="."]
-position = Vector2(2380, -224)
-texture = ExtResource("3_facade_l")
+[node name="No32" type="Sprite2D" parent="."]
+position = Vector2(2444, -224)
+texture = ExtResource("3_facade_p")
 centered = false
 
-[node name="No26" type="Sprite2D" parent="."]
-position = Vector2(2604, -224)
-texture = ExtResource("4_facade_m")
-centered = false
+[node name="Lamp2480" type="Node2D" parent="."]
+position = Vector2(2480, -4)
+script = ExtResource("4_street_light")
+on = false
 
-[node name="Lamp2700" type="Node2D" parent="."]
-position = Vector2(2700, -4)
-script = ExtResource("5_street_light")
-
-[node name="Car2320" type="Sprite2D" parent="."]
-position = Vector2(2276, 6)
-texture = ExtResource("6_car_hatch")
+[node name="BusStop" type="Sprite2D" parent="."]
+position = Vector2(2520, -58)
+texture = ExtResource("5_bus_stop")
 centered = false
 z_index = 1
 
-[node name="CarShadow2320" type="LightOccluder2D" parent="."]
+[node name="BusStopShadow" type="LightOccluder2D" parent="."]
 occluder = SubResource("s1")
 
-[node name="BehindCar2320" type="Area2D" parent="."]
-position = Vector2(2320, 0)
-script = ExtResource("7_hiding_spot")
-kind = "car"
-hide_offset = Vector2(-8, 36)
+[node name="HideBusStop" type="Area2D" parent="."]
+position = Vector2(2590, 0)
+script = ExtResource("6_hiding_spot")
+kind = "shelter"
+pose = "crouch"
+hide_offset = Vector2(0, 10)
 hidden_z = 0
-reach = Vector2(64, 36)
+reach = Vector2(40, 36)
 
-[node name="Bins24" type="Sprite2D" parent="."]
-position = Vector2(2470, -12)
-texture = ExtResource("8_bins")
+[node name="AdPanel" type="Node2D" parent="."]
+position = Vector2(2582, -45)
+script = ExtResource("7_window_light")
+size = Vector2(16, 46)
+kind = "panel"
+glow = 0.1
+spill = 0.7
+z_index = 1
+
+[node name="PoliceSign" type="Sprite2D" parent="."]
+position = Vector2(2690, -14)
+texture = ExtResource("8_police_sign")
 centered = false
 z_index = 1
 
-[node name="Bins24Shadow" type="LightOccluder2D" parent="."]
+[node name="PoliceSignShadow" type="LightOccluder2D" parent="."]
 occluder = SubResource("s2")
 
-[node name="HideBins24" type="Area2D" parent="."]
-position = Vector2(2486, 0)
-script = ExtResource("7_hiding_spot")
-kind = "bins"
-pose = "huddle"
-hide_offset = Vector2(0, 13)
-hidden_z = 0
-reach = Vector2(26, 36)
-
-[node name="BinBags24" type="Sprite2D" parent="."]
-position = Vector2(2504, 0)
-texture = ExtResource("9_bin_bags")
-centered = false
-z_index = 1
-
-[node name="Litter5" type="Sprite2D" parent="."]
-position = Vector2(2723, 5)
+[node name="Litter2" type="Sprite2D" parent="."]
+position = Vector2(2976, 5)
 centered = false
 hframes = 8
-frame = 2
+frame = 3
+flip_h = true
+texture = ExtResource("9_litter")
+
+[node name="Litter7" type="Sprite2D" parent="."]
+position = Vector2(2861, 54)
+centered = false
+hframes = 8
+frame = 4
+flip_h = true
+texture = ExtResource("9_litter")
+
+[node name="Litter9" type="Sprite2D" parent="."]
+position = Vector2(2811, 48)
+centered = false
+hframes = 8
+frame = 6
+flip_h = true
+texture = ExtResource("9_litter")
+
+[node name="Litter14" type="Sprite2D" parent="."]
+position = Vector2(3036, 22)
+centered = false
+hframes = 8
+frame = 1
 flip_h = false
-texture = ExtResource("10_litter")
+texture = ExtResource("9_litter")
+
+[node name="Litter17" type="Sprite2D" parent="."]
+position = Vector2(2826, 2)
+centered = false
+hframes = 8
+frame = 6
+flip_h = false
+texture = ExtResource("9_litter")
+
+[node name="Litter26" type="Sprite2D" parent="."]
+position = Vector2(2723, 2)
+centered = false
+hframes = 8
+frame = 7
+flip_h = false
+texture = ExtResource("9_litter")
 
 [node name="Litter28" type="Sprite2D" parent="."]
-position = Vector2(2494, 33)
-centered = false
-hframes = 8
-frame = 0
-flip_h = false
-texture = ExtResource("10_litter")
-
-[node name="Litter32" type="Sprite2D" parent="."]
-position = Vector2(2338, 30)
+position = Vector2(2556, 50)
 centered = false
 hframes = 8
 frame = 5
 flip_h = true
-texture = ExtResource("10_litter")
+texture = ExtResource("9_litter")
 
-[node name="Litter34" type="Sprite2D" parent="."]
-position = Vector2(2502, 1)
+[node name="Litter29" type="Sprite2D" parent="."]
+position = Vector2(2961, 0)
 centered = false
 hframes = 8
-frame = 3
+frame = 7
 flip_h = false
-texture = ExtResource("10_litter")
+texture = ExtResource("9_litter")
 
-[node name="Litter42" type="Sprite2D" parent="."]
-position = Vector2(2392, 5)
+[node name="Litter31" type="Sprite2D" parent="."]
+position = Vector2(2399, 1)
+centered = false
+hframes = 8
+frame = 1
+flip_h = false
+texture = ExtResource("9_litter")
+
+[node name="Litter32" type="Sprite2D" parent="."]
+position = Vector2(2979, 2)
+centered = false
+hframes = 8
+frame = 5
+flip_h = true
+texture = ExtResource("9_litter")
+
+[node name="Litter35" type="Sprite2D" parent="."]
+position = Vector2(2349, 2)
+centered = false
+hframes = 8
+frame = 1
+flip_h = true
+texture = ExtResource("9_litter")
+
+[node name="Litter43" type="Sprite2D" parent="."]
+position = Vector2(2321, 4)
+centered = false
+hframes = 8
+frame = 5
+flip_h = true
+texture = ExtResource("9_litter")
+
+[node name="Litter46" type="Sprite2D" parent="."]
+position = Vector2(2555, -2)
+centered = false
+hframes = 8
+frame = 7
+flip_h = false
+texture = ExtResource("9_litter")
+
+[node name="Litter47" type="Sprite2D" parent="."]
+position = Vector2(2524, 64)
 centered = false
 hframes = 8
 frame = 0
 flip_h = true
-texture = ExtResource("10_litter")
+texture = ExtResource("9_litter")
 
-[node name="BarrierE" type="Sprite2D" parent="."]
-position = Vector2(2800, -14)
-texture = ExtResource("11_barrier")
+[node name="Litter63" type="Sprite2D" parent="."]
+position = Vector2(2858, -1)
 centered = false
-z_index = 1
+hframes = 8
+frame = 5
+flip_h = true
+texture = ExtResource("9_litter")

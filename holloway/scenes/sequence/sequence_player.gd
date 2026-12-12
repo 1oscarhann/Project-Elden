@@ -113,7 +113,8 @@ func brain() -> Companion:
 	return main.brain() if main != null else null
 
 
-## An actor by name: "player", "jamie", or something a step spawned.
+## An actor by name: "player", "jamie", something a step spawned, or one
+## standing in the area (Area.actor: the evacuation point's people).
 ## Asking for Jamie takes him over from his Companion (until release_all).
 func actor(actor_name: String) -> Node2D:
 	match actor_name:
@@ -125,7 +126,9 @@ func actor(actor_name: String) -> Node2D:
 				b.script_take()
 			return main.companion
 	var a = actors.get(actor_name)
-	return a as Node2D if a != null and is_instance_valid(a) else null
+	if a != null and is_instance_valid(a):
+		return a as Node2D
+	return main.area.actor(actor_name) if main != null and main.area != null else null
 
 
 ## A place in the world from a step's args (see the header).

@@ -1,6 +1,46 @@
 {
-	"_comment": "lines for the sandbox's test scenes (tests/smoke.tscn). not in the game.",
+	"_comment": "the sandbox (areas/sandbox, tests/smoke.tscn): Phase 1's test lines, kept so the test area never changes, and the test scenes' lines. not in the game. speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; {role} is a proper name from data/names.json; 'flag' sets a story flag when the line shows.",
 	"sequences": {
+		"intro": [
+			{"speaker": "megaphone", "text": "this is {military}. stay in your homes.", "delay": 1.2},
+			{"speaker": "megaphone", "text": "do not approach the infected. do not let them in."},
+			{"speaker": "you", "text": "{brother}'s on his own.", "delay": 0.6},
+			{"speaker": "you", "text": "come on. number fourteen. keep your head down."}
+		],
+		"boarded": [
+			{"speaker": "you", "text": "{neighbours} boarded up on tuesday."},
+			{"speaker": "you", "text": "they're not answering."}
+		],
+		"first_zombie": [
+			{"speaker": "you", "text": "oh god.", "duration": 1.6},
+			{"speaker": "you", "text": "that's {neighbour}."},
+			{"speaker": "you", "text": "don't run. don't run. it hears you run."}
+		],
+		"ginnel": [
+			{"speaker": "you", "text": "round the back. over the fences."}
+		],
+		"wall": [
+			{"speaker": "you", "text": "too high. the shed roof."}
+		],
+		"grate": [
+			{"speaker": "you", "text": "the coal hatch. dad never fixed the bolt."}
+		],
+		"home": [
+			{"speaker": "jamie", "text": "is that you?", "flag": "home"},
+			{"speaker": "you", "text": "it's me. stay upstairs. stay quiet."}
+		],
+		"tv": [
+			{"speaker": "tv", "text": "residents of the eastern districts must remain indoors."},
+			{"speaker": "tv", "text": "{villain_full} asks that you do not obstruct {military}.", "rename": {"megaphone": "{villain}"}},
+			{"speaker": "you", "text": "turn that off."}
+		],
+		"jamies_room": [
+			{"speaker": "jamie", "text": "i kept the candle on. like you said."},
+			{"speaker": "you", "text": "good lad. we wait here till it's light.", "flag": "with_jamie"}
+		],
+		"megaphone_again": [
+			{"speaker": "megaphone", "text": "stay in your homes. we are clearing the street."}
+		],
 		"demo_a": [
 			{"speaker": "jamie", "text": "wait. look. i made you something."}
 		],

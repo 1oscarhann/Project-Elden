@@ -1,86 +1,39 @@
 #!/usr/bin/env python3
-"""Builds the Phase 1 test area, Hazel Road, as Godot scenes:
+"""Builds areas as Godot scenes, from the layouts in tools/areas/:
 
-    python3 tools/build_area.py
+    python3 tools/build_area.py               # every area
+    python3 tools/build_area.py hazel_road    # just one
 
-  areas/hazel_road/hazel_road.tscn   the area root: darkness, skies, spawns,
-                                     camera zones, the chunk streamer
-  areas/hazel_road/chunk_N.tscn      768 px strips (all three lanes), streamed
+  areas/<name>/<name>.tscn     the area root: darkness, skies, spawns, camera
+                               zones, the area's actors, the chunk streamer
+  areas/<name>/chunk_N.tscn    768 px strips (all three lanes), streamed
 
-The layout is a table in this file (TERRACE, STREET_LIGHTS, ...), with every
-number in world pixels, so the street, the gardens and the inside of No. 14
-line up with the art (the house numbers come from tools/art/street.py and
-house14.json). Re-running it overwrites the scenes. Once we start dressing an
-area by hand in the editor, stop running it for that area.
+A layout (tools/areas/<name>.py) is tables only, every number in world
+pixels, so the street, the gardens and the inside of No. 14 line up with the
+art (the house numbers come from tools/art/street.py and house14.json).
+Re-running it overwrites the scenes: never hand-edit areas/**.
+
+  sandbox      Phase 1's test layout, frozen for the smoke test
+  hazel_road   chapter one, the prologue
 
 Lanes (scripts/core/lanes.gd): street floor y=0, gardens y=-1000, inside y=-2000.
 """
+import importlib
 import os
 import random
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "areas", "hazel_road")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+AREAS = ["sandbox", "hazel_road"]
 
 CHUNK_W = 768
-CHUNKS = 4
-STREET_Y, GARDEN_Y, INSIDE_Y = 0, -1000, -2000
-WORLD_W = CHUNK_W * CHUNKS
-GARDEN_X0, GARDEN_X1 = 280, 1960
-
-# The terrace: (house number, art, x). Facades are 224 wide; the ginnel (an
-# alley through to the backs) is the gap between 6 and 8.
-TERRACE = [(2, "facade_h", -148), (4, "facade_i", 76), (6, "facade_d", 300), (8, "facade_e", 588),
-           (10, "facade_a", 812), (12, "facade_b", 1036), (14, "facade_c", 1260), (16, "facade_f", 1484),
-           (18, "facade_g", 1708), (20, "facade_j", 1932), (22, "facade_k", 2156), (24, "facade_l", 2380),
-           (26, "facade_m", 2604)]
-# The gardens behind these (the rest are walled off).
-GARDEN_HOUSES = [6, 8, 10, 12, 14, 16, 18]
-GINNEL = (524, 588)
-HOME = 1260                          # No. 14: home (yours and Jamie's)
 FACADE_H = 216
 # street.py facade(): the door is x 24..46, the recess 18..52
 DOOR_X = 35
-
-STREET_LIGHTS = [(150, True, False), (700, True, False), (1180, True, True), (1660, True, False),
-                 (2150, False, False), (2700, True, False)]
-CARS = [("car_hatch", 880), ("car_saloon", 1560), ("car_hatch", 2320)]
-DOORWAYS = [8, 10, 12, 16]           # recesses you can press into
-PICKUPS = [("bottle", 250, STREET_Y), ("bottle", 1150, STREET_Y), ("brick", 700, GARDEN_Y),
-           ("bottle", 1580, GARDEN_Y)]
-ZOMBIES = [("pryce", 1450, STREET_Y, 110.0)]
-
-# Street clutter at the kerb, nearer the camera than the pavement: you walk
-# behind it, and the ones with a hide entry are hiding spots.
-#   (name, art, left x, w, h, hide) ; hide = (kind, x in the art, pose, sound, feet y)
-KERB = 12                            # the clutter stands with its foot here
-CLUTTER = [
-    ("Bins2", "street/bins", 176, 32, 24, ("bins", 16, "huddle", "", 13)),
-    ("BinBags2", "clutter/bin_bags", 210, 26, 12, None),
-    ("Sofa", "clutter/sofa", 400, 56, 26, ("sofa", 28, "huddle", "", 12)),
-    ("Armchair", "clutter/armchair", 460, 28, 24, None),
-    ("BinBags12", "clutter/bin_bags", 1098, 26, 12, None),
-    ("Mattress", "clutter/mattress", 1182, 30, 56, ("mattress", 16, "crouch", "", 10)),
-    ("Wardrobe", "clutter/wardrobe", 1770, 32, 62, ("wardrobe", 16, "crouch", "creak", 10)),
-    ("BinBags18", "clutter/bin_bags", 1806, 26, 12, None),
-    ("PoliceSign", "clutter/police_sign", 1938, 18, 26, None),
-    ("BusStop", "clutter/bus_stop", 2050, 84, 70, ("shelter", 70, "crouch", "", 10)),
-    ("Bins24", "street/bins", 2470, 32, 24, ("bins", 16, "huddle", "", 13)),
-    ("BinBags24", "clutter/bin_bags", 2504, 26, 12, None),
-]
-# Police tape: No. 20 is taped off (a span from the A-board to the bus stop
-# flag, and a cross over its door).
-TAPE_SPAN = (1956, KERB - 26)        # 96 wide: the sign's top to the flag pole
-TAPE_DOOR = (1954, -50)
-LITTER_COUNT, LITTER_SEED = 46, 2024
-
-# Gardens: fences you vault, the wall you can't (go via the shed roof).
-FENCES = [812, 1260, 1484, 1708]
-WALL_X = 1036
-SHED_X = 944                         # 80 wide; the roof is a one-way platform
-GARDEN_BINS_X = 1062                 # a step back up onto the wall from No. 12's side
-# No streetlights back here: a thin cold moonlight so the gardens read at all
-# (stealth strength low: moonlight barely helps them see you).
-MOON_X = [420, 820, 1220, 1620]
+KERB = 12                            # street clutter stands with its foot here
+ACTORS_JSON = os.path.join(ROOT, "data", "actors.json")
+ROAD_Y = 44                          # Vehicle.ROAD_Y: the road line below a lane's floor
 
 
 class Scene:
@@ -180,69 +133,80 @@ def in_chunk(x, i):
     return CHUNK_W * i <= max(x, 0) < CHUNK_W * (i + 1)
 
 
-def build_chunk(i):
+def line(L, key):
+    """A refusal or caption line from the layout's dialogue file."""
+    return q("%s:%s" % (L.DIALOGUE, key))
+
+
+def facade_x(L, num):
+    for n, _art, x in L.TERRACE:
+        if n == num:
+            return x
+    raise KeyError("no house %d in the terrace" % num)
+
+
+def build_chunk(L, i):
     sc = Scene()
     sc.node("chunk_%d" % i, "Node2D", None)
     sc.nodes[0] = sc.nodes[0].replace(' parent="None"', "")
     x0, x1 = CHUNK_W * i, CHUNK_W * (i + 1)
+    S, G, I = L.STREET_Y, L.GARDEN_Y, L.INSIDE_Y
+    last = L.CHUNKS - 1
 
     # ---- street lane
-    sprite(sc, "StreetGround", "street/ground", x0, STREET_Y - 8, region=(CHUNK_W, 96))
-    solid(sc, "StreetFloor", x0, STREET_Y, CHUNK_W, 64)
-    if i == 0:
-        solid(sc, "StreetEndL", -16, -400, 16, 464)
-    if i == CHUNKS - 1:
-        solid(sc, "StreetEndR", WORLD_W - 180, -400, 16, 464)
-    for num, art, x in TERRACE:
+    sprite(sc, "StreetGround", "street/ground", x0, S - 8, region=(CHUNK_W, 96))
+    solid(sc, "StreetFloor", x0, S, CHUNK_W, 64)
+    if in_chunk(L.STREET_END[0], i):
+        solid(sc, "StreetEndL", L.STREET_END[0], -400, 16, 464)
+    if in_chunk(L.STREET_END[1], i) or (i == last and L.STREET_END[1] >= x1):
+        solid(sc, "StreetEndR", L.STREET_END[1], -400, 16, 464)
+    for num, art, x in L.TERRACE:
         if not in_chunk(x, i):
             continue
-        sprite(sc, "No%d" % num, "street/" + art, x, STREET_Y - 8 - FACADE_H)
+        sprite(sc, "No%d" % num, "street/" + art, x, S - 8 - FACADE_H)
         door = x + DOOR_X
-        if num in DOORWAYS:
-            scripted(sc, "Doorway%d" % num, "Area2D", "res://scenes/world/hiding_spot.gd", door, STREET_Y,
+        if num in L.DOORWAYS:
+            scripted(sc, "Doorway%d" % num, "Area2D", "res://scenes/world/hiding_spot.gd", door, S,
                      [("kind", q("doorway")), ("hide_offset", v(0, -2)), ("hidden_z", "0")])
-        if num == 12:
-            scripted(sc, "Door12", "Area2D", "res://scenes/world/lane_door.gd", door, STREET_Y,
-                     [("locked", "true"), ("locked_line", q("ch01_jamie:boarded")), ("sound", q("knock"))])
+        if num in L.LOCKED_DOORS:
+            scripted(sc, "Door%d" % num, "Area2D", "res://scenes/world/lane_door.gd", door, S,
+                     [("locked", "true"), ("locked_line", line(L, L.LOCKED_DOORS[num])), ("sound", q("knock"))])
         if num == 14:
-            scripted(sc, "Door14", "Area2D", "res://scenes/world/lane_door.gd", door, STREET_Y,
+            scripted(sc, "Door14", "Area2D", "res://scenes/world/lane_door.gd", door, S,
                      [("pair_id", q("front14"))])
-            # The coal hatch in the pavement, and what you say about it.
-            sc.node("CoalHatch", "ColorRect", ".", [("offset_left", str(x + 64)), ("offset_top", str(STREET_Y - 3)),
-                                                     ("offset_right", str(x + 77)), ("offset_bottom", str(STREET_Y - 1)),
+            # The coal hatch in the pavement.
+            sc.node("CoalHatch", "ColorRect", ".", [("offset_left", str(x + 64)), ("offset_top", str(S - 3)),
+                                                     ("offset_right", str(x + 77)), ("offset_bottom", str(S - 1)),
                                                      ("color", col(0.03, 0.03, 0.035))])
-            scripted(sc, "Hatch14", "Area2D", "res://scenes/world/lane_door.gd", x + 70, STREET_Y,
+            scripted(sc, "Hatch14", "Area2D", "res://scenes/world/lane_door.gd", x + 70, S,
                      [("pair_id", q("grate14")), ("sound", q("clunk")), ("crouch_through", "true"),
                       ("reach", v(18, 30))])
-            scripted(sc, "SayGrate", "Area2D", "res://scenes/world/story_trigger.gd", x + 70, STREET_Y,
-                     [("sequence", q("grate")), ("reach", v(30, 40))])
-            # Home: the TV on downstairs, Jamie's candle upstairs.
-            scripted(sc, "Win14TV", "Node2D", "res://scenes/world/window_light.gd", x + 68, STREET_Y - 8 - FACADE_H + 153,
-                     [("size", v(74, 44)), ("kind", q("tv")), ("glow", "0.22")])
-            scripted(sc, "Win14Jamie", "Node2D", "res://scenes/world/window_light.gd", x + 80, STREET_Y - 8 - FACADE_H + 70,
-                     [("size", v(48, 46)), ("kind", q("candle")), ("glow", "0.26")])
-            scripted(sc, "SayZombie", "Area2D", "res://scenes/world/story_trigger.gd", 1000, STREET_Y,
-                     [("sequence", q("first_zombie")), ("reach", v(30, 80))])
-        if num == 16:
-            scripted(sc, "Win16", "Node2D", "res://scenes/world/window_light.gd", x + 22, STREET_Y - 8 - FACADE_H + 76,
-                     [("size", v(26, 36)), ("kind", q("warm")), ("glow", "0.2"), ("spill", "0.4")])
-    if in_chunk(GINNEL[0], i):
-        gx = (GINNEL[0] + GINNEL[1]) // 2
-        sc.node("GinnelDark", "ColorRect", ".", [("offset_left", str(GINNEL[0])), ("offset_top", str(STREET_Y - 8 - 150)),
-                                                 ("offset_right", str(GINNEL[1])), ("offset_bottom", str(STREET_Y - 8)),
-                                                 ("color", col(0.015, 0.015, 0.02))])
-        sprite(sc, "GinnelLintel", "garden/wall", GINNEL[0], STREET_Y - 8 - FACADE_H, region=(64, 66))
-        scripted(sc, "Ginnel", "Area2D", "res://scenes/world/lane_door.gd", gx, STREET_Y,
-                 [("pair_id", q("ginnel")), ("sound", q("creak")), ("reach", v(40, 40))])
-        scripted(sc, "SayGinnel", "Area2D", "res://scenes/world/story_trigger.gd", gx, STREET_Y,
-                 [("sequence", q("ginnel")), ("reach", v(80, 60))])
-    for x, on, dying in STREET_LIGHTS:
+    for num, wx, wy, w, h, kind, glow, spill in L.WINDOWS:
+        x = facade_x(L, num)
+        if in_chunk(x, i):
+            props = [("size", v(w, h)), ("kind", q(kind)), ("glow", "%g" % glow)]
+            if spill is not None:
+                props.append(("spill", "%g" % spill))
+            scripted(sc, "Win%d%s" % (num, kind.capitalize()), "Node2D", "res://scenes/world/window_light.gd",
+                     x + wx, S - 8 - FACADE_H + wy, props)
+    for pair, gx0, gx1, _gate in L.GINNELS:
+        if not in_chunk(gx0, i):
+            continue
+        gx = (gx0 + gx1) // 2
+        tag = pair.replace("ginnel", "").replace("_", "").upper()
+        sc.node("GinnelDark" + tag, "ColorRect", ".", [("offset_left", str(gx0)), ("offset_top", str(S - 8 - 150)),
+                                                        ("offset_right", str(gx1)), ("offset_bottom", str(S - 8)),
+                                                        ("color", col(0.015, 0.015, 0.02))])
+        sprite(sc, "GinnelLintel" + tag, "garden/wall", gx0, S - 8 - FACADE_H, region=(gx1 - gx0, 66))
+        scripted(sc, "Ginnel" + tag, "Area2D", "res://scenes/world/lane_door.gd", gx, S,
+                 [("pair_id", q(pair)), ("sound", q("creak")), ("reach", v(40, 40))])
+    for x, on, dying in L.STREET_LIGHTS:
         if in_chunk(x, i):
             props = [] if on else [("on", "false")]
             if dying:
                 props.append(("dying", "true"))
-            scripted(sc, "Lamp%d" % x, "Node2D", "res://scenes/world/street_light.gd", x, STREET_Y - 4, props)
-    for art, x in CARS:
+            scripted(sc, "Lamp%d" % x, "Node2D", "res://scenes/world/street_light.gd", x, S - 4, props)
+    for art, x in L.CARS:
         if not in_chunk(x, i):
             continue
         w = 88 if art == "car_hatch" else 102
@@ -250,138 +214,160 @@ def build_chunk(i):
         occ = sc.subres("OccluderPolygon2D", [("polygon", "PackedVector2Array(%d, %d, %d, %d, %d, %d, %d, %d)" % (
             x - w // 2 + 6, 22, x + w // 2 - 6, 22, x + w // 2 - 4, 40, x - w // 2 + 4, 40))])
         sc.node("CarShadow%d" % x, "LightOccluder2D", ".", [("occluder", occ)])
-        scripted(sc, "BehindCar%d" % x, "Area2D", "res://scenes/world/hiding_spot.gd", x, STREET_Y,
+        scripted(sc, "BehindCar%d" % x, "Area2D", "res://scenes/world/hiding_spot.gd", x, S,
                  [("kind", q("car")), ("hide_offset", v(-8, 36)), ("hidden_z", "0"), ("reach", v(w - 24, 36))])
-    for name, art, x, w, h, hide in CLUTTER:
+    for name, art, x, w, h, hide in L.CLUTTER:
         if not in_chunk(x + w // 2, i):
             continue
-        sprite(sc, name, art, x, STREET_Y + KERB - h, z=1)
+        sprite(sc, name, art, x, S + KERB - h, z=1)
         if h >= 20:                      # throws a shadow onto the road
             ox0, ox1 = (x + 59, x + 81) if art == "clutter/bus_stop" else (x + 3, x + w - 3)
-            occluder(sc, name + "Shadow", ox0, STREET_Y + KERB - h + 6, ox1, STREET_Y + KERB)
+            occluder(sc, name + "Shadow", ox0, S + KERB - h + 6, ox1, S + KERB)
         if hide:
             kind, hx, pose, sound, feet = hide
             props = [("kind", q(kind)), ("pose", q(pose)), ("hide_offset", v(0, feet)), ("hidden_z", "0"),
                      ("reach", v(max(26, min(w - 8, 40)), 36))]
             if sound:
                 props.append(("sound", q(sound)))
-            scripted(sc, "Hide" + name, "Area2D", "res://scenes/world/hiding_spot.gd", x + hx, STREET_Y, props)
+            scripted(sc, "Hide" + name, "Area2D", "res://scenes/world/hiding_spot.gd", x + hx, S, props)
         if art == "clutter/bus_stop":    # the ad panel is still lit
-            scripted(sc, "AdPanel", "Node2D", "res://scenes/world/window_light.gd", x + 62, STREET_Y + KERB - h + 13,
+            scripted(sc, "AdPanel", "Node2D", "res://scenes/world/window_light.gd", x + 62, S + KERB - h + 13,
                      [("size", v(16, 46)), ("kind", q("panel")), ("glow", "0.1"), ("spill", "0.7"), ("z_index", "1")])
-    if in_chunk(TAPE_SPAN[0] + 48, i):
-        sprite(sc, "PoliceTape", "clutter/police_tape", TAPE_SPAN[0], STREET_Y + TAPE_SPAN[1], z=1)
-    if in_chunk(TAPE_DOOR[0], i):
-        sprite(sc, "TapeDoor20", "clutter/tape_cross", TAPE_DOOR[0], STREET_Y + TAPE_DOOR[1])
-    rng = random.Random(LITTER_SEED)
-    for k in range(LITTER_COUNT):
-        lx = rng.randrange(-100, 2780)
+    if L.TAPE_SPAN and in_chunk(L.TAPE_SPAN[0] + 48, i):
+        sprite(sc, "PoliceTape", "clutter/police_tape", L.TAPE_SPAN[0], S + L.TAPE_SPAN[1], z=1)
+    if L.TAPE_DOOR and in_chunk(L.TAPE_DOOR[0], i):
+        sprite(sc, "TapeDoor", "clutter/tape_cross", L.TAPE_DOOR[0], S + L.TAPE_DOOR[1])
+    count, seed, lx0, lx1 = L.LITTER
+    rng = random.Random(seed)
+    for k in range(count):
+        lx = rng.randrange(lx0, lx1)
         on_road = rng.random() < 0.45
         ly = rng.randrange(24, 70) if on_road else rng.randrange(3, 11)
         frame = rng.randrange(8)
-        if not in_chunk(lx, i) or 1318 <= lx <= 1342:     # (not over the coal hatch)
+        if not in_chunk(lx, i) or any(a <= lx <= b for a, b in L.LITTER_AVOID):
             continue
         sc.node("Litter%d" % k, "Sprite2D", ".", [
-            ("position", v(lx, STREET_Y + ly - 5)), ("centered", "false"), ("hframes", "8"), ("frame", str(frame)),
+            ("position", v(lx, S + ly - 5)), ("centered", "false"), ("hframes", "8"), ("frame", str(frame)),
             ("flip_h", "true" if rng.random() < 0.5 else "false"),
             ("texture", sc.res("Texture2D", "res://art/clutter/litter.tres"))])
-    if in_chunk(40, i):
-        sprite(sc, "BarrierW", "street/barrier", -20, 50 - 64, z=1)
-    if in_chunk(2860, i):
-        sprite(sc, "BarrierE", "street/barrier", 2800, 50 - 64, z=1)
-    if in_chunk(2200, i):
-        scripted(sc, "SayMegaphone", "Area2D", "res://scenes/world/story_trigger.gd", 2200, STREET_Y,
-                 [("sequence", q("megaphone_again")), ("reach", v(40, 80))])
+    for name, x in L.BARRIERS:
+        if in_chunk(x + 60, i):
+            sprite(sc, name, "street/barrier", x, 50 - 64, z=1)
+    for name, x, refuse in L.BLOCKS:
+        if not in_chunk(x + 60, i):
+            continue
+        # The barrier, a wall you can't get through, and what you say if you try.
+        sprite(sc, name, "street/barrier", x, 50 - 64, z=1)
+        solid(sc, name + "Block", x + 40, -400, 16, 464)
+        if refuse:
+            scripted(sc, name + "Foot", "Area2D", "res://scenes/world/ledge.gd", x + 48, S,
+                     [("kind", q("mantle")), ("top", v(0, -60)), ("climbable", "false"),
+                      ("refuse_line", line(L, refuse)), ("reach", v(60, 36))])
 
     # ---- garden lane
-    gx0, gx1 = max(x0, GARDEN_X0), min(x1, GARDEN_X1)
+    gx0, gx1 = max(x0, L.GARDEN_X0), min(x1, L.GARDEN_X1)
     if gx0 < gx1:
-        sprite(sc, "GardenGround", "garden/ground", gx0, GARDEN_Y - 4, region=(gx1 - gx0, 48))
-        solid(sc, "GardenFloor", gx0, GARDEN_Y, gx1 - gx0, 64)
-    if in_chunk(GARDEN_X0, i):
-        solid(sc, "GardenEndL", GARDEN_X0 - 16, GARDEN_Y - 400, 16, 464)
-        sprite(sc, "GardenWallL", "garden/wall", GARDEN_X0 - 20, GARDEN_Y - 4 - 84)
-    if in_chunk(GARDEN_X1 - 1, i):
-        solid(sc, "GardenEndR", GARDEN_X1, GARDEN_Y - 400, 16, 464)
-        sprite(sc, "GardenWallR", "garden/wall", GARDEN_X1, GARDEN_Y - 4 - 84)
-    for k, (num, _art, x) in enumerate(TERRACE):
-        if num not in GARDEN_HOUSES or not in_chunk(x, i):
+        sprite(sc, "GardenGround", "garden/ground", gx0, G - 4, region=(gx1 - gx0, 48))
+        solid(sc, "GardenFloor", gx0, G, gx1 - gx0, 64)
+    if in_chunk(L.GARDEN_X0, i):
+        solid(sc, "GardenEndL", L.GARDEN_X0 - 16, G - 400, 16, 464)
+        sprite(sc, "GardenWallL", "garden/wall", L.GARDEN_X0 - 20, G - 4 - 84)
+    if in_chunk(L.GARDEN_X1 - 1, i):
+        solid(sc, "GardenEndR", L.GARDEN_X1, G - 400, 16, 464)
+        sprite(sc, "GardenWallR", "garden/wall", L.GARDEN_X1, G - 4 - 84)
+    for k, (num, _art, x) in enumerate(L.TERRACE):
+        if num not in L.GARDEN_HOUSES or not in_chunk(x, i):
             continue
-        sprite(sc, "Back%d" % num, "garden/rear_" + ("a" if k % 2 == 0 else "b"), x, GARDEN_Y - 4 - FACADE_H)
-        if num == 14:
-            scripted(sc, "BackDoor14", "Area2D", "res://scenes/world/lane_door.gd", x + 201, GARDEN_Y,
+        sprite(sc, "Back%d" % num, "garden/rear_" + ("a" if k % 2 == 0 else "b"), x, G - 4 - FACADE_H)
+        if num == 14 and L.HOME_BACK_DOOR:
+            scripted(sc, "BackDoor14", "Area2D", "res://scenes/world/lane_door.gd", x + 201, G,
                      [("pair_id", q("back14"))])
-        if num == 16:
-            scripted(sc, "Win16Back", "Node2D", "res://scenes/world/window_light.gd", x + 162, GARDEN_Y - 4 - FACADE_H + 156,
-                     [("size", v(24, 30)), ("kind", q("warm")), ("glow", "0.18"), ("spill", "0.35")])
-    if in_chunk(GINNEL[0], i):
-        gx = (GINNEL[0] + GINNEL[1]) // 2
-        sprite(sc, "GinnelGate", "garden/gate", gx - 20, GARDEN_Y - 4 - 64 + 2)
-        scripted(sc, "GinnelBack", "Area2D", "res://scenes/world/lane_door.gd", gx, GARDEN_Y,
-                 [("pair_id", q("ginnel")), ("sound", q("creak")), ("reach", v(40, 40))])
-    for x in FENCES:
+    for num, wx, wy, w, h, kind, glow, spill in L.GARDEN_WINDOWS:
+        x = facade_x(L, num)
+        if in_chunk(x, i):
+            props = [("size", v(w, h)), ("kind", q(kind)), ("glow", "%g" % glow)]
+            if spill is not None:
+                props.append(("spill", "%g" % spill))
+            scripted(sc, "Win%dBack" % num, "Node2D", "res://scenes/world/window_light.gd",
+                     x + wx, G - 4 - FACADE_H + wy, props)
+    for pair, gx0_, gx1_, gate in L.GINNELS:
+        if not in_chunk(gx0_, i):
+            continue
+        gx = (gx0_ + gx1_) // 2
+        tag = pair.replace("ginnel", "").replace("_", "").upper()
+        if gate:
+            sprite(sc, "GinnelGate" + tag, "garden/gate", gx - 20, G - 4 - 64 + 2)
+        scripted(sc, "GinnelBack" + tag, "Area2D", "res://scenes/world/lane_door.gd", gx, G,
+                 [("pair_id", q(pair)), ("sound", q("creak")), ("reach", v(40, 40))])
+    for x in L.FENCES:
         if not in_chunk(x, i):
             continue
-        sprite(sc, "Fence%d" % x, "garden/fence", x - 12, GARDEN_Y - 4 - 56 + 4)
-        solid(sc, "FenceBlock%d" % x, x - 3, GARDEN_Y - 50, 6, 50)
-        scripted(sc, "FenceVault%d" % x, "Area2D", "res://scenes/world/ledge.gd", x, GARDEN_Y,
+        sprite(sc, "Fence%d" % x, "garden/fence", x - 12, G - 4 - 56 + 4)
+        solid(sc, "FenceBlock%d" % x, x - 3, G - 50, 6, 50)
+        scripted(sc, "FenceVault%d" % x, "Area2D", "res://scenes/world/ledge.gd", x, G,
                  [("kind", q("vault")), ("top", v(0, -52)), ("land_distance", "16.0"), ("reach", v(48, 40))])
-    if in_chunk(WALL_X, i):
-        sprite(sc, "Wall", "garden/wall", WALL_X, GARDEN_Y - 4 - 84 + 4)
-        solid(sc, "WallBlock", WALL_X, GARDEN_Y - 84, 20, 84)
-        scripted(sc, "WallTop", "Area2D", "res://scenes/world/ledge.gd", WALL_X + 10, GARDEN_Y - 52,
+    if L.WALL and in_chunk(L.WALL[0], i):
+        wall_x, shed_x, bins_x, refuse = L.WALL
+        sprite(sc, "Wall", "garden/wall", wall_x, G - 4 - 84 + 4)
+        solid(sc, "WallBlock", wall_x, G - 84, 20, 84)
+        scripted(sc, "WallTop", "Area2D", "res://scenes/world/ledge.gd", wall_x + 10, G - 52,
                  [("kind", q("mantle")), ("top", v(0, -32)), ("reach", v(64, 48))])
-        scripted(sc, "WallFoot", "Area2D", "res://scenes/world/ledge.gd", WALL_X + 10, GARDEN_Y,
+        scripted(sc, "WallFoot", "Area2D", "res://scenes/world/ledge.gd", wall_x + 10, G,
                  [("kind", q("mantle")), ("top", v(0, -84)), ("climbable", "false"),
-                  ("refuse_line", q("ch01_jamie:wall")), ("reach", v(50, 36))])
-        # The shed, against the wall on No. 10's side.
-        sprite(sc, "Shed", "garden/shed", SHED_X, GARDEN_Y - 4 - 60 + 4)
-        solid(sc, "ShedRoof", SHED_X + 4, GARDEN_Y - 58, 72, 4, one_way=True)
-        scripted(sc, "ShedClimb", "Area2D", "res://scenes/world/ledge.gd", SHED_X + 4, GARDEN_Y,
+                  ("refuse_line", line(L, refuse)), ("reach", v(50, 36))])
+        # The shed against the wall on the near side; the roof's a way up.
+        sprite(sc, "Shed", "garden/shed", shed_x, G - 4 - 60 + 4)
+        solid(sc, "ShedRoof", shed_x + 4, G - 58, 72, 4, one_way=True)
+        scripted(sc, "ShedClimb", "Area2D", "res://scenes/world/ledge.gd", shed_x + 4, G,
                  [("kind", q("mantle")), ("top", v(0, -58)), ("reach", v(36, 40))])
-        # Bins on No. 12's side: a step back up.
-        sprite(sc, "GardenBins", "street/bins", GARDEN_BINS_X, GARDEN_Y - 24)
-        solid(sc, "GardenBinsTop", GARDEN_BINS_X + 2, GARDEN_Y - 22, 28, 22)
-        scripted(sc, "BinsClimb", "Area2D", "res://scenes/world/ledge.gd", GARDEN_BINS_X + 30, GARDEN_Y,
+        # Bins on the far side: a step back up.
+        sprite(sc, "GardenBins", "street/bins", bins_x, G - 24)
+        solid(sc, "GardenBinsTop", bins_x + 2, G - 22, 28, 22)
+        scripted(sc, "BinsClimb", "Area2D", "res://scenes/world/ledge.gd", bins_x + 30, G,
                  [("kind", q("mantle")), ("top", v(-6, -22)), ("reach", v(30, 36))])
-        scripted(sc, "SayWall", "Area2D", "res://scenes/world/story_trigger.gd", WALL_X - 40, GARDEN_Y,
-                 [("sequence", q("wall")), ("reach", v(40, 60))])
-    for x in MOON_X:
+    for x in L.MOON_X:
         if in_chunk(x, i):
-            scripted(sc, "Moon%d" % x, "PointLight2D", "res://scenes/world/lamp.gd", x, GARDEN_Y - 150,
+            scripted(sc, "Moon%d" % x, "PointLight2D", "res://scenes/world/lamp.gd", x, G - 150,
                      [("radius", "320.0"), ("strength", "0.12"), ("color", col(0.62, 0.7, 0.92)),
                       ("energy", "1.7"), ("height", "140.0")])
-    if in_chunk(620, i):
-        sprite(sc, "WashingLine", "garden/washing_line", 610, GARDEN_Y - 4 - 56 + 4)
-    if in_chunk(1120, i):
-        sprite(sc, "Bike", "garden/bike", 1110, GARDEN_Y - 18 + 2)
+    for name, art, x, dy in L.GARDEN_PROPS:
+        if in_chunk(x + 10, i):
+            sprite(sc, name, art, x, G + dy)
 
     # ---- inside No. 14
-    if in_chunk(HOME, i):
-        scripted(sc, "House14", "Node2D", "res://scenes/world/house_section.gd", HOME, INSIDE_Y,
-                 [("front_pair", q("front14")), ("back_pair", q("back14")), ("grate_pair", q("grate14"))])
-        scripted(sc, "SayHome", "Area2D", "res://scenes/world/story_trigger.gd", HOME + 112, INSIDE_Y,
-                 [("sequence", q("home")), ("sets_flag", q("home")), ("reach", v(208, 60))])
-        scripted(sc, "SayTV", "Area2D", "res://scenes/world/story_trigger.gd", HOME + 132, INSIDE_Y,
-                 [("sequence", q("tv")), ("requires_flag", q("home")), ("reach", v(50, 60))])
-        scripted(sc, "SayJamie", "Area2D", "res://scenes/world/story_trigger.gd", HOME + 112, INSIDE_Y - 80,
-                 [("sequence", q("jamies_room")), ("requires_flag", q("home")), ("reach", v(80, 60))])
+    if in_chunk(L.HOME, i):
+        scripted(sc, "House14", "Node2D", "res://scenes/world/house_section.gd", L.HOME, I,
+                 [("front_pair", q("front14")), ("back_pair", q("back14" if L.HOME_BACK_DOOR else "")),
+                  ("grate_pair", q("grate14"))])
+
+    # ---- story: triggers, checkpoints
+    for name, x, y, props in L.TRIGGERS:
+        if not in_chunk(x, i):
+            continue
+        out = [("dialogue", q(L.DIALOGUE))]
+        for k, val in props.items():
+            out.append((k, v(*val) if isinstance(val, tuple) else q(val)))
+        scripted(sc, name, "Area2D", "res://scenes/world/story_trigger.gd", x, y, out)
+    for cid, x, y, reach in L.CHECKPOINTS:
+        if in_chunk(x, i):
+            scripted(sc, "Checkpoint_" + cid, "Area2D", "res://scenes/world/checkpoint.gd", x, y,
+                     [("id", q(cid)), ("reach", v(*reach))])
 
     # ---- loose things
     pk = sc.res("PackedScene", "res://scenes/props/pickup.tscn")
-    for n, (item, x, y) in enumerate(PICKUPS):
+    for n, (item, x, y) in enumerate(L.PICKUPS):
         if in_chunk(x, i):
             sc.node("Pickup_%s_%d" % (item, n), None, ".", [("position", v(x, y)), ("item", q(item))], instance=pk)
     zs = sc.res("PackedScene", "res://scenes/zombie/zombie.tscn")
-    for zid, x, y, patrol in ZOMBIES:
+    for zid, x, y, patrol in L.ZOMBIES:
         if in_chunk(x, i):
             sc.node("Zombie_" + zid, None, ".", [("position", v(x, y)), ("persist_id", q(zid)),
                                                 ("patrol", "%g" % patrol)], instance=zs)
-    if not any(in_chunk(z[1], i) for z in ZOMBIES):
+    if not any(in_chunk(z[1], i) for z in L.ZOMBIES):
         sc.ext = [e for e in sc.ext if "zombie.tscn" not in e]
-    if not any(in_chunk(p[1], i) for p in PICKUPS):
+    if not any(in_chunk(p[1], i) for p in L.PICKUPS):
         sc.ext = [e for e in sc.ext if "pickup.tscn" not in e]
-    sc.write(os.path.join(OUT, "chunk_%d.tscn" % i))
+    sc.write(os.path.join(out_dir(L), "chunk_%d.tscn" % i))
 
 
 # --------------------------------------------------------------------- area
@@ -419,36 +405,88 @@ def foreground(sc, name, floor_y, strip, posts, mat):
                                                  ("texture", sc.res("Texture2D", "res://art/%s.png" % art))])
 
 
-def build_area():
+def _gd(val):
+    """A Python value as a Godot property value."""
+    if isinstance(val, bool):
+        return "true" if val else "false"
+    if isinstance(val, (int, float)):
+        return "%g" % val
+    return q(val)
+
+
+def actors(sc, L):
+    """The area's Actors: people and things standing there from the start,
+    from data/actors.json (the same defs the spawn step uses). Sequences find
+    them by name (SequencePlayer.actor falls back to Area.actor)."""
+    if not L.ACTORS:
+        return
+    import json
+    with open(ACTORS_JSON) as f:
+        defs = json.load(f)
+    sc.node("Actors", "Node2D", ".")
+    # A floor of their own, always there: the people would fall through the
+    # street before its chunk streams in (the evacuation point's a long way
+    # from where you start).
+    xs = [a[2] for a in L.ACTORS]
+    solid(sc, "ActorsFloor", min(xs) - 96, L.STREET_Y, max(xs) - min(xs) + 192, 64)
+    sc.nodes[-1] = sc.nodes[-1].replace('parent="."', 'parent="Actors"')
+    for name, what, x, y, props in L.ACTORS:
+        d = defs[what]
+        if y is None:
+            y = L.STREET_Y + (ROAD_Y if d.get("road") else 0)
+        out = [("position", v(x, y))]
+        merged = dict(d.get("set", {}))
+        merged.update(props)
+        for k, val in merged.items():
+            out.append((k, _gd(val)))
+        if "scene" in d:
+            sc.node(name, None, "Actors", out, instance=sc.res("PackedScene", d["scene"]))
+        else:
+            sc.node(name, "Node2D", "Actors", out[:1] + [("script", sc.res("Script", d["script"]))] + out[1:])
+
+
+def out_dir(L):
+    return os.path.join(ROOT, "areas", L.NAME)
+
+
+def build_area(L):
     sc = Scene()
-    sc.node("HazelRoad", "Node2D", None, [("script", sc.res("Script", "res://scenes/world/area.gd")),
-                                          ("area_name", q("hazel road")), ("chunk_width", "%g" % CHUNK_W),
-                                          ("chunk_count", str(CHUNKS)),
-                                          ("chunk_pattern", q("res://areas/hazel_road/chunk_%d.tscn"))])
+    world_w = CHUNK_W * L.CHUNKS
+    sc.node(L.ROOT, "Node2D", None, [("script", sc.res("Script", "res://scenes/world/area.gd")),
+                                     ("area_name", q(L.TITLE)), ("chunk_width", "%g" % CHUNK_W),
+                                     ("chunk_count", str(L.CHUNKS)),
+                                     ("chunk_pattern", q("res://areas/%s/chunk_%%d.tscn" % L.NAME))])
     sc.nodes[0] = sc.nodes[0].replace(' parent="None"', "")
     sc.node("Darkness", "CanvasModulate", ".", [("color", col(0.42, 0.44, 0.55))])
     mat = unshaded(sc)
-    backdrop(sc, "SkyStreet", STREET_Y, mat)
-    backdrop(sc, "SkyGarden", GARDEN_Y, mat)
-    backdrop(sc, "SkyInside", INSIDE_Y + 40, mat)
+    backdrop(sc, "SkyStreet", L.STREET_Y, mat)
+    backdrop(sc, "SkyGarden", L.GARDEN_Y, mat)
+    backdrop(sc, "SkyInside", L.INSIDE_Y + 40, mat)
     sc.node("Chunks", "Node2D", ".", [("z_index", "0")])
-    foreground(sc, "ForegroundStreet", STREET_Y, "fg/street_strip", [("fg/lamppost", 380), ("fg/pole", 860)], mat)
-    foreground(sc, "ForegroundGarden", GARDEN_Y, "fg/garden_strip", [("fg/pole", 640)], mat)
+    foreground(sc, "ForegroundStreet", L.STREET_Y, "fg/street_strip", L.FOREGROUND_STREET, mat)
+    foreground(sc, "ForegroundGarden", L.GARDEN_Y, "fg/garden_strip", L.FOREGROUND_GARDEN, mat)
     sc.node("Spawns", "Node2D", ".")
-    sc.node("start", "Marker2D", "Spawns", [("position", v(110, STREET_Y))])
-    sc.node("garden", "Marker2D", "Spawns", [("position", v(700, GARDEN_Y))])
-    sc.node("home", "Marker2D", "Spawns", [("position", v(HOME + 60, INSIDE_Y))])
+    for name, (x, y) in L.SPAWNS.items():
+        sc.node(name, "Marker2D", "Spawns", [("position", v(x, y))])
     cz = sc.res("Script", "res://scenes/camera/camera_zone.gd")
-    sc.node("CameraStreet", "Node2D", ".", [("position", v(-20, STREET_Y - 430)), ("script", cz),
-                                            ("size", v(WORLD_W - 160, 530))])
-    sc.node("CameraGarden", "Node2D", ".", [("position", v(GARDEN_X0 - 24, GARDEN_Y - 430)), ("script", cz),
-                                            ("size", v(GARDEN_X1 - GARDEN_X0 + 48, 530))])
+    cam0, cam1 = getattr(L, "CAMERA_STREET", (-20, L.STREET_END[1]))
+    sc.node("CameraStreet", "Node2D", ".", [("position", v(cam0, L.STREET_Y - 430)), ("script", cz),
+                                            ("size", v(cam1 - cam0, 530))])
+    sc.node("CameraGarden", "Node2D", ".", [("position", v(L.GARDEN_X0 - 24, L.GARDEN_Y - 430)), ("script", cz),
+                                            ("size", v(L.GARDEN_X1 - L.GARDEN_X0 + 48, 530))])
+    actors(sc, L)
     sc.node("ChunkStreamer", "Node", ".", [("script", sc.res("Script", "res://scenes/world/chunk_streamer.gd"))])
-    sc.write(os.path.join(OUT, "hazel_road.tscn"))
+    sc.write(os.path.join(out_dir(L), "%s.tscn" % L.NAME))
+
+
+def build(name):
+    L = importlib.import_module("areas." + name)
+    os.makedirs(out_dir(L), exist_ok=True)
+    build_area(L)
+    for i in range(L.CHUNKS):
+        build_chunk(L, i)
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    build_area()
-    for i in range(CHUNKS):
-        build_chunk(i)
+    for area in (sys.argv[1:] or AREAS):
+        build(area)

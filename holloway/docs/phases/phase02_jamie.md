@@ -147,8 +147,10 @@ mark on the truck's door. That seeds ch8's tally board.
 ### The level
 - **Phase 1's test layout moves to `areas/sandbox/`**, so the smoke test keeps a stable playground.
 - **`areas/hazel_road/` is rebuilt** for the beats:
-  - No. 14's interior gets the drawing, the phone, and hide-and-seek spots on both floors.
+  - No. 14's interior has hide-and-seek spots on both floors: the under-stairs cupboard and Jamie's wardrobe.
+    - The drawing and the phone are scenes (2.6), not level: the drawing is a 1x close-up drawing like Marsh's, and the phone is your mobile, so there's no prop.
   - The street and gardens route is made for two, plus the scratch spot.
+    - Built: the line's cordon shuts the road at No. 22, so it's ginnel A, then the gardens (a fence, the shed and wall, a fence), then the gate at ginnel B, which is the scratch spot.
   - The **evacuation point** at the end of the road: barriers, the floodlit checkpoint, the vehicles.
   - The art pass (bright pools, clutter, foreground parallax) carries over.
 - **Saves:**

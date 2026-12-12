@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/area.gd" id="1_area"]
 [ext_resource type="Texture2D" path="res://art/street/sky.png" id="2_sky"]
@@ -8,7 +8,11 @@
 [ext_resource type="Texture2D" path="res://art/fg/pole.png" id="6_pole"]
 [ext_resource type="Texture2D" path="res://art/fg/garden_strip.png" id="7_garden_strip"]
 [ext_resource type="Script" path="res://scenes/camera/camera_zone.gd" id="8_camera_zone"]
-[ext_resource type="Script" path="res://scenes/world/chunk_streamer.gd" id="9_chunk_streamer"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="9_solid_block"]
+[ext_resource type="PackedScene" path="res://scenes/vehicle/vehicle.tscn" id="10_vehicle"]
+[ext_resource type="Script" path="res://scenes/world/floodlight.gd" id="11_floodlight"]
+[ext_resource type="PackedScene" path="res://scenes/human/human.tscn" id="12_human"]
+[ext_resource type="Script" path="res://scenes/world/chunk_streamer.gd" id="13_chunk_streamer"]
 
 [sub_resource type="CanvasItemMaterial" id="s1"]
 light_mode = 1
@@ -17,7 +21,7 @@ light_mode = 1
 script = ExtResource("1_area")
 area_name = "hazel road"
 chunk_width = 768
-chunk_count = 4
+chunk_count = 5
 chunk_pattern = "res://areas/hazel_road/chunk_%d.tscn"
 
 [node name="Darkness" type="CanvasModulate" parent="."]
@@ -164,23 +168,84 @@ texture = ExtResource("6_pole")
 [node name="Spawns" type="Node2D" parent="."]
 
 [node name="start" type="Marker2D" parent="Spawns"]
-position = Vector2(110, 0)
+position = Vector2(420, -2000)
 
-[node name="garden" type="Marker2D" parent="Spawns"]
-position = Vector2(700, -1000)
+[node name="jamie" type="Marker2D" parent="Spawns"]
+position = Vector2(396, -2000)
 
-[node name="home" type="Marker2D" parent="Spawns"]
-position = Vector2(1320, -2000)
+[node name="street" type="Marker2D" parent="Spawns"]
+position = Vector2(360, 0)
+
+[node name="gardens" type="Marker2D" parent="Spawns"]
+position = Vector2(1100, -1000)
+
+[node name="evac" type="Marker2D" parent="Spawns"]
+position = Vector2(2900, 0)
 
 [node name="CameraStreet" type="Node2D" parent="."]
 position = Vector2(-20, -430)
 script = ExtResource("8_camera_zone")
-size = Vector2(2912, 530)
+size = Vector2(3720, 530)
 
 [node name="CameraGarden" type="Node2D" parent="."]
-position = Vector2(256, -1430)
+position = Vector2(736, -1430)
 script = ExtResource("8_camera_zone")
-size = Vector2(1728, 530)
+size = Vector2(1488, 530)
+
+[node name="Actors" type="Node2D" parent="."]
+
+[node name="ActorsFloor" type="StaticBody2D" parent="Actors"]
+position = Vector2(2624, 0)
+script = ExtResource("9_solid_block")
+size = Vector2(708, 64)
+
+[node name="patrol" parent="Actors" instance=ExtResource("10_vehicle")]
+position = Vector2(2720, 44)
+kind = "patrol"
+facing = -1
+engine_on = false
+
+[node name="FloodWest" type="Node2D" parent="Actors"]
+position = Vector2(2810, 0)
+script = ExtResource("11_floodlight")
+aim = 1
+
+[node name="soldier_a" parent="Actors" instance=ExtResource("12_human")]
+position = Vector2(2960, 0)
+sheet = "soldier_a"
+step_noise = 1
+step_volume = 0
+weapon_id = "rifle"
+facing = -1
+
+[node name="soldier_b" parent="Actors" instance=ExtResource("12_human")]
+position = Vector2(3004, 0)
+sheet = "soldier_b"
+step_noise = 1
+step_volume = 0
+weapon_id = "rifle"
+facing = -1
+
+[node name="marsh" parent="Actors" instance=ExtResource("12_human")]
+position = Vector2(3100, 0)
+sheet = "marsh"
+step_noise = 1
+step_sound = "marsh_step"
+step_volume = 6
+step_jitter = 0
+weapon_id = "sidearm"
+facing = -1
+
+[node name="truck" parent="Actors" instance=ExtResource("10_vehicle")]
+position = Vector2(3190, 44)
+kind = "truck"
+facing = 1
+flood_on = true
+
+[node name="FloodEast" type="Node2D" parent="Actors"]
+position = Vector2(3236, 0)
+script = ExtResource("11_floodlight")
+aim = -1
 
 [node name="ChunkStreamer" type="Node" parent="."]
-script = ExtResource("9_chunk_streamer")
+script = ExtResource("13_chunk_streamer")

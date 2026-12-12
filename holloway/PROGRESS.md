@@ -176,5 +176,44 @@ See `docs/phases/phase02_jamie.md` and the decisions above.
     - The light sits on a circle round him: `set_light(angle, height)`, or `sweep(from, to, time)`, and the bands walk across his face.
   - Step **`closeup`**: `{"do": "closeup", "of": "marsh", "light": [200, 320], "time": 2, "hold": 1}` cuts to it, sweeps the light, and cuts back (or `"stay": true`).
   - Smoke test: 88 checks (89 rendered: the lit side of his face flips with the light), screenshots 24 to 26 (light from the left, above, the right).
-- [ ] 2.5 The level: the sandbox split off, Hazel Road rebuilt for (a) to (f), checkpoints
+- [x] 2.5 The level: the sandbox split off, Hazel Road rebuilt for (a) to (f), checkpoints
+  - **Areas are layouts now.**
+    - `tools/build_area.py` is just the builder. Each area is a table of where things go, in `tools/areas/<name>.py`.
+    - `python3 tools/build_area.py` builds them all; `build_area.py hazel_road` builds one.
+  - **The sandbox** (`areas/sandbox/`): Phase 1's layout, number for number. The regenerated scenes match the old ones apart from resource ids and three node names.
+    - A hidden chapter (`"hidden": true` in chapters.json, skipped by `first_id`/`next_id`), with Phase 1's lines moved to `data/dialogue/sandbox.json`.
+    - The smoke test plays it (`SaveManager.new_game("sandbox")`).
+    - Debug builds: F2 on the title screen plays it.
+  - **Hazel Road rebuilt** for chapter one (5 chunks, 3840 px), west to east:
+    - **No. 14** at the west end. You start inside with Jamie (a `jamie` spawn). Its hide-and-seek spots are the under-stairs cupboard and Jamie's wardrobe, one per floor. The back door stays shut (its garden isn't on the route).
+    - **The street.** Mr Pryce wanders under the lamp at 640, between home and the ginnel. A bottle is outside the door and another in the kitchen; car (560), sofa and mattress hiding spots.
+    - **The cordon.** The line's barrier across the road at No. 22, with a crashed car against it. Jump at it: `you: too high. and it'd rattle like mad.` / `jamie: the gardens. we can go through the gardens.`
+    - **Ginnel A** (18/20) to the gardens: a fence, the shed roof, the wall, another fence.
+    - **Ginnel B** (26/28): the gate back to the street past the cordon, where the scratch goes in 2.6.
+    - **Nos. 28, 30 and 32** are new facades (and the house-number digits 3, 5, 7, 9).
+    - **The evacuation point** past the end of the terrace (the area's `ACTORS`, standing there from the start, so the end of the road glows from far off):
+      - two floodlight stands tipped in at the gap
+      - the patrol 4x4 with its headlights down the road
+      - two soldiers and Marsh
+      - the truck facing down the road with its flood on
+      - the barrier (the end of the road for you)
+      - The camera sees past the barrier, where the truck will go.
+  - **Area actors.** `Area.actor(name)`, and `SequencePlayer.actor()` falls back to it. 2.6's scenes drive the people standing there the same way as spawned ones.
+  - **Hidden retry checkpoints** before (c) (the doorstep), (d) (the last garden) and (e) (back on the street past the gate):
+    - `Checkpoint` nodes and a `checkpoint` step. `SaveManager.checkpoint(id)` saves to a third slot, `checkpoint`, once per id.
+    - It waits while a sequence plays, something hunts you, or you're dead.
+    - Dying loads the newest save, so you're back at the last one, Jamie and all (his state was already in saves).
+  - **Fixes found by walking it:**
+    - **Jamie stole the button.** He trails 8 to 40 px behind, so `e` at a door, a hiding spot or a bottle often took his hand instead. Interactables can now carry a `reach_bias`, and his hand has 40 px: anything else in reach wins.
+    - **Jamie got teleported for keeping up.** "Stuck" meant the gap wasn't shrinking, so walking at your pace for 4 s counted. Now stuck means he isn't moving.
+    - **Catch-up could drop him behind a fence.** It could pick a spot you stood on before a fence, and with his trail wiped he'd loop there. Now the places he can be caught up to start over at every door, fence or ledge you take.
+    - **The soldiers fell through the world.** They're bodies standing far from where you start, before the street under them has streamed in. An area's actors now get a floor of their own (`Actors/ActorsFloor`).
+  - `StoryTrigger.dialogue` defaults to the chapter's dialogue (it was hardwired to `ch01_jamie`).
+  - **New test `tests/walk.tscn`** (41 checks, screenshots 30 to 41). It walks Hazel Road with real inputs:
+    - out of the door, the bottle and the car past Pryce, the cordon
+    - the gardens with Jamie on every step, the gate
+    - the evacuation point
+    - all three checkpoints, and a death back to the last one
+  - Smoke test: still 88 checks (89 rendered), now in the sandbox.
+  - Deferred to 2.6 (they're scenes, not level): the drawing (a 1x close-up drawing like Marsh's) and the phone (your mobile; it rings out, no prop).
 - [ ] 2.6 The script: all the dialogue and sequences, and `tests/prologue.tscn`

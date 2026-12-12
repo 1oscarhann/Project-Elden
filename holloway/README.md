@@ -11,11 +11,47 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
-## Phase 1: the test area (Hazel Road, chapter one)
+## Phase 2.5: Hazel Road, the prologue's level (no script yet)
 
 ```
-the boot card → title → new game → "chapter one / jamie" → Hazel Road
+the boot card → title → new game → "chapter one / jamie" → inside No. 14
 ```
+
+The whole of chapter one's level, west to east, playable without its scenes
+(those are 2.6, so there are no captions apart from two refusals):
+
+| | |
+|---|---|
+| ![home](docs/screens/31_home.png) | **No. 14.** You start downstairs with Jamie. The under-stairs cupboard and the wardrobe upstairs are the hide-and-seek spots. |
+| ![pryce](docs/screens/33_pryce.png) | **The street.** Mr Pryce under the lamp between you and the ginnel. A bottle outside the door (and one in the kitchen). |
+| ![cordon](docs/screens/35_cordon.png) | **The cordon.** The line's barrier across the road at No. 22, a crashed car against it. You won't climb it. |
+| ![gardens](docs/screens/37_wall_top.png) | **The gardens**, through ginnel A (18/20): a fence, the shed roof, the wall, another fence. Jamie takes the same way. |
+| ![gate](docs/screens/38_the_gate.png) | **The gate** at ginnel B (26/28), back to the street past the cordon. The scratch happens here in 2.6. |
+| ![evac](docs/screens/40_evacuation_point.png) | **The evacuation point.** Two floodlights, the patrol 4x4, two soldiers, Marsh, the truck with its flood on, and the barrier. |
+
+### What to test
+
+1. **New game** starts chapter one inside No. 14, with Jamie.
+2. **Out of the front door** (e at the door). It should be the door that takes the e, not Jamie's hand.
+3. **Mr Pryce.**
+   - Pick up the bottle by your door.
+   - Throw it back the way you came, then hide behind the car (560) as he goes to look.
+   - Then get to the ginnel.
+4. **The cordon.** Walk on past the ginnel: the road's shut. Jump at it to hear why.
+5. **The gardens.** Through the ginnel, then over the fence, up the shed, onto the wall, down the other side, and over the next fence. Jamie should come every step of the way.
+6. **The gate.** Back out to the street, then walk to the floodlights. The soldiers and Marsh just stand there for now. The barrier is the end.
+7. **Retry checkpoints.** They're hidden and save quietly:
+   - on the doorstep (before c)
+   - in the last garden (before d)
+   - back on the street past the gate (before e)
+
+   Die after one (get grabbed and lose the struggle) and you're back at it, with Jamie.
+
+## The sandbox (Phase 1's test area)
+
+Phase 1's Hazel Road, frozen as `areas/sandbox/` so the smoke test never
+moves. It's a hidden chapter: in a debug build, press **F2 on the title
+screen** to play it.
 
 The street wakes up to the line's megaphone (`???`). Home is No. 14.
 
@@ -58,13 +94,25 @@ The street wakes up to the line's megaphone (`???`). Home is No. 14.
    - Save in Jamie's room, walk off, pause → load: everything is back, including taken pickups and a dead zombie.
    - Dying loads the newest save.
 
-### Automated test
+### Automated tests
 
 ```bash
-godot --headless --path holloway res://tests/smoke.tscn
+godot --headless --path holloway res://tests/smoke.tscn   # the sandbox: every system
+godot --headless --path holloway res://tests/walk.tscn    # hazel road, end to end
 ```
 
-It runs 85 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, and the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at).
+**walk** (41 checks) plays chapter one's level with real inputs. It covers:
+- out of the front door
+- the bottle and the car past Mr Pryce
+- the cordon
+- the ginnel
+- the fence, shed, wall and fence, with Jamie on each
+- the gate
+- the evacuation point (the floods, the line's actors)
+- the three checkpoints
+- dying back to the last one
+
+**smoke** runs 88 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, and the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at).
 
 Without `--headless` it also writes the screenshots in `docs/screens/`.
 
@@ -72,7 +120,7 @@ Without `--headless` it also writes the screenshots in `docs/screens/`.
 
 ```bash
 python3 tools/gen_art.py        # every sprite, tile and normal map
-python3 tools/build_area.py     # areas/hazel_road/*.tscn
+python3 tools/build_area.py     # every area from tools/areas/ (or: build_area.py hazel_road)
 ```
 
 Docs: `CLAUDE.md` (rules and architecture), `PROGRESS.md`, `CONTROLS.md`, `CREDITS.md`, `docs/AUDIT.md`.

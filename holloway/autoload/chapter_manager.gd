@@ -41,15 +41,21 @@ func current() -> Dictionary:
 	return get_chapter(current_id)
 
 
+## The first chapter of the story (hidden ones, like the sandbox, never count).
 func first_id() -> String:
-	return str(chapters[0].id) if not chapters.is_empty() else ""
+	for c in chapters:
+		if not bool(c.get("hidden", false)):
+			return str(c.id)
+	return ""
 
 
-## The chapter after `id` ("" if it's the last).
+## The story chapter after `id` ("" if it's the last).
 func next_id(id: String) -> String:
-	for i in chapters.size():
-		if str(chapters[i].id) == id and i + 1 < chapters.size():
-			return str(chapters[i + 1].id)
+	var found := false
+	for c in chapters:
+		if found and not bool(c.get("hidden", false)):
+			return str(c.id)
+		found = found or str(c.id) == id
 	return ""
 
 

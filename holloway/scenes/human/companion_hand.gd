@@ -4,6 +4,9 @@ extends Area2D
 ## it go. Only a front for his Companion, which decides if you can.
 
 @export var reach := Vector2(30, 34)
+## He trails 8 to 40 px behind you, so he'd often be the nearest thing to the
+## button: anything else in reach wins unless it's this much further away.
+@export var reach_bias := 40.0
 
 @onready var companion: Companion = $"../Companion"
 @onready var body: Node2D = owner

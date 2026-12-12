@@ -5,6 +5,8 @@ extends Area2D
 ##
 ## An interactable is any Area2D with
 ##   can_interact(player) -> bool, interact(player), prompt_position() -> Vector2
+## and optionally reach_bias (px added to its distance: Jamie's hand has one,
+## so a door, hiding spot or bottle right by him still wins the button).
 
 @onready var p: Player = owner
 @onready var prompt: InteractPrompt = $"../Prompt"
@@ -34,6 +36,9 @@ func best_interactable() -> Area2D:
 			continue
 		var dx: float = a.global_position.x - p.global_position.x
 		var d := absf(dx) + (0.0 if signf(dx) == p.facing or absf(dx) < 4.0 else 12.0)
+		var bias = a.get("reach_bias")
+		if bias != null:
+			d += float(bias)
 		if d < best_d:
 			best_d = d
 			best = a

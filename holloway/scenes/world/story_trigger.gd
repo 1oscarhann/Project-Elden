@@ -4,7 +4,8 @@ extends Area2D
 ## flag), or a scripted scene (`plays`: a data/sequences id). Optionally only
 ## after / before another flag.
 
-@export var dialogue := "ch01_jamie"
+## Captions file (data/dialogue/<dialogue>.json); "" = the chapter's.
+@export var dialogue := ""
 @export var sequence := ""
 ## A scripted scene to play (data/sequences/<plays>.json) instead of captions.
 @export var plays := ""
@@ -27,7 +28,11 @@ func _ready() -> void:
 
 
 func flag_key() -> String:
-	return "played_" + plays if plays != "" else "said_%s_%s" % [dialogue, sequence]
+	return "played_" + plays if plays != "" else "said_%s_%s" % [_dialogue(), sequence]
+
+
+func _dialogue() -> String:
+	return dialogue if dialogue != "" else str(ChapterManager.current().get("dialogue", ""))
 
 
 func _on_body(b: Node) -> void:
@@ -54,5 +59,5 @@ func fire() -> bool:
 	if plays != "":
 		get_tree().call_group("sequences", "play", plays)
 	else:
-		CaptionManager.play(dialogue, sequence)
+		CaptionManager.play(_dialogue(), sequence)
 	return true

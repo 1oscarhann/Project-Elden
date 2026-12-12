@@ -243,6 +243,8 @@ DIGITS = {
     "0": ["111", "101", "101", "101", "111"], "1": ["010", "110", "010", "010", "111"],
     "2": ["111", "001", "111", "100", "111"], "4": ["101", "101", "111", "001", "001"],
     "6": ["111", "100", "111", "101", "111"], "8": ["111", "101", "111", "101", "111"],
+    "3": ["111", "001", "111", "001", "111"], "5": ["111", "100", "111", "001", "111"],
+    "7": ["111", "001", "010", "010", "010"], "9": ["111", "101", "111", "001", "111"],
 }
 
 
@@ -484,6 +486,10 @@ def build():
     facade("facade_k", P.DOOR_PAINT[2], ["curtain", "dark", "blind", "dark", "dark"], 22, 1100)
     facade("facade_l", P.DOOR_PAINT[0], ["dark", "blind", "dark", "broken", "curtain"], 24, 1200)
     facade("facade_m", P.DOOR_PAINT[1], ["dark", "dark", "curtain", "dark", "dark"], 26, 1300)
+    # Hazel Road's far end (chapter one): 28 to 32, nearest the evacuation point.
+    facade("facade_n", P.DOOR_PAINT[2], ["dark", "blind", "dark", "dark", "broken"], 28, 1400)
+    facade("facade_o", P.DOOR_PAINT[0], ["curtain", "dark", "dark", "curtain", "dark"], 30, 1500)
+    facade("facade_p", P.DOOR_PAINT[1], ["boarded", "dark", "broken", "dark", "boarded"], 32, 1600)
     streetlight()
     car("car_hatch", P.CAR_PAINT[0], 84, 50)
     car("car_saloon", P.CAR_PAINT[1], 98, 51, smashed=True)

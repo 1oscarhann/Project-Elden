@@ -4,6 +4,9 @@ extends Node
 ##
 ##   auto     written at the start of every chapter (after the title card)
 ##   manual   only at a safe spot (SafeSpot), and only when nothing is hunting you
+##   checkpoint  hidden retry checkpoints (Checkpoint nodes, the checkpoint
+##            step): once each, quietly. Never shown as a slot; it's just the
+##            newest save, so dying (which loads the newest) comes back here.
 ##
 ## What's in a save:
 ##   chapter   ChapterManager state (chapter id + story flags)
@@ -19,7 +22,7 @@ signal saved(slot: String)
 const VERSION := 1
 const MAIN_SCENE := "res://scenes/main/main.tscn"
 const TITLE_SCENE := "res://scenes/title/title.tscn"
-const SLOTS := ["auto", "manual"]
+const SLOTS := ["auto", "manual", "checkpoint"]
 
 ## Main registers itself here (collect_save / apply_save).
 var world: Node = null
@@ -27,10 +30,18 @@ var world: Node = null
 var safe_spots_inside := 0
 ## Set before Main loads: {} = nothing pending. {"new": true} = a new game.
 var _pending: Dictionary = {}
+## A checkpoint reached while it couldn't save yet (a sequence playing,
+## something hunting you): it saves as soon as it can.
+var _checkpoint := ""
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _process(_delta: float) -> void:
+	if _checkpoint != "":
+		_try_checkpoint()
 
 
 func path(slot: String) -> String:
@@ -111,6 +122,34 @@ func autosave() -> bool:
 	return save("auto")
 
 
+## A hidden retry checkpoint: saves to the checkpoint slot, once per id per
+## playthrough (the flag rides in the save). Waits while a sequence plays,
+## something's hunting you, or you're dead.
+func checkpoint(id: String) -> void:
+	if id == "" or ChapterManager.has_flag("checkpoint_" + id):
+		return
+	_checkpoint = id
+	_try_checkpoint()
+
+
+## The checkpoint you'd come back to ("" before the first).
+func last_checkpoint() -> String:
+	return str(ChapterManager.get_flag("checkpoint", ""))
+
+
+func _try_checkpoint() -> void:
+	if world == null or blocked > 0 or get_tree().paused or in_danger():
+		return
+	var p = world.get("player")
+	if p == null or p.is_dead():
+		return
+	var id := _checkpoint
+	_checkpoint = ""
+	ChapterManager.set_flag("checkpoint_" + id)
+	ChapterManager.set_flag("checkpoint", id)
+	save("checkpoint")
+
+
 func delete_all() -> void:
 	for s: String in SLOTS:
 		if FileAccess.file_exists(path(s)):
@@ -119,8 +158,9 @@ func delete_all() -> void:
 
 # ----------------------------------------------------------------- loading
 
-func new_game() -> void:
-	ChapterManager.set_state({})
+## A new game from the first chapter, or from `chapter` (tests: "sandbox").
+func new_game(chapter := "") -> void:
+	ChapterManager.set_state({"chapter": chapter} if chapter != "" else {})
 	CaptionManager.set_state({})
 	_pending = {"new": true}
 	_go_main()
@@ -150,6 +190,7 @@ func take_pending() -> Dictionary:
 func _go_main() -> void:
 	get_tree().paused = false
 	safe_spots_inside = 0
+	_checkpoint = ""
 	world = null
 	get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
 

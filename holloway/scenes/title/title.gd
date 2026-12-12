@@ -5,6 +5,8 @@ extends Control
 ##   new game    from chapter one (asks first if it would bury a save)
 ##   settings    (SettingsMenu, kept from Night Shift)
 ##   quit
+## Debug builds: F2 starts the sandbox (Phase 1's test area, the hidden
+## chapter the smoke test plays).
 
 const COL_TITLE := Color(0.9, 0.88, 0.84)
 ## The tagline is a dull red: the one colour the game lets be loud.
@@ -106,3 +108,9 @@ func _on_menu(id: String) -> void:
 			settings_menu.open()
 		"quit":
 			get_tree().quit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
+			and (event as InputEventKey).keycode == KEY_F2:
+		SaveManager.new_game("sandbox")

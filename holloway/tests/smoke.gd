@@ -5,12 +5,17 @@ extends Node
 ## Headless it still runs every check (no screenshots):
 ##     godot --headless --path . res://tests/smoke.tscn
 ## Screenshots go to docs/screens/ (2x, nearest). Exit code = failures.
+## It plays the hidden "sandbox" chapter (areas/sandbox: Phase 1's layout,
+## frozen), so the story can change without moving the test. Other suites
+## (tests/walk.gd) extend this one for its helpers.
 
 const SHOTS := "res://docs/screens/"
 
 var results: Array[String] = []
 var fails := 0
 var headless := DisplayServer.get_name() == "headless"
+## The name the summary line prints.
+var suite := "smoke"
 
 
 var is_driver := false
@@ -42,7 +47,7 @@ func _run() -> void:
 	_check(titled and Names.of("game") == "hold my hand", "the title screen says '%s'" % Names.of("game"))
 	_check(Names.fill("this is {military}.") == "this is the line.", "names fill into text")
 	await _shot("00_title_screen")
-	SaveManager.new_game()
+	SaveManager.new_game("sandbox")
 	await _wait(2.0)
 	await _shot("01_title_card")
 	var main := get_tree().current_scene
@@ -636,7 +641,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _finish() -> void:
-	print("\n".join(["", "---- smoke: %d checks, %d failed ----" % [results.size(), fails]]))
+	print("\n".join(["", "---- %s: %d checks, %d failed ----" % [suite, results.size(), fails]]))
 	get_tree().quit(fails)
 
 

@@ -1,0 +1,80 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
+[ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="3_litter"]
+[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="4_barrier"]
+
+[node name="chunk_4" type="Node2D"]
+
+[node name="StreetGround" type="Sprite2D" parent="."]
+position = Vector2(3072, -8)
+texture = ExtResource("1_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 768, 96)
+
+[node name="StreetFloor" type="StaticBody2D" parent="."]
+position = Vector2(3072, 0)
+script = ExtResource("2_solid_block")
+size = Vector2(768, 64)
+
+[node name="StreetEndR" type="StaticBody2D" parent="."]
+position = Vector2(3332, -400)
+script = ExtResource("2_solid_block")
+size = Vector2(16, 464)
+
+[node name="Litter4" type="Sprite2D" parent="."]
+position = Vector2(3245, 19)
+centered = false
+hframes = 8
+frame = 7
+flip_h = false
+texture = ExtResource("3_litter")
+
+[node name="Litter6" type="Sprite2D" parent="."]
+position = Vector2(3197, 51)
+centered = false
+hframes = 8
+frame = 1
+flip_h = false
+texture = ExtResource("3_litter")
+
+[node name="Litter19" type="Sprite2D" parent="."]
+position = Vector2(3196, 4)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("3_litter")
+
+[node name="Litter21" type="Sprite2D" parent="."]
+position = Vector2(3191, 5)
+centered = false
+hframes = 8
+frame = 5
+flip_h = false
+texture = ExtResource("3_litter")
+
+[node name="Litter23" type="Sprite2D" parent="."]
+position = Vector2(3209, 61)
+centered = false
+hframes = 8
+frame = 0
+flip_h = false
+texture = ExtResource("3_litter")
+
+[node name="Litter56" type="Sprite2D" parent="."]
+position = Vector2(3242, 32)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("3_litter")
+
+[node name="BarrierE" type="Sprite2D" parent="."]
+position = Vector2(3240, -14)
+texture = ExtResource("4_barrier")
+centered = false
+z_index = 1

@@ -69,6 +69,7 @@ var _history: Array[Vector2] = []
 var _hist_t := 0.0
 var _stuck_t := 0.0
 var _best_gap := INF
+var _last_x := 0.0
 var _joined := false
 var _hide_at := Vector2.ZERO
 var _settled := false
@@ -147,6 +148,9 @@ func _set_joined(on: bool) -> void:
 # ------------------------------------------------------------------ follow
 
 func _on_traversed(step: Dictionary) -> void:
+	# Where you stood before a fence, a door or a ledge is on the far side of
+	# it: never a place to catch him up to (he'd be stuck behind it).
+	_history.clear()
 	if mode == Mode.SCRIPTED:
 		return
 	trail.append(step)
@@ -224,9 +228,13 @@ func _speed_for(lag: float) -> float:
 
 
 ## No progress toward where he's going for a while, or far too far behind.
+## Stuck means not getting anywhere: walking into something with no step for
+## it. Keeping pace with you (the gap holding steady) isn't stuck.
 func _watch_stuck(delta: float, gap: float) -> void:
-	if gap < _best_gap - 2.0:
-		_best_gap = gap
+	var moved := absf(h.global_position.x - _last_x) > 0.2
+	_last_x = h.global_position.x
+	if gap < _best_gap - 2.0 or moved:
+		_best_gap = minf(_best_gap, gap)
 		_stuck_t = 0.0
 	else:
 		_stuck_t += delta
@@ -252,7 +260,9 @@ func _catch_up(_delta: float, now: bool) -> void:
 
 ## The nearest place you stood on your floor that's out of sight, so he runs
 ## in from just off screen. Failing that (you've been standing still), the
-## furthest one; failing that, right behind you.
+## furthest one; failing that, right behind you. Only places since your last
+## door, fence or ledge (the history starts over at each), so there's never
+## anything between him and you.
 func _catch_up_point() -> Vector2:
 	var you := player.global_position
 	var best := Vector2.INF
