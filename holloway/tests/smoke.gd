@@ -298,6 +298,8 @@ func _run() -> void:
 	await _closeup()
 	# -- your phone (ch2 on): mum's answerphone, its light, the battery dying
 	await _phone(p)
+	# -- a horde: moving as one, all turning, regrouping, streaming, saved
+	await _horde(p)
 
 	# -- debug view, back on the street, it chasing
 	p.teleport(Vector2(1700, 0))
@@ -408,6 +410,108 @@ func _phone(p: Player) -> void:
 	Engine.time_scale = 1.0
 	CaptionManager.line_shown.disconnect(rec)
 	ChapterManager.set_flag("phone", false)
+
+
+# ---------------------------------------------------------------- horde
+
+## A horde of six, made here (the sandbox's layout has none): it rises round
+## its anchor in its members' skins, shambles along as a pack (out of step),
+## turns as one when one of them hears something, regroups after, comes
+## running when one chases, goes with its ground when that streams out and
+## comes back where it was (the dead stay dead), and saves.
+func _horde(p: Player) -> void:
+	var main := get_tree().current_scene
+	var area: Area = main.area
+	var pryce := _zombie()
+	if pryce:
+		_reset_zombie(pryce, Vector2(1400, 0))
+		pryce.scripted = true
+	p.teleport(Vector2(1700, 0))
+	p.set_facing(1)
+	await _wait(0.5)
+	var h := Horde.new()
+	h.horde_id = "smoke"
+	h.anchor_x = 1960.0
+	h.from_x = 1900.0
+	h.to_x = 2600.0
+	h.skins = PackedStringArray(["zombie_a", "zombie_hivis", "zombie_farm", "zombie_line", "zombie_a", "zombie_hivis"])
+	area.add_child(h)
+	await _wait(0.5)
+	var live := h.live_members()
+	_check(live.size() == 6, "a horde of six rises round its anchor (%d)" % live.size())
+	var sheets := live.map(func(z): return z.visual.sheet)
+	_check(sheets.has("zombie_hivis") and sheets.has("zombie_farm") and sheets.has("zombie_line"),
+			"in their own skins: %s" % ", ".join(sheets))
+	_check(live.all(func(z): return absf(z.global_position.x - h.anchor_x) < h.spread * 0.5 + 10.0), "a loose pack")
+	_check(not live.any(func(z): return z.is_in_group("persist") or z.is_in_group("roamers")),
+			"the horde owns them, not the chunks")
+	if not headless:
+		main.camera.focus_on(Vector2(h.anchor_x - 90.0, CinematicCamera.FRAME_Y))
+		await _wait(1.2)
+		await _shot("29_horde")
+		main.camera.release_focus()
+	Engine.time_scale = 3.0
+	var a0 := h.anchor_x
+	var mixed := false
+	var worst := 0.0
+	for i in 160:
+		await _wait(0.05)
+		var anims := h.live_members().map(func(z): return z.visual.anim)
+		mixed = mixed or (anims.has("idle") and anims.has("shamble"))
+		for m in h.members:
+			var z := h.member(str(m.pid))
+			if z != null:
+				worst = maxf(worst, absf(z.global_position.x - (h.anchor_x + float(m.off))))
+	_check(h.anchor_x > a0 + 20.0, "calm, the pack moves along its route (%.0f -> %.0f)" % [a0, h.anchor_x])
+	_check(worst < Horde.SLACK + 14.0, "and keeps together (furthest from its place: %.0f px)" % worst)
+	_check(mixed, "out of step: some shamble while others stop and sway")
+	var first := live[0]
+	first.brain.alert(first.global_position + Vector2(-70, 0))
+	await _wait(0.3)
+	_check(not h.calm and live.all(func(z): return z.brain.state != ZombieBrain.S.IDLE),
+			"one hears something, they all turn")
+	_check(live.all(func(z): return is_nan(z.drift_x)), "and each one goes to look on its own")
+	if not headless:
+		main.camera.focus_on(Vector2(first.global_position.x - 60.0, CinematicCamera.FRAME_Y))
+		await _wait(0.5)
+		await _shot("30_horde_turns")
+		main.camera.release_focus()
+	await _until(func(): return h.calm, 60.0)
+	_check(h.calm, "they give up and form up again")
+	await _wait(8.0)
+	worst = 0.0
+	for m in h.members:
+		var z := h.member(str(m.pid))
+		if z != null:
+			worst = maxf(worst, absf(z.global_position.x - (h.anchor_x + float(m.off))))
+	_check(worst < Horde.SLACK + 14.0, "back in their places round the anchor (%.0f px)" % worst)
+	live[5].take_hit(99, 1, "test")
+	_check(live[5].dead, "one of them put down")
+	live[2].brain.target = p.global_position
+	live[2].brain._enter(ZombieBrain.S.CHASE)
+	await _wait(0.1)
+	var others := h.live_members().filter(func(z): return z != live[2])
+	_check(others.size() == 4 and others.all(func(z): return z.brain.is_rushing() or z.brain.state == ZombieBrain.S.CHASE),
+			"one comes for you, the rest come running")
+	p.teleport(Vector2(200, 0))
+	await _wait(1.0)
+	_check(h.live_members().is_empty() and h.member("smoke_5") == null and h.members.size() == 6,
+			"walk away: their ground streams out and they go with it (the horde keeps them)")
+	p.teleport(Vector2(1700, 0))
+	await _until(func(): return h.live_members().size() == 5, 8.0)
+	_check(h.live_members().size() == 5, "come back: they're there again (%d)" % h.live_members().size())
+	var dead := h.member("smoke_5")
+	_check(dead != null and dead.dead, "and the one you put down is still down")
+	var st: Dictionary = JSON.parse_string(JSON.stringify(h.save_state()))
+	h.load_state(st)
+	await _wait(0.5)
+	dead = h.member("smoke_5")
+	_check(h.live_members().size() == 5 and dead != null and dead.dead, "saved and loaded: the same pack, the dead stay dead")
+	Engine.time_scale = 1.0
+	h.queue_free()
+	if pryce:
+		pryce.scripted = false
+	await _wait(0.2)
 
 
 # ---------------------------------------------------------------- jamie

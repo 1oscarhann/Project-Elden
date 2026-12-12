@@ -15,6 +15,9 @@ extends Node
 ## Hidden and quiet, the player's lost: sight gives nothing, and a search with nothing
 ## new to hear runs out. Unless it watched them hide.
 
+## Every change of state (a Horde listens to its members).
+signal state_changed(state: int)
+
 enum S { IDLE, ALERTED, CHASE, ATTACK, SEARCH, LOSE_INTEREST, STAGGER, DEAD }
 const NAMES := ["idle", "alerted", "chase", "attack", "search", "lose interest", "stagger", "dead"]
 
@@ -40,6 +43,8 @@ var _lunged := false
 var _groan_t := 5.0
 ## Running at a gunshot: a SEARCH that goes there at a lurch, not a walk.
 var _rush := false
+## In a horde, on its way back to its place (vs standing in it).
+var _drifting := false
 
 @onready var z: Zombie = owner
 @onready var senses: ZombieSenses = $"../Senses"
@@ -87,6 +92,7 @@ func _enter(s: S) -> void:
 			z.sound("growl", -4.0)
 		S.LOSE_INTEREST:
 			z.halt()
+	state_changed.emit(s)
 
 
 # ------------------------------------------------------------------ stimuli
@@ -165,11 +171,15 @@ func die() -> void:
 	_release()
 	state = S.DEAD
 	nav.cancel()
+	state_changed.emit(state)
 
 
 # ------------------------------------------------------------------ states
 
 func _idle(delta: float) -> void:
+	if not is_nan(z.drift_x):
+		_drift(delta)
+		return
 	if _wait > 0.0:
 		_wait -= delta
 		z.halt()
@@ -179,6 +189,28 @@ func _idle(delta: float) -> void:
 		_wait = randf_range(1.5, 4.0)
 		_goal_x = z.home.x + randf_range(-z.patrol, z.patrol)
 	z.visual.play("shamble")
+
+
+## In a calm horde: keep to its place in the pack as the Horde moves it
+## along, at its own pace, with the odd stop to sway. Out of step.
+func _drift(delta: float) -> void:
+	if _wait > 0.0:
+		_wait -= delta
+		z.halt()
+		z.visual.play("idle")
+		return
+	var dx := z.drift_x - z.global_position.x
+	if absf(dx) < (4.0 if _drifting else 14.0):
+		_drifting = false
+		z.halt()
+		z.visual.play("idle")
+		return
+	if randf() < delta * 0.12:
+		_wait = randf_range(0.5, 1.4)
+		return
+	_drifting = true
+	nav.go_to(Vector2(z.drift_x, z.global_position.y), Zombie.SHAMBLE * z.pace * (1.4 if absf(dx) > 40.0 else 1.0))
+	z.visual.play("shamble", z.pace)
 
 
 func _alerted() -> void:

@@ -362,10 +362,13 @@ def build_chunk(L, i):
         if in_chunk(x, i):
             sc.node("Pickup_%s_%d" % (item, n), None, ".", [("position", v(x, y)), ("item", q(item))], instance=pk)
     zs = sc.res("PackedScene", "res://scenes/zombie/zombie.tscn")
-    for zid, x, y, patrol in L.ZOMBIES:
+    for z in L.ZOMBIES:
+        zid, x, y, patrol = z[:4]
         if in_chunk(x, i):
-            sc.node("Zombie_" + zid, None, ".", [("position", v(x, y)), ("persist_id", q(zid)),
-                                                ("patrol", "%g" % patrol)], instance=zs)
+            props = [("position", v(x, y)), ("persist_id", q(zid)), ("patrol", "%g" % patrol)]
+            if len(z) > 4:
+                props.append(("skin", q(z[4])))       # zombie_hivis, zombie_farm, zombie_line
+            sc.node("Zombie_" + zid, None, ".", props, instance=zs)
     if not any(in_chunk(z[1], i) for z in L.ZOMBIES):
         sc.ext = [e for e in sc.ext if "zombie.tscn" not in e]
     if not any(in_chunk(p[1], i) for p in L.PICKUPS):
@@ -448,6 +451,22 @@ def actors(sc, L):
             sc.node(name, "Node2D", "Actors", out[:1] + [("script", sc.res("Script", d["script"]))] + out[1:])
 
 
+def hordes(sc, L):
+    """The layout's HORDES: (id, x, y, from_x, to_x, skins, spread), one member
+    per skin. Each is a Horde under Hordes/, always loaded: it spawns its members
+    onto whatever ground is loaded and saves them itself (scenes/zombie/horde.gd)."""
+    hs = getattr(L, "HORDES", ())
+    if not hs:
+        return
+    scr = sc.res("Script", "res://scenes/zombie/horde.gd")
+    sc.node("Hordes", "Node", ".")
+    for hid, x, y, x0, x1, skins, spread in hs:
+        sc.node("Horde_" + hid, "Node", "Hordes", [
+            ("script", scr), ("horde_id", q(hid)), ("lane_y", "%g" % y), ("anchor_x", "%g" % x),
+            ("from_x", "%g" % x0), ("to_x", "%g" % x1),
+            ("skins", "PackedStringArray(%s)" % ", ".join(q(k) for k in skins)), ("spread", "%g" % spread)])
+
+
 def out_dir(L):
     return os.path.join(ROOT, "areas", L.NAME)
 
@@ -478,6 +497,7 @@ def build_area(L):
     sc.node("CameraGarden", "Node2D", ".", [("position", v(L.GARDEN_X0 - 24, L.GARDEN_Y - 430)), ("script", cz),
                                             ("size", v(L.GARDEN_X1 - L.GARDEN_X0 + 48, 530))])
     actors(sc, L)
+    hordes(sc, L)
     sc.node("ChunkStreamer", "Node", ".", [("script", sc.res("Script", "res://scenes/world/chunk_streamer.gd"))])
     sc.write(os.path.join(out_dir(L), "%s.tscn" % L.NAME))
 

@@ -2,8 +2,11 @@ extends Node2D
 ## F3: the systems made visible, drawn in the world.
 ##   noises         rings at their radius (fading), labelled by kind
 ##   zombies        state, awareness, sight range toward the player
+##   hordes         each pack's anchor, calm or stirred
 ##   lanes          which lane the player is in, how lit they are
 ## Off by default.
+## F6 (debug builds): raise a test horde of six a little ahead of you, walking
+## away from you, in your lane.
 
 var on := false
 
@@ -15,10 +18,33 @@ func _ready() -> void:
 	material = mat
 
 
+var _hordes := 0
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		on = not on
 		queue_redraw()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 \
+			and OS.is_debug_build():
+		_test_horde()
+
+
+func _test_horde() -> void:
+	var p := get_tree().get_first_node_in_group("player") as Player
+	var area = get_tree().current_scene.get("area")
+	if p == null or not (area is Area):
+		return
+	_hordes += 1
+	var h := Horde.new()
+	h.horde_id = "debug_%d" % _hordes
+	h.lane_y = p.global_position.y
+	h.anchor_x = p.global_position.x + p.facing * 260.0
+	h.from_x = h.anchor_x
+	h.to_x = h.anchor_x + p.facing * 500.0
+	h.skins = PackedStringArray(["zombie_a", "zombie_hivis", "zombie_farm", "zombie_line", "zombie_a", "zombie_farm"])
+	(area as Area).add_child(h)
+	CaptionManager.say("system", "[debug] a horde, ahead of you.", 1.4)
 
 
 func _process(_delta: float) -> void:
@@ -47,6 +73,14 @@ func _draw() -> void:
 			var from := zb.global_position + ZombieSenses.EYE
 			draw_line(from, from + Vector2(r * zb.facing, 0), Color(col, 0.5), 1.0)
 		draw_line(zb.global_position, zb.brain.target, Color(1, 0.5, 0.2, 0.35), 1.0)
+	for h in get_tree().get_nodes_in_group("hordes"):
+		var hd := h as Horde
+		var at := Vector2(hd.anchor_x, hd.lane_y)
+		var hc := Color(0.7, 0.8, 1.0) if hd.calm else Color(1, 0.5, 0.3)
+		draw_line(at + Vector2(0, -70), at + Vector2(0, -62), hc, 1.0)
+		draw_line(at + Vector2(-hd.spread * 0.5, -66), at + Vector2(hd.spread * 0.5, -66), Color(hc, 0.5), 1.0)
+		draw_string(font, at + Vector2(-18, -74), "horde " + ("calm" if hd.calm else "stirred"),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, hc)
 	if p != null:
 		var t := "%s  lit %.2f  vis %.2f  %s" % [Lanes.lane_name(p.lane), p.lit, p.visibility(),
 				Player.State.keys()[p.state].to_lower()]

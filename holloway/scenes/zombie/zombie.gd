@@ -17,6 +17,17 @@ const BLOOD := preload("res://art/props/blood.png")
 @export var patrol := 90.0
 ## Stable save key: zombies wander between chunks, so their path isn't stable.
 @export var persist_id := ""
+## Which sheet it wears: zombie_a, zombie_hivis (a road worker), zombie_farm
+## (wax jacket, wellies), zombie_line (the line's fatigues and red armband).
+@export var skin := "zombie_a"
+## A member of this Horde: the horde spawns, saves and frees it, not its
+## chunk (so it's never a roamer or in "persist").
+@export var horde := ""
+## In a calm horde: where its place in the pack is right now (Horde sets it;
+## NAN: on its own, it patrols round home).
+var drift_x := NAN
+## Its own walking pace (a horde's members are out of step).
+var pace := 1.0
 var home := Vector2.ZERO
 var hp := MAX_HP
 var facing := 1
@@ -40,8 +51,11 @@ func _ready() -> void:
 			queue_free()
 			return
 	add_to_group("zombies")
-	add_to_group("roamers")
-	add_to_group("persist")
+	if horde == "":
+		add_to_group("roamers")
+		add_to_group("persist")
+	if skin != "" and skin != visual.sheet:
+		visual.set_sheet(skin)
 	home = global_position
 
 

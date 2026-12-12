@@ -63,7 +63,8 @@ Chapters:
 10. **Small, modular scripts. Signals over reaching across the tree.**
    - The player is a hub plus components (Motor, Climb, Reach, Hide, Melee, Throw, Health, Phone).
    - Your phone (`PlayerPhone`, ch2 on: the flag `phone`, set by a chapter's `"flags"` in chapters.json or the `phone` step) always rings out to mum's answerphone (`phone:voicemail`, the only copy of her voice). Its battery is finite and saved; it dies on a call, for good (`phone_dead`). Its screen is a light source and talking is noise (`voice`).
-   - The zombie is a hub plus Senses, Brain and Nav.
+   - The zombie is a hub plus Senses, Brain and Nav. It wears a `skin` (zombie_a, zombie_hivis, zombie_farm, zombie_line: same rig, same brain).
+   - A `Horde` (the layout's `HORDES`, under the area's `Hordes/`) owns its members: it spawns them onto loaded ground, saves them itself, and moves them as a pack. One stirred member stirs them all (`ZombieBrain.state_changed`); each then hunts on its own; they regroup when all are idle.
    - Jamie is a `Human` body plus a `Companion` brain. He follows your route (`Player.traversed`), not a navmesh.
    - Scripted scenes are data (`data/sequences/`). A new kind of step is a new file in `scripts/sequence/steps/`. Never hardcode a cutscene in a system script.
      - A chapter opens with its `"sequence"`; the rest start from the layout's `TRIGGERS` (`plays`). Triggers wait while a scene plays.
@@ -97,7 +98,7 @@ holloway/
 ├── scenes/
 │   ├── main/        Main: chapter flow, area loading, death, save/load glue
 │   ├── player/      Player hub + components, throw arc, interact prompt
-│   ├── zombie/      Zombie hub + Senses / Brain / Nav
+│   ├── zombie/      Zombie hub + Senses / Brain / Nav, Horde
 │   ├── human/       Human (a body others drive), Jamie = Human + Companion brain + hand
 │   ├── sequence/    SequencePlayer: scripted scenes from data/sequences/*.json
 │   ├── vehicle/     Vehicle: the line's patrol 4x4 and floodlight truck (scripted only)
@@ -125,7 +126,7 @@ holloway/
 ```bash
 python3 tools/gen_art.py            # all art (a few seconds); or: python3 tools/gen_art.py street
 python3 tools/build_area.py         # regenerate every area (or: build_area.py hazel_road)
-godot --headless --path . res://tests/smoke.tscn   # 108 checks, prints "---- smoke: N checks, 0 failed ----"
+godot --headless --path . res://tests/smoke.tscn   # 125 checks, prints "---- smoke: N checks, 0 failed ----"
 godot --headless --path . res://tests/walk.tscn    # 42 checks: chapter one's level, end to end, scenes off
 godot --headless --path . res://tests/prologue.tscn  # 47 checks: chapter one with its script, at 4x
 ```
@@ -136,7 +137,8 @@ at a time.
 
 Debug builds:
 - F2 on the title screen: the sandbox.
-- F3: noise rings, zombie state, awareness and sight, the player's lane/lit/visibility.
+- F3: noise rings, zombie state, awareness and sight, horde anchors, the player's lane/lit/visibility.
+- F6: a test horde of six, a little ahead of you.
 - F5: save anywhere.
 - F9: load the newest save.
 
@@ -149,7 +151,8 @@ Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
 card to the `hold my hand` title card).
 **Phase 3 (chapter two, "alone") is in progress**: `docs/phases/phase03_alone.md`.
 Mum: you never find out (her answerphone, until your battery dies). The route:
-out of town after the truck, into the countryside. 3.1 (the phone) is built.
+out of town after the truck, into the countryside. 3.1 (the phone) and 3.2
+(hordes, zombie skins) are built.
 `PROGRESS.md` has the checklist.
 
 The protagonist is **never named**: always `you` in captions and the

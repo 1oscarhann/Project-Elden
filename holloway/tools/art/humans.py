@@ -106,6 +106,17 @@ JAMIE_HOOD = Look(P.SKIN[0], P.HAIR["player"], "hood", P.JAMIE_HOODIE, "big_hood
                   P.KID_TRAINERS, seed=9, size=0.72)
 ZOMBIE_A = Look(P.ZOMBIE_SKIN[0], P.HAIR["zombie"], "messy", P.SHIRT_TORN, "shirt",
                 P.TROUSERS_TORN, P.SHOE_OLD, torn=0.35, blood=0.6, seed=7)
+# Chapter two's dead, out of town: a road worker (hi-vis, long sleeves, the
+# tape across the chest), a farmer (wax jacket, wellies, grey hair), and one
+# of the line's own (fatigues and the red armband, the helmet gone). The same
+# rig and anims as zombie_a.
+ZOMBIE_HIVIS = Look(P.ZOMBIE_SKIN[1], P.HAIR["zombie"], "messy", P.HIVIS, "hivis",
+                    P.TROUSERS_TORN, P.BOOTS, torn=0.25, blood=0.45, seed=41, long_sleeves=True, boots=True)
+ZOMBIE_FARM = Look(P.ZOMBIE_SKIN[0], P.HAIR["grey"], "messy", P.WAX, "jacket",
+                   P.FATIGUE_LEGS, P.WELLIES, torn=0.2, blood=0.5, seed=43, long_sleeves=True, boots=True)
+ZOMBIE_LINE = Look(P.ZOMBIE_SKIN[1], P.HAIR["zombie"], "messy", P.FATIGUE_TOP, "fatigues",
+                   P.FATIGUE_LEGS, P.BOOTS, torn=0.3, blood=0.7, seed=45, long_sleeves=True,
+                   armband=True, boots=True)
 # The line. Soldiers: fatigues, a helmet, webbing, boots, a red armband (the
 # only colour on them). Two faces so a checkpoint isn't clones.
 SOLDIER_A = Look(P.SKIN[1], P.HAIR["dark"], "helmet", P.FATIGUE_TOP, "fatigues", P.FATIGUE_LEGS,
@@ -184,6 +195,20 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
                         col = T[3]                           # the buckle
                 elif hy - 4 <= y < hy - 1 and x0 + w - 4 <= x <= x0 + w - 3:
                     col = T[1]                               # a pouch on the belt
+            elif look.top_style == "hivis":
+                if y in (ty + int((hy - ty) * 0.42), ty + int((hy - ty) * 0.72)) and x0 + 1 <= x <= x0 + w - 2:
+                    col = P.HIVIS_TAPE                       # reflective tape, catching any light
+                elif x == x0 + w - 3:
+                    col = T[1]                               # the zip
+                if y >= hy - 1:
+                    col = T[1]
+            elif look.top_style == "jacket":
+                if x == x0 + w - 3:
+                    col = T[1]                               # the zip
+                if k > 0.6 and y == int(ty + (hy - ty) * 0.66) and x0 + 2 <= x <= x0 + w - 4:
+                    col = T[0]                               # pocket flaps
+                if y >= hy - 1:
+                    col = T[1]
             elif coat:
                 if x >= x0 + w - 2 and y > ty + 1:
                     col = T[3] if y <= hy - 2 else T[2]      # the front edge, the light on it
@@ -215,6 +240,10 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
     elif look.top_style == "fatigues":
         cv.rect(sx + ox + 4, ty + oy, 4, 1, T[3], 0.9)         # collar
         cv.rect(sx + ox + 1, ty + oy, 3, 1, T[0], 0.9)         # webbing over the shoulder
+    elif look.top_style == "hivis":
+        cv.rect(sx + ox + 4, ty + oy - 1, 4, 2, T[3], 0.9)     # a high collar
+    elif look.top_style == "jacket":
+        cv.rect(sx + ox + 4, ty + oy - 1, 4, 2, P.WAX_COLLAR, 0.9)   # the cord collar
     elif coat:
         cv.rect(sx + ox + 5, ty + oy - 2, 3, 3, T[2], 0.95)    # the collar turned up
         cv.px(sx + ox + 7, ty + oy - 2, T[3], 0.95)
@@ -923,6 +952,9 @@ def build():
     build_sheet("jamie", JAMIE, jamie_anims(), {"hold_gap": HOLD_GAP})
     build_sheet("jamie_hood", JAMIE_HOOD, jamie_anims(), {"hold_gap": HOLD_GAP})
     build_sheet("zombie_a", ZOMBIE_A, zombie_anims())
+    build_sheet("zombie_hivis", ZOMBIE_HIVIS, zombie_anims())
+    build_sheet("zombie_farm", ZOMBIE_FARM, zombie_anims())
+    build_sheet("zombie_line", ZOMBIE_LINE, zombie_anims())
     build_sheet("soldier_a", SOLDIER_A, soldier_anims())
     build_sheet("soldier_b", SOLDIER_B, soldier_anims())
     build_sheet("marsh", MARSH, marsh_anims())

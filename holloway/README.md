@@ -11,6 +11,22 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Phase 3.2: hordes, and the countryside's dead
+
+| | |
+|---|---|
+| ![horde](docs/screens/29_horde.png) | **A horde of six**, moving as one: a road worker in hi-vis, a farmer, one of the line's own (red armband), and the rest. Out of step, the odd one stopping to sway. |
+| ![turns](docs/screens/30_horde_turns.png) | **One hears something, they all turn**, and each goes to look on its own. Once they've all given up, they form up again and carry on. |
+
+### What to test (sandbox: F2 on the title, then F6 for a horde ahead of you; F3 shows them)
+
+1. **Watch them walk.** A loose pack, not marching: each at its own pace, the odd one stopping, the pack waiting for stragglers.
+2. **Throw a bottle near the back of the pack.** The one that hears turns, and so do the rest. They go and look, each its own way. Hide and wait: they give up and form up where they ended up.
+3. **Get seen by one** (stand in a streetlight). The rest come running.
+4. **Hit one.** Same: the lot of them.
+5. **Walk away a long way, then come back.** They're where you left them, and any you put down are still down.
+6. **Save and load near them:** same pack, same dead.
+
 ## Phase 3.1: your phone (chapter two starts here)
 
 Phase 3 is chapter two, "alone" (spec: `docs/phases/phase03_alone.md`). Step one
@@ -162,7 +178,7 @@ It skips Pryce's stretch and the first gardens, which walk plays.
 - the three checkpoints
 - dying back to the last one
 
-**smoke** runs 108 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at), and your phone (the answerphone, the light, hanging up, the battery dying, the save).
+**smoke** runs 125 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at), your phone (the answerphone, the light, hanging up, the battery dying, the save), and a horde (moving as a pack, all turning, regrouping, streaming out and back, saved).
 
 Without `--headless` it also writes the screenshots in `docs/screens/`.
 

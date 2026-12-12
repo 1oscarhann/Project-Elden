@@ -1,0 +1,45 @@
+{
+ "frame": [
+  48,
+  48
+ ],
+ "columns": 8,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "count": 4,
+   "fps": 2.2,
+   "loop": true
+  },
+  "shamble": {
+   "row": 1,
+   "count": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "lurch": {
+   "row": 2,
+   "count": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "attack": {
+   "row": 3,
+   "count": 4,
+   "fps": 9,
+   "loop": false
+  },
+  "stagger": {
+   "row": 4,
+   "count": 2,
+   "fps": 6,
+   "loop": false
+  },
+  "dead": {
+   "row": 5,
+   "count": 3,
+   "fps": 7,
+   "loop": false
+  }
+ }
+}

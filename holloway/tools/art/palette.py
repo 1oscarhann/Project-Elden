@@ -140,6 +140,14 @@ SHIRT_TORN = [(36, 38, 36), (50, 52, 48), (66, 68, 62), (80, 82, 75)]   # a zomb
 TROUSERS_TORN = [(22, 22, 24), (32, 32, 34), (44, 44, 46)]
 SHOE_OLD = [(14, 13, 12), (26, 24, 22), (40, 37, 34)]
 PIPE = [(34, 36, 38), (60, 63, 64), (96, 98, 96)]
+# Chapter two's dead. A road worker's hi-vis jacket, the yellow gone out of it
+# (it reads as the palest coat on the road), reflective tape grey-white. A
+# farmer's waxed jacket, olive gone to brown, a cord collar, and wellies.
+HIVIS = [(58, 60, 36), (82, 84, 50), (106, 108, 66), (128, 130, 84)]
+HIVIS_TAPE = (150, 150, 142)
+WAX = [(24, 25, 19), (35, 37, 28), (48, 50, 38), (62, 64, 49)]
+WAX_COLLAR = (58, 46, 32)
+WELLIES = [(14, 18, 15), (24, 30, 25), (38, 44, 37)]
 # The line: soldiers in fatigues and helmets, a red armband (the line's only
 # colour). Marsh: a long dark greatcoat, black gloves, a peaked cap with a red
 # band, older paler skin. Guns are near-black gunmetal.

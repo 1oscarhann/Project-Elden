@@ -149,6 +149,20 @@ variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
     - Under the post FX, so it's grainy like everything else.
   - **The `phone` step**: a scripted call on the same battery (`"last": true` kills it), or `"on": true`.
   - Smoke test: 108 checks (20 for the phone).
+- [x] **3.2 Hordes and zombie skins.**
+  - **`scenes/zombie/horde.gd` (`Horde`)**, the layout's new `HORDES` table: `(id, x, y, from_x, to_x, skins, spread)`, one member per skin, under the area's `Hordes/`.
+    - **Calm**: a loose pack round an anchor that walks the route end to end. Each member keeps to its own place in it (`Zombie.drift_x`) at its own pace, with the odd stop to sway, so they're out of step. The anchor waits for stragglers.
+    - **One hears, all turn**: any member stirred (alerted, searching, chasing, hit) stirs the rest. A noise or a glimpse sends them to look (`alert`); a chase or a hit sends them at a run (`rush_to`). From there each hunts with its own brain.
+    - **Regroup**: once they've all given up, the anchor moves to where they are and they form up.
+    - **It owns its members, not the chunks.** A member only exists while the ground under it is loaded: spawned as the horde's child, freed when that ground streams out, its record (where, hp, dead) kept by the horde and saved with it. So a pack that wanders out of the chunk it started in comes back where it is, which sidesteps Phase 1's known limit for them.
+    - The anchor only moves while some of them are around, so a horde is where the level put it when you arrive.
+  - **Zombie skins** (`Zombie.skin`, and an optional 5th column in a layout's `ZOMBIES`): same rig, same anims, same brain.
+    - `zombie_hivis`: a road worker, the hi-vis gone pale, reflective tape across the chest.
+    - `zombie_farm`: a wax jacket with a cord collar, wellies, grey hair.
+    - `zombie_line`: one of the line's own, fatigues and the red armband, the helmet gone.
+  - `ZombieBrain.state_changed` (the horde listens).
+  - Debug: **F6** raises a test horde of six ahead of you, and **F3** shows each horde's anchor, calm or stirred.
+  - Smoke test: 125 checks (17 for the horde). Sandbox and Hazel Road regenerate byte for byte.
 
 ## Phase 2: Chapter 1 "jamie", the real prologue. DONE (you moved on to Phase 3)
 See `docs/phases/phase02_jamie.md` and the decisions above.
