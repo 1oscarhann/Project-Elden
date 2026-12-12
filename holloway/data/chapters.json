@@ -1,7 +1,7 @@
 [
 	{"id": "ch01", "number": 1, "title": "{brother}", "area": "res://areas/hazel_road/hazel_road.tscn", "spawn": "start",
 	 "dialogue": "ch01_jamie", "intro": "", "sequence": "ch01/opening"},
-	{"id": "ch02", "number": 2, "title": "alone", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
+	{"id": "ch02", "number": 2, "title": "alone", "area": "", "spawn": "start", "dialogue": "", "intro": "", "flags": ["phone"]},
 	{"id": "ch03", "number": 3, "title": "{military}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch04", "number": 4, "title": "{raiders}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch05", "number": 5, "title": "{friend}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
@@ -10,5 +10,5 @@
 	{"id": "ch08", "number": 8, "title": "the letter", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch09", "number": 9, "title": "the gate", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "sandbox", "number": 0, "title": "sandbox", "hidden": true, "area": "res://areas/sandbox/sandbox.tscn", "spawn": "start",
-	 "dialogue": "sandbox", "intro": "intro"}
+	 "dialogue": "sandbox", "intro": "intro", "flags": ["phone"]}
 ]

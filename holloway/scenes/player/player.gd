@@ -10,6 +10,7 @@ extends CharacterBody2D
 ##   Melee     the pipe
 ##   Throw     aim + throw a bottle / brick
 ##   Health    hp, hurt, the bite
+##   Phone     ring mum (ch2 on): the answerphone, the battery, the screen's light
 ##   Visual    the sprite sheet (SheetAnimator)
 ## (Night Shift's player, minus the torch, split up.)
 
@@ -50,6 +51,7 @@ var _lit_t := 0.0
 @onready var melee: PlayerMelee = $Melee
 @onready var thrower: PlayerThrow = $Throw
 @onready var health: PlayerHealth = $Health
+@onready var phone: PlayerPhone = $Phone
 @onready var visual: SheetAnimator = $Visual
 
 
@@ -67,7 +69,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.NORMAL:
 			if control:
-				if thrower.busy() or melee.busy():
+				if thrower.busy() or melee.busy() or phone.is_up():
 					motor.stop(delta)
 				elif not climb.try_start():
 					motor.physics(delta)
@@ -93,6 +95,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state == State.GRABBED:
 		if event.is_action_pressed("attack") or event.is_action_pressed("interact"):
 			health.struggle()
+		return
+	if event.is_action_pressed("phone"):
+		phone.toggle()
+		return
+	if phone.is_up():
+		# Anything else you'd do with your hands puts it away first.
+		if event.is_action_pressed("interact") or event.is_action_pressed("attack") \
+				or event.is_action_pressed("aim"):
+			phone.hang_up()
 		return
 	if event.is_action_pressed("interact"):
 		if state == State.HIDDEN:
@@ -217,7 +228,7 @@ func _die(cause: String) -> void:
 
 func save_state() -> Dictionary:
 	return {"pos": SaveManager.v2a(global_position), "facing": facing, "hp": health.hp,
-			"held": thrower.held, "crouch": motor.crouching}
+			"held": thrower.held, "crouch": motor.crouching, "phone": phone.save_state()}
 
 
 func load_state(d: Dictionary) -> void:
@@ -226,3 +237,4 @@ func load_state(d: Dictionary) -> void:
 	health.hp = float(d.get("hp", PlayerHealth.MAX_HP))
 	thrower.held = str(d.get("held", ""))
 	motor.crouching = bool(d.get("crouch", false))
+	phone.load_state(d.get("phone", {}))

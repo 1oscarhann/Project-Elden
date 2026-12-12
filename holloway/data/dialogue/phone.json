@@ -1,0 +1,29 @@
+{
+	"_comment": "Your phone (PlayerPhone): mum's answerphone, the same words every time, and the messages you leave, in order (msg1, msg2, ...). An empty one: you hang up at the beep. voicemail_cut is the call the battery dies on. Ch1's scripted call plays phone:voicemail too, so there's only ever one copy of her voice.",
+	"sequences": {
+		"voicemail": [
+			{"speaker": "mum", "text": "hi, it's me. i'm probably on shift. leave a message.", "delay": 0.4}
+		],
+		"voicemail_cut": [
+			{"speaker": "mum", "text": "hi, it's me. i'm prob", "delay": 0.4, "duration": 1.3}
+		],
+		"msg1": [
+			{"speaker": "you", "text": "mum."},
+			{"speaker": "you", "text": "something's happened.", "delay": 1.2},
+			{"speaker": "you", "text": "ring me. please. just ring me.", "delay": 0.8}
+		],
+		"msg2": [],
+		"msg3": [
+			{"speaker": "you", "text": "they shot him, mum.", "delay": 0.6},
+			{"speaker": "you", "text": "he said he was fine. he kept saying it.", "delay": 1.0}
+		],
+		"msg4": [
+			{"speaker": "you", "text": "i'm going after them.", "delay": 0.6},
+			{"speaker": "you", "text": "i don't know where i am.", "delay": 1.4}
+		],
+		"msg5": [],
+		"msg6": [
+			{"speaker": "you", "text": "i'm sorry.", "delay": 1.0}
+		]
+	}
+}

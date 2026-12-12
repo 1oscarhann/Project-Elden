@@ -1,9 +1,6 @@
 {
 	"_comment": "chapter one, 'jamie' (the prologue, areas/hazel_road; scenes in data/sequences/ch01/). speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; {role} is a proper name from data/names.json; 'flag' sets a story flag when the line shows. 'last_line' is a named line: later chapters play it by key (ch01_jamie:last_line), never copy it.",
 	"sequences": {
-		"voicemail": [
-			{"speaker": "mum", "text": "hi, it's me. i'm probably on shift. leave a message.", "delay": 0.4}
-		],
 		"message": [
 			{"speaker": "you", "text": "mum. it's me again."},
 			{"speaker": "you", "text": "the megaphone's still going. we're inside. we're fine."},

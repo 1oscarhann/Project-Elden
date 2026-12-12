@@ -296,6 +296,8 @@ func _run() -> void:
 	await _the_line(p)
 	# -- Marsh's close-up: a 1x drawing lit in bands from three angles
 	await _closeup()
+	# -- your phone (ch2 on): mum's answerphone, its light, the battery dying
+	await _phone(p)
 
 	# -- debug view, back on the street, it chasing
 	p.teleport(Vector2(1700, 0))
@@ -310,6 +312,102 @@ func _run() -> void:
 	await _shot("10_debug_view")
 	dbg.on = false
 	_finish()
+
+
+# ---------------------------------------------------------------- phone
+
+## Ringing mum: off before chapter two, then a whole call (rings, her
+## answerphone, your message, a noise), its light making you visible in the
+## dark, hanging up by moving, the call the battery dies on, the dead phone,
+## and the save. At 3x (a call is 20 s).
+func _phone(p: Player) -> void:
+	var main := get_tree().current_scene
+	var ph := p.phone
+	var cap: CaptionDisplay = main.get_node("UI/Captions")
+	var said: Array[String] = []
+	var rec := func(_sid: String, sname: String, _c: Color, text: String, _d: float) -> void:
+		said.append("%s: %s" % [sname, text])
+	CaptionManager.line_shown.connect(rec)
+	CaptionManager.clear()
+	var why := [""]
+	ph.put_away.connect(func(r: String) -> void: why[0] = r)
+	var z := _zombie()
+	p.teleport(Vector2(428, 0))
+	p.set_facing(1)
+	if z:
+		_reset_zombie(z, Vector2(428 + 86, 0))
+		z.set_facing(-1)
+	await _wait(0.6)
+	_check(ChapterManager.has_flag("phone"), "the sandbox starts with the phone on (its chapter's flags)")
+	ChapterManager.set_flag("phone", false)
+	await _tap("phone")
+	await _wait(0.2)
+	_check(not ph.is_up(), "the phone does nothing before chapter two")
+	var dark_aware := z.senses.awareness if z else 0.0
+	var dark_sees := z.senses.sees if z else true
+	var lit_before := p.lit
+	await load("res://scripts/sequence/steps/phone.gd").run(main.sequences, {"on": true})
+	_check(ChapterManager.has_flag("phone"), "the phone step switches it on")
+	var bat0 := ph.battery
+	await _tap("phone")
+	await _wait(0.3)
+	_check(ph.is_up() and ph.screen.state == "calling" and p.visual.anim == "phone_look",
+			"lift it: the screen says calling (%s, %s)" % [ph.screen.state, p.visual.anim])
+	await _wait(0.5)
+	_check(p.lit > lit_before + 0.12, "its screen lights your face (%.2f -> %.2f)" % [lit_before, p.lit])
+	if z:
+		_check(not dark_sees and dark_aware < 0.05 and (z.senses.sees or z.senses.awareness > 0.2),
+				"in the dark it can't see you at 86 px, with the phone up it can (%.2f)" % z.senses.awareness)
+	await _shot("27_phone_call")
+	if z:
+		_reset_zombie(z, Vector2(1500, 0))
+	Engine.time_scale = 3.0
+	await _until(func(): return ph.up == PlayerPhone.Up.VOICEMAIL, 14.0)
+	_check(ph.up == PlayerPhone.Up.VOICEMAIL and p.visual.anim == "phone", "three rings at your ear, then it picks up")
+	_check(absf(bat0 - ph.battery - 4.0) < 0.3, "a call costs 4%% of the battery (%.1f%% -> %.1f%%)" % [bat0, ph.battery])
+	await _until(func(): return said.any(func(l): return l.contains("leave a message")), 8.0)
+	_check(said.any(func(l): return l == "mum: hi, it's me. i'm probably on shift. leave a message."),
+			"her answerphone, word for word")
+	NoiseManager.recent.clear()
+	await _until(func(): return said.any(func(l): return l == "you: mum."), 8.0)
+	await _wait(0.2)
+	_check(said.any(func(l): return l == "you: mum."), "you leave a message at the beep")
+	_check("voice" in _noise_kinds(), "talking into it is noise")
+	await _until(func(): return not ph.is_up(), 24.0)
+	_check(why[0] == "done" and ph.next_message == 2, "the call ends and you put it away (%s)" % why[0])
+	# Moving hangs up, and her words go with it.
+	await _tap("phone")
+	await _until(func(): return said.size() > 0 and ph.up == PlayerPhone.Up.VOICEMAIL, 14.0)
+	await _wait(0.6)
+	_press("move_right", true)
+	await _wait(0.12)
+	_press("move_right", false)
+	await _wait(0.2)
+	_check(not ph.is_up() and why[0] == "hung_up" and not cap.current_text().begins_with("mum"),
+			"moving hangs up, mid-message (%s, '%s')" % [why[0], cap.current_text()])
+	_check(ph.next_message == 2, "a call you hung up on leaves no message")
+	# The last of the battery: her message cuts off.
+	ph.battery = PlayerPhone.FLOOR
+	await _wait(0.3)
+	await _tap("phone")
+	await _until(func(): return said.any(func(l): return l == "mum: hi, it's me. i'm prob"), 16.0)
+	_check(said.any(func(l): return l == "mum: hi, it's me. i'm prob"), "the call the battery dies on: she's cut off mid-word")
+	await _until(func(): return not ph.is_up(), 8.0)
+	_check(ph.dead and ph.battery == 0.0 and ChapterManager.has_flag("phone_dead") and why[0] == "dead",
+			"and it's dead for good (%s)" % why[0])
+	await _tap("phone")
+	await _wait(0.3)
+	_check(ph.is_up() and not ph.is_lit() and ph.screen.state == "dead", "a dead phone: you lift it, the screen stays black")
+	await _shot("28_phone_dead")
+	await _until(func(): return not ph.is_up(), 5.0)
+	_check(not ph.is_up() and why[0] == "dead", "you look at it, and put it away")
+	var st: Dictionary = p.save_state().get("phone", {})
+	_check(bool(st.get("dead", false)) and float(st.get("battery", 1.0)) == 0.0, "the phone's in the save")
+	ph.load_state({"battery": 12.0, "next": 3, "dead": false})
+	_check(not ph.dead and ph.battery == 12.0 and ph.next_message == 3, "and loads back")
+	Engine.time_scale = 1.0
+	CaptionManager.line_shown.disconnect(rec)
+	ChapterManager.set_flag("phone", false)
 
 
 # ---------------------------------------------------------------- jamie

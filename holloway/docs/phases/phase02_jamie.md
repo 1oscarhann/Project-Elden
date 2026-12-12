@@ -1,6 +1,6 @@
 # Phase 2: Chapter 1 "jamie", the real prologue
 
-> Status: **BUILT (2.1 to 2.6), awaiting your confirmation.** Built from your Phase 2
+> Status: **DONE (2.1 to 2.6).** Built from your Phase 2
 > steer, with the names from `data/names.json` (Marsh, the line, the crossroads,
 > "hold my hand"), one step at a time. How it turned out, step by step, is in
 > `PROGRESS.md`; the script itself is `data/dialogue/ch01_jamie.json` and

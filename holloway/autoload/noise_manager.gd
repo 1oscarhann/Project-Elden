@@ -8,8 +8,8 @@ extends Node
 ##                 (Lanes.CROSS_LANE, 40%; a kind in CROSS can carry more) and
 ##                 only the x distance counts (the lanes share x)
 ## Sources: footsteps (sprint loud, walk soft, sneak nearly nothing), landing,
-## melee, glass, thrown things landing, doors, engines, gunshots, a zombie's
-## own groans (no).
+## melee, glass, thrown things landing, doors, engines, gunshots, your voice
+## on the phone (a message to mum), a zombie's own groans (no).
 ##
 ## A gunshot is the loudest thing in the game: 900 px, and 80% of that goes
 ## through walls. Zombies come running (ZombieBrain treats it as a chase).
@@ -21,7 +21,7 @@ const RADIUS := {
 	"step_sneak": 18.0, "step_walk": 70.0, "step_sprint": 210.0, "land": 120.0,
 	"swing": 60.0, "hit": 160.0, "door": 90.0, "glass": 320.0, "thud": 200.0,
 	"pickup": 30.0, "vault": 90.0, "grate": 70.0, "shout": 260.0,
-	"engine": 380.0, "gunshot": 900.0, "dry_fire": 20.0,
+	"engine": 380.0, "gunshot": 900.0, "dry_fire": 20.0, "voice": 90.0,
 }
 
 ## How much of a kind's radius carries into another lane, where it isn't the

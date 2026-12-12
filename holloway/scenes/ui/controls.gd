@@ -15,6 +15,7 @@ const ENTRIES := [
 	["hold your breath", ["sprint"], "while hidden, 4 s at most"],
 	["swing", ["attack"], ""],
 	["throw", ["aim"], "hold to aim, let go to throw"],
+	["ring mum", ["phone"], "chapter two on. stand still; move, or again, to hang up"],
 	["pause", ["pause"], "save at a safe spot, load, settings"],
 ]
 

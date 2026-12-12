@@ -14,7 +14,7 @@
 		{"do": "sound", "name": "phone_ring", "ui": true, "volume": -12},
 		{"do": "wait", "time": 2.4},
 		{"do": "sound", "name": "click", "ui": true, "volume": -14},
-		{"do": "say", "line": "voicemail"},
+		{"do": "say", "line": "phone:voicemail"},
 		{"do": "sound", "name": "phone_beep", "ui": true, "volume": -12},
 		{"do": "wait", "time": 0.7},
 		{"do": "say", "line": "message"},

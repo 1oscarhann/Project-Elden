@@ -108,7 +108,49 @@ rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
 - `tools/build_area.py` overwrites `areas/hazel_road/*.tscn`: edit the generator, not the scenes.
 - One zombie archetype (`zombie_a`), and no hordes yet. Noise already uses radii, so hordes can listen to the same signal.
 
-## Phase 2: Chapter 1 "jamie", the real prologue. BUILT (awaiting confirmation)
+## Phase 3: Chapter 2 "alone". IN PROGRESS
+
+Full spec: `docs/phases/phase03_alone.md`. Steps: 3.1 the phone, 3.2 hordes and
+variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
+
+**Your decisions:**
+- **Mum: you never find out.** Her phone rings out to the answerphone, the same message every time, until your battery dies.
+- **The route: straight out of town**, after the floodlight truck, into the countryside (mud, hedgerows, green-greys).
+
+**My picks** (spec, "Open questions"; say if you want any changed):
+- No daylight: dawn, sleep through the day at a petrol station, then night.
+- The battery: 19%, 4% a call, 1% per 90 s.
+- The screen lights your face.
+- The last hand-hold: player input, no caption.
+- You take his drawing.
+- Hordes of 6 to 8.
+- The broadcast is Marsh.
+- A turned soldier of the line.
+- The ch1 card runs straight into ch2.
+- Ch2 ends at the line's camp.
+
+- [x] **3.1 Your phone.**
+  - **`scenes/player/player_phone.gd` (`PlayerPhone`)**, a new player component, and a rebindable action **`phone`** (`q`, pad Y).
+    - On from chapter two: the flag `phone`, set by a chapter's new `"flags"` list in `chapters.json`, or the `phone` step.
+    - The sandbox has it on, so you can try it now.
+  - **A call**: you look at the screen (`phone_look`), then put it to your ear (`phone`; crouched versions too).
+    - Three rings in your ear, then **mum's answerphone**, word for word every time. `phone:voicemail` in the new `data/dialogue/phone.json` is now the only copy of her voice: ch1's scripted call reads it too.
+    - At the beep you leave **your next message** (`msg1`, `msg2`...). Some are empty, so you just hang up.
+  - **The cost**:
+    - You stand still while it's up. Moving, changing stance, `phone` again, or reaching for anything else hangs up, and her words go with it (`CaptionManager.drop`).
+    - **The screen lights your face.** It's a light source: in the dark you go from 0.18 lit to 0.50, so a zombie that couldn't see you at 86 px now can.
+    - **Talking is noise**: a new `voice` kind, 90 px.
+  - **The battery**: 19%. Lifting costs 1%, getting through 3%, and it drains 1% per 90 s in your pocket, never below 3.5%, so the last of it always goes on a call.
+    - The call it can't pay for: `mum: hi, it's me. i'm prob`, and the screen goes black for good (`phone_dead`).
+    - After that, `phone` lifts a dead phone. You look at the black glass, and put it away.
+    - It's saved with the player.
+  - **On screen**: a little pixel handset slides up in the bottom-right corner, only while it's up. It shows `mum`, `calling...` then the call timer, and the battery.
+    - The battery is red from the start (under 20%), and so is the end-call button: red stays the only saturated colour.
+    - Under the post FX, so it's grainy like everything else.
+  - **The `phone` step**: a scripted call on the same battery (`"last": true` kills it), or `"on": true`.
+  - Smoke test: 108 checks (20 for the phone).
+
+## Phase 2: Chapter 1 "jamie", the real prologue. DONE (you moved on to Phase 3)
 See `docs/phases/phase02_jamie.md` and the decisions above.
 
 - [x] 2.1 Jamie: sprite, human base, the companion modes including hold hand, `HidingSpot.capacity`, zombies ignoring him

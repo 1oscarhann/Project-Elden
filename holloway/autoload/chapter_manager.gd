@@ -66,6 +66,10 @@ func start(id: String) -> void:
 		push_warning("ChapterManager: no chapter '%s'" % id)
 		return
 	current_id = id
+	# Flags a chapter starts with ("flags": ["phone"]): set before the card,
+	# so the chapter-start autosave has them.
+	for f in c.get("flags", []):
+		set_flag(str(f), true)
 	chapter_started.emit(c)
 
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/core/sheet_animator.gd" id="2_sheet"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scenes/player/throw_arc.gd" id="9_arc"]
 [ext_resource type="Script" path="res://scenes/player/player_health.gd" id="10_health"]
 [ext_resource type="Script" path="res://scenes/player/interact_prompt.gd" id="11_prompt"]
+[ext_resource type="Script" path="res://scenes/player/player_phone.gd" id="12_phone"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(10, 30)
@@ -96,3 +97,6 @@ script = ExtResource("10_health")
 
 [node name="Prompt" type="Node2D" parent="."]
 script = ExtResource("11_prompt")
+
+[node name="Phone" type="Node2D" parent="."]
+script = ExtResource("12_phone")

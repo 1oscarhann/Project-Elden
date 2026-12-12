@@ -11,6 +11,27 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Phase 3.1: your phone (chapter two starts here)
+
+Phase 3 is chapter two, "alone" (spec: `docs/phases/phase03_alone.md`). Step one
+is the phone: from chapter two on, `q` (pad Y) rings mum. It always goes to her
+answerphone, and the battery runs out.
+
+| | |
+|---|---|
+| ![call](docs/screens/27_phone_call.png) | **A call, in the dark.** The screen lights your face, so a zombie that couldn't see you now can. The handset in the corner shows mum, the call, and a red battery. |
+| ![dead](docs/screens/28_phone_dead.png) | **Dead.** The last of the battery goes on a call: her message cuts off mid-word. After that you can still lift it. Nothing happens. |
+
+### What to test (in the sandbox: F2 on the title screen; the phone is on there)
+
+1. **Press `q`.** You look at the screen, then put it to your ear. Three rings, then `mum: hi, it's me. i'm probably on shift. leave a message.`, the beep, and your first message.
+2. **Call again.** Same answerphone, word for word, and your next message. Some calls you say nothing and just hang up.
+3. **Hang up.** Move, crouch or stand up, press `q` again, or press `e`/swing/aim: the phone goes away mid-call, and so do her words.
+4. **The light.** Stand in the dark between two streetlights near Mr Pryce (F3 shows his sight). Lift the phone: he sees you from about twice as far.
+5. **Talking is noise.** F3 shows a small ring when you speak into it.
+6. **The battery** starts at 19% (the corner shows it). About 4 calls in, her message cuts off, `i'm prob`, and the screen goes black. `q` after that: you look at the dead phone and put it away.
+7. **Saves.** Save at a safe spot, call, load: the battery is back where it was.
+
 ## Phase 2.6: chapter one, "jamie": the whole prologue
 
 ```
@@ -141,7 +162,7 @@ It skips Pryce's stretch and the first gardens, which walk plays.
 - the three checkpoints
 - dying back to the last one
 
-**smoke** runs 88 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, and the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at).
+**smoke** runs 108 checks: the title screen and names, the title card, captions, streaming, noise → alert → search, sight → chase → grab → struggle, melee, hiding, throwing, doors across all three lanes, stairs, ladders, safe-spot save/load, renames, vault/mantle, the back door, Jamie (following, hand in hand, hiding together, catching up, saved), sequences, the line (soldiers, Marsh, the truck, a gunshot every zombie in range runs at), and your phone (the answerphone, the light, hanging up, the battery dying, the save).
 
 Without `--headless` it also writes the screenshots in `docs/screens/`.
 

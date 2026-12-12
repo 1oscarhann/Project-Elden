@@ -21,12 +21,12 @@ const BRIGHTNESS_MAX := 2.0
 const VOLUME_BUSES := {"master": &"Master", "effects": &"Effects", "ambience": &"Ambience", "zombies": &"Zombies"}
 ## The actions the player can rebind, in the order the keys screen lists them.
 const REBINDABLE := ["move_left", "move_right", "move_up", "move_down", "sprint", "crouch", "jump",
-		"interact", "attack", "aim", "pause"]
+		"interact", "attack", "aim", "phone", "pause"]
 const ACTION_NAMES := {
 	"move_left": "walk left", "move_right": "walk right", "move_up": "up (climb, ladders, stairs)",
 	"move_down": "down (ladders, stairs, drop)", "sprint": "sprint (loud) / hold your breath",
 	"crouch": "sneak", "jump": "climb / vault", "interact": "use / door / hide / pick up",
-	"attack": "swing", "aim": "aim a throw (release to throw)", "pause": "pause",
+	"attack": "swing", "aim": "aim a throw (release to throw)", "phone": "ring mum", "pause": "pause",
 }
 
 var volume := {"master": 1.0, "effects": 1.0, "ambience": 1.0, "zombies": 1.0}

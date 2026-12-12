@@ -374,6 +374,10 @@ def _item(cv, kind, hand, angle, ox, oy):
         cv.px(x + 3, y + 2, (60, 66, 92), 0.95)
         cv.px(x + 4, y + 4, (120, 40, 36), 0.95)
         cv.rect(x + 1, y + 5, 4, 1, (70, 96, 60), 0.95)
+    elif kind == "phone":
+        # Your phone: a dark slab, its edge catching the screen's glow.
+        cv.rect(int(hx) - 1, int(hy) - 3, 2, 5, (26, 27, 30), 0.9)
+        cv.px(int(hx), int(hy) - 3, (96, 102, 112), 0.95)
     elif kind in ("rifle", "pistol"):
         # Held at the front grip (the hand), pointing along `angle`. A rifle:
         # stock and receiver behind the hand, magazine under, barrel ahead.
@@ -678,6 +682,17 @@ def player_anims():
         stand(1, lean=8.0, head_fwd=2.5, back_foot=(12, FLOOR), front_foot=(31, FLOOR),
               back_hand=(38, 23), front_hand=(40, 21), mouth=True),
     ], 4, True)
+    # Your phone (ch2 on): looking at the screen, then at your ear. Standing
+    # and crouched (you call from wherever you are; standing up would be a
+    # second decision).
+    A["phone_look"] = ([stand(b, head_fwd=1.0, tilt=1, back_hand=(28, 24), front_hand=(30, 22),
+                              item="phone", item_hand="front") for b in (0, 0, 1, 1)], 2, True)
+    A["phone"] = ([stand(b, head_fwd=0.5, back_hand=(22, 30 + b), front_hand=(25, 12), front_elbow=1,
+                         item="phone", item_hand="front") for b in (0, 0, 1, 1)], 2, True)
+    A["phone_look_crouch"] = ([crouched(head_fwd=1.0, tilt=1, back_hand=(29, 32), front_hand=(32, 30),
+                                        item="phone", item_hand="front")], 1, True)
+    A["phone_crouch"] = ([crouched(head_fwd=0.5, front_hand=(27, 23), front_elbow=1,
+                                   item="phone", item_hand="front")], 1, True)
     # On your knees in the road.
     A["kneel"] = ([
         dict(hip=(23, 36), top=24, head_top=13, lean=2.0, back_foot=(16, FLOOR), front_foot=(30, FLOOR),
