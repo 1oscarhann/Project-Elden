@@ -1,6 +1,6 @@
 # Phase 3: Chapter 2 "alone"
 
-> Status: **IN PROGRESS.** 3.1 (the phone) and 3.2 (hordes and skins) are built. Built one step at a time,
+> Status: **IN PROGRESS.** 3.1 (the phone), 3.2 (hordes and skins) and 3.3 (the countryside art) are built. Built one step at a time,
 > with a test and screenshots after each, like Phase 2. How each step turned
 > out is in `PROGRESS.md`.
 

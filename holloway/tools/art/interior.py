@@ -68,11 +68,12 @@ ROOMS = [
 
 
 class Section:
-    """A canvas addressed in house-local coordinates."""
+    """A canvas addressed in house-local coordinates. Other cross-sections
+    (the petrol station, the farm) pass their own offset and size."""
 
-    def __init__(self):
-        self.cv = Canvas(CW, CH)
-        self.ox, self.oy = -CANVAS_OFFSET[0], -CANVAS_OFFSET[1]
+    def __init__(self, offset=CANVAS_OFFSET, size=(CW, CH)):
+        self.cv = Canvas(size[0], size[1])
+        self.ox, self.oy = -offset[0], -offset[1]
 
     def px(self, x, y, col, h=None):
         self.cv.px(x + self.ox, y + self.oy, col, h)

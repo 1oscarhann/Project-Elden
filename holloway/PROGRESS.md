@@ -163,6 +163,22 @@ variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
   - `ZombieBrain.state_changed` (the horde listens).
   - Debug: **F6** raises a test horde of six ahead of you, and **F3** shows each horde's anchor, calm or stirred.
   - Smoke test: 125 checks (17 for the horde). Sandbox and Hazel Road regenerate byte for byte.
+- [x] **3.3 The countryside art.**
+  - **New art modules** in `tools/art` (`python3 tools/gen_art.py country|jam|petrol|farm`), plus ramps in `palette.py`: verge, stubble, plough, wet tarmac, concrete, tin, hay, render, creosote, the moon's rim, the dawn sky, the far hills by night and dawn.
+    - `country`: the bypass, a lane, the farm track and yard, the field-edge path; the embankment (one with a worn path up to a hedge gap); hedgerows (one with a gateway); an oak and a dead ash for the hedge line; a field gate; crash barrier; the bypass bridge; a road sign (arrows only, a red bar over the closed turn); the hill crest (thorn, trig point); the field beyond the hedge; skies by night and dawn; the moon; the far hills (pylons, a mast with its red light); the line's camp glowing on the horizon; the valley with the camp in it, night and dawn.
+    - `jam`: five car bodies (estate, hatch with the tailgate up and a case spilling, MPV with the sliding door open and a child seat, saloon, van with its back door swung out and **the crossroads' mark**) and a burnt-out one, each with a `.json` of anchors (lights, the open door, its shadow, the mark, the fire). The fire and smoke (8 frames each), what fell out of the cars, tyre tracks, and **the line's stencils**: `EVAC >`, `STAY INDOORS`, `CHECKPOINT 3 MI >`, `CLEARED 14/10`, a search mark, `DO NOT APPROACH`. Orders and marks only, never a name.
+    - `petrol`: the shop, the canopy, the pumps, the price sign, the forecourt, and **the shop cut open** (`interior/petrol`: the counter to hide behind, the office, the store cupboard, a safe spot).
+    - `farm`: the farmhouse, the barn, bales, a trough, the yard lamp. **The farmhouse cut open** (stairs, hide under them or in the wardrobe, the oil lamp left burning, a soldier's coat with a red armband over a chair upstairs, a safe spot) and **the barn** (a ladder to the hayloft, hide in the hay up there or down below, a green tractor; no safe spot).
+    - `humans`: `raider_a`, a dead crossroads raider (hood, coat, jeans). `foreground`: a fenced verge with cow parsley, and a hedge with brambles, both for the camera to look past.
+  - **New lights:**
+    - `Lamp` flickers: `fire` (ragged, with flares) and `dying` (a flat battery: it dims, goes brown, stutters, and gives out for good after `life` seconds; `died`). A dying lamp counts for less and less in LightSense.
+    - **`JamCar`** (`scenes/world/jam_car.gd`): a jam car from its art and anchors. Its body throws a shadow, and its headlights are `off`, `on` or `dying` (a beam, a glow, the lens, a red tail). The burnt one carries a `Fire`.
+    - **`Fire`**: the flames (unshaded) and smoke, a fire Lamp high enough to light faces, and a warm patch on the ground. Standing by one you're lit (0.68).
+    - **`YardLamp`**: a cold mercury lamp and its pool, like a streetlight's but white.
+    - **`Moonlight`**: a cold DirectionalLight2D from the upper left, `night` or `dawn`, outside only (it fades out when the camera's in a cross-section). Distant scenery uses light mask `Moonlight.DISTANT`: the moon lights it, a near lamp doesn't.
+    - `HouseSection` lights `dawn` (grey window light) and `yard` (the yard lamp through the barn door), both coming in from high up (a light kind can now give its height). The town's kinds are unchanged. `HidingSpot` kinds `counter`, `hay` (room for two) and `bales`.
+  - **Dawn**: the darkness goes from (0.42, 0.44, 0.55) to (0.56, 0.6, 0.7), the moon goes greyer, the sky gets its pale band, and every battery's flat.
+  - **`tests/country.tscn`**: 18 checks, and 19 shots (`docs/screens/70` to `89`). Smoke 125, walk 42, prologue 47 still pass; the town's art regenerates byte for byte.
 
 ## Phase 2: Chapter 1 "jamie", the real prologue. DONE (you moved on to Phase 3)
 See `docs/phases/phase02_jamie.md` and the decisions above.

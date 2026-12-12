@@ -35,6 +35,9 @@ CAR_PAINT = [
     Ramp((16, 19, 23), (24, 29, 35), (34, 41, 48), (48, 56, 64), (66, 74, 80)),    # gunmetal
     Ramp((22, 17, 17), (33, 25, 24), (46, 34, 32), (60, 46, 42), (76, 60, 54)),    # old maroon, faded brown
     Ramp((44, 45, 44), (62, 63, 60), (82, 82, 78), (104, 104, 98), (124, 122, 114)),  # dirty white
+    Ramp((14, 18, 26), (21, 27, 37), (30, 37, 50), (42, 50, 64), (58, 66, 80)),    # navy (chapter two's jam)
+    Ramp((36, 38, 40), (52, 55, 57), (72, 75, 76), (94, 96, 96), (116, 118, 116)),  # silver gone dull
+    Ramp((16, 21, 18), (23, 30, 25), (32, 41, 34), (44, 54, 45), (58, 68, 58)),    # bottle green
 ]
 CAR_GLASS = Ramp((6, 8, 10), (10, 13, 16), (18, 22, 26), (40, 46, 52))
 TYRE = Ramp((8, 8, 9), (14, 14, 15), (24, 24, 25))
@@ -87,11 +90,43 @@ CANDLE = Ramp((120, 112, 92), (160, 150, 120), (196, 186, 150))
 FLAME = Ramp((150, 96, 40), (214, 164, 86), (246, 226, 170))
 
 # -------------------------------------------------------- countryside
+# Chapter two: out of town. Green-greys, mud, wet tarmac, concrete, tin, and
+# the moon's cold rim on the edges of things. Nothing here is lit warm except
+# what's burning.
 HEDGE = Ramp((12, 15, 12), (17, 22, 16), (24, 30, 22), (32, 39, 29), (42, 49, 37))
 FIELD = Ramp((28, 30, 23), (38, 40, 30), (50, 51, 38), (62, 62, 46))
 MUD = Ramp((17, 14, 11), (25, 20, 15), (35, 28, 21), (46, 38, 28))
 DRYSTONE = Ramp((30, 31, 29), (42, 43, 40), (55, 55, 51), (69, 69, 64))
 COUNTRY_SKY = Ramp((7, 8, 10), (10, 12, 15), (14, 16, 20), (19, 22, 27))
+VERGE = Ramp((14, 17, 13), (20, 24, 17), (27, 32, 22), (36, 41, 29), (47, 51, 37))        # rough wet grass
+STUBBLE = Ramp((26, 26, 20), (36, 35, 26), (48, 46, 34), (60, 57, 42))                     # a cut field
+PLOUGH = Ramp((14, 12, 10), (21, 18, 14), (29, 25, 19), (38, 33, 25))                      # turned earth
+BYPASS = Ramp((10, 11, 14), (14, 16, 20), (19, 22, 27), (26, 30, 36), (35, 40, 47))        # newer, smoother, wet
+ROAD_WHITE = Ramp((70, 72, 70), (98, 100, 96), (122, 124, 118))                            # lines, faded
+CONCRETE = Ramp((24, 25, 25), (34, 35, 34), (46, 47, 45), (60, 60, 57), (76, 75, 71))      # the bridge, the forecourt
+CONCRETE_STAIN = Ramp((14, 15, 14), (21, 21, 20))
+TIN = Ramp((19, 21, 23), (28, 31, 33), (40, 43, 45), (54, 57, 58), (70, 72, 72))           # corrugated, galvanised gone dull
+HAY = Ramp((36, 32, 21), (52, 46, 30), (70, 62, 41), (88, 79, 53))
+BALE_WRAP = Ramp((5, 6, 7), (10, 11, 13), (18, 20, 23), (32, 35, 40))                      # black silage wrap, with a sheen
+RENDER = Ramp((38, 38, 35), (52, 51, 47), (66, 65, 59), (82, 80, 73))                      # whitewash gone grey
+CREOSOTE = Ramp((13, 11, 9), (20, 17, 14), (28, 24, 19), (38, 32, 26))                     # barn boards
+SIGN_GREEN = Ramp((13, 22, 19), (19, 31, 26), (27, 41, 35))                                # a primary route sign, muted
+CANOPY = Ramp((44, 45, 45), (62, 63, 62), (82, 83, 80), (102, 102, 98))                    # the petrol canopy's fascia
+HAZARD = Ramp((36, 34, 22), (52, 50, 31), (70, 68, 42))                                     # crash-guard bands, the yellow gone
+SOOT = Ramp((7, 6, 6), (13, 11, 10), (21, 18, 16), (31, 26, 22))                           # the burnt-out car
+SPRAY_WHITE = Ramp((84, 84, 80), (112, 112, 106))                                          # stencil paint
+SPRAY_BLACK = Ramp((7, 7, 8), (15, 15, 16))
+# The moon: the cold rim it puts on edges, the disc itself, the stars you can
+# see now the town's behind you.
+MOON_RIM = Ramp((38, 44, 56), (60, 68, 84), (90, 100, 120))
+MOON = Ramp((118, 124, 134), (160, 166, 174), (200, 204, 208))
+STAR = Ramp((40, 44, 56), (64, 70, 86), (96, 102, 118))
+# Dawn (beats a and c): grey first light, no sun. A pale band low down.
+DAWN_SKY = Ramp((26, 30, 40), (36, 41, 52), (48, 54, 66), (64, 70, 82), (84, 89, 99), (108, 111, 117))
+FAR_NIGHT = Ramp((4, 5, 7), (7, 8, 11), (10, 12, 16), (14, 16, 21))                        # far hills, unshaded
+FAR_DAWN = Ramp((20, 23, 30), (27, 31, 39), (35, 39, 48), (44, 48, 57))
+# The valley from the hill at night: moonlit fields, a shade up from the far hills.
+VALLEY_NIGHT = Ramp((9, 11, 14), (13, 15, 19), (18, 21, 26), (24, 27, 33), (31, 35, 42))
 
 # ------------------------------------------------------------- the line
 STEEL = Ramp((15, 18, 22), (23, 28, 34), (33, 40, 47), (46, 55, 63), (64, 74, 83), (88, 98, 106))
@@ -148,6 +183,8 @@ HIVIS_TAPE = (150, 150, 142)
 WAX = [(24, 25, 19), (35, 37, 28), (48, 50, 38), (62, 64, 49)]
 WAX_COLLAR = (58, 46, 32)
 WELLIES = [(14, 18, 15), (24, 30, 25), (38, 44, 37)]
+# The crossroads (only a body in chapter two): a dark work coat, the hood up.
+RAIDER_COAT = [(25, 22, 18), (36, 32, 26), (49, 44, 35), (63, 57, 45)]
 # The line: soldiers in fatigues and helmets, a red armband (the line's only
 # colour). Marsh: a long dark greatcoat, black gloves, a peaked cap with a red
 # band, older paler skin. Guns are near-black gunmetal.

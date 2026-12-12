@@ -11,6 +11,31 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Phase 3.3: the countryside, lit
+
+Chapter two's art (no level yet: that's 3.4). `tests/country.tscn` builds each
+place as a diorama and shoots it at night (by the moon) and at dawn.
+
+| | |
+|---|---|
+| ![bypass](docs/screens/70_bypass_night.png) | **The bypass jam at night.** Abandoned cars, two with their headlights still on and the batteries going. The burnt one's still burning. The looted van has the crossroads' mark on it, a dead raider is on the hard shoulder, and the line's camp glows on the horizon. |
+| ![dead](docs/screens/82_bypass_batteries_dead.png) | **A few seconds later:** the headlights have dimmed, gone brown, stuttered and died. Only the fire's left. |
+| ![petrol](docs/screens/72_petrol_night.png) | **The petrol station**: the canopy, the pumps, a car left at one with its lights dying, STAY INDOORS sprayed on the shutter. |
+| ![lane](docs/screens/74_lane_night.png) | **A lane between hedgerows** by moonlight: the field gate, an oak and a dead ash in the hedge line, the field beyond. |
+| ![farm](docs/screens/76_farm_night.png) | **The farm**: the house (with the line's search mark by the door), the barn, and the yard lamp somebody left on. |
+| ![fields](docs/screens/78_fields_night.png) | **The fields under the bypass**: the back lane runs along the embankment, and the bridge is the way through. EVAC sprayed on the deck. |
+| ![valley](docs/screens/80_valley_night.png) | **From the hill**: the valley, and the line's camp lit up in it (where chapter two ends). |
+| ![dawn](docs/screens/71_bypass_dawn.png) | **Dawn**: grey-blue, a pale band low in the sky, every battery flat. (Every place has a dawn shot: 71 to 81, odd numbers.) |
+| ![inside](docs/screens/86_farmhouse_inside_night.png) | **Cut open**: the farmhouse, with the oil lamp still burning downstairs. The petrol shop (84/85) and the barn with its hayloft (88/89) are the others. |
+
+### What to test
+
+1. **Watch it live:** open `tests/country.tscn` in the editor and press F6 (run current scene). It flies through every place at night, then again at dawn.
+   - At night, watch the bypass: the fire flickers and flares, and the two cars' headlights dim, yellow, stutter and go out.
+   - The yard lamp is cold and white, not orange like the town's streetlights.
+2. **Look at the shots** (`docs/screens/70` to `89`). Are any of them too dark on your screen? It's meant to be moonlight: you should make out the hedges and the fields, not much more.
+3. Tell me what doesn't feel like the English countryside at 3 a.m. Before 3.4 builds the level is the cheap time to change art.
+
 ## Phase 3.2: hordes, and the countryside's dead
 
 | | |
@@ -154,7 +179,16 @@ The street wakes up to the line's megaphone (`???`). Home is No. 14.
 godot --headless --path holloway res://tests/smoke.tscn     # the sandbox: every system
 godot --headless --path holloway res://tests/walk.tscn      # hazel road, end to end, no scenes
 godot --headless --path holloway res://tests/prologue.tscn  # chapter one with its script, at 4x
+godot --headless --path holloway res://tests/country.tscn   # chapter two's art: the pieces, the lights
 ```
+
+**country** (18 checks) checks chapter two's art without a level:
+- every texture is there at its size
+- the three cross-sections build: their stairs, ladder, hides and safe spot all stand on floors
+- a jam car's headlight sits on its lens, lights what's in front of it, and dies with the battery
+- the burnt car's fire flickers, and standing by it you're lit
+- the yard lamp is lit
+Rendered, it shoots every place at night and at dawn (`docs/screens/70` to `89`).
 
 **prologue** (47 checks) plays chapter one with its script, at 4x speed. It uses real inputs where you play:
 - the phone and the drawing

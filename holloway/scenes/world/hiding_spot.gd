@@ -9,12 +9,15 @@ extends Area2D
 ##   mattress      a mattress leaning on a lamp post: squeezed in behind
 ##   wardrobe      a dumped wardrobe: in, door pulled to
 ##   shelter       the bus stop's ad panel: tucked in behind it
+##   counter       down behind a shop counter
+##   hay           burrowed into loose hay (the barn, the loft)
+##   bales         wedged in a gap between stacked bales
 ## Hidden and quiet, zombies lose you. Unless one watched you go in.
 ## Some spots have room for Jamie too (capacity 2: he's small). He's the
 ## spot's `guest`; `occupant` is always you.
 
 @export_enum("car", "doorway", "under_stairs", "cupboard", "bins", "sofa", "mattress", "wardrobe",
-		"shelter") var kind := "doorway"
+		"shelter", "counter", "hay", "bales") var kind := "doorway"
 ## The animation while hidden: "crouch", or "huddle" behind low cover.
 @export var pose := "crouch"
 ## Where the player goes, and where they come back out (relative).
@@ -29,7 +32,8 @@ extends Area2D
 @export var capacity := 0
 
 ## Room for two (you and Jamie) by kind; the rest hold one.
-const ROOM := {"car": 2, "doorway": 2, "under_stairs": 2, "cupboard": 2, "sofa": 2, "shelter": 2}
+const ROOM := {"car": 2, "doorway": 2, "under_stairs": 2, "cupboard": 2, "sofa": 2, "shelter": 2,
+		"counter": 2, "hay": 2}
 
 var occupant: Node = null
 var guest: Node = null

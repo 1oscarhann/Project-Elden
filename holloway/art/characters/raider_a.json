@@ -1,0 +1,21 @@
+{
+ "frame": [
+  48,
+  48
+ ],
+ "columns": 8,
+ "anims": {
+  "idle": {
+   "row": 0,
+   "count": 4,
+   "fps": 2,
+   "loop": true
+  },
+  "dead": {
+   "row": 1,
+   "count": 3,
+   "fps": 7,
+   "loop": false
+  }
+ }
+}

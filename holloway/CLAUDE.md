@@ -36,6 +36,8 @@ Chapters:
    - 640x360 internal, integer-scaled to 1280x720, nearest filtering, pixel-snapped camera.
    - All art comes from `tools/art` (Python): palette ramps, Bayer dithering, baked normal maps (CanvasTexture). No hand-placed or third-party art.
    - A very dark CanvasModulate base, lit by real light sources, with LightOccluder2D shadows. Post FX on everything.
+   - Out of town there are no streetlights: a `Moonlight` (DirectionalLight2D, `night` or `dawn`) lights the outdoor lanes and fades out inside. Distant scenery (the field beyond the hedge) sets `light_mask = Moonlight.DISTANT`, so the moon lights it and near lamps don't.
+   - Dawn is a CanvasModulate of (0.56, 0.6, 0.7) against night's (0.42, 0.44, 0.55), with the dawn sky and far hills.
    - **Muted palettes. Red is the only saturated colour.** Post FX desaturates everything except red (`keep_red`).
 2. **Captions are speech only, never sound tags.**
    - Film-style: bottom-centre, PixelifySans 11, lowercase.
@@ -105,7 +107,7 @@ holloway/
 │   ├── closeup/     Closeup: a 1x drawing lit in flat bands (Marsh's face)
 │   ├── world/       Area, ChunkStreamer, LaneDoor, Ledge, ClimbPath, HidingSpot,
 │   │                SafeSpot, StoryTrigger, Checkpoint, HouseSection, Lamp, StreetLight,
-│   │                Floodlight, WindowLight, SolidBlock
+│   │                Floodlight, WindowLight, SolidBlock, JamCar, Fire, YardLamp, Moonlight
 │   ├── props/       Pickup, ThrownItem, GlassBurst, MuzzleFlash
 │   ├── camera/      CinematicCamera, CameraZone
 │   ├── ui/          captions, title card, pause/settings/controls, post FX, F3 debug, AmmoPips
@@ -117,7 +119,8 @@ holloway/
 ├── scripts/sequence/steps/   one script per sequence step (say, move, cut, title_card...)
 ├── tools/           gen_art.py + art/*, build_area.py + areas/* (one layout per area)
 ├── tests/           smoke.tscn (every system, in the sandbox), walk.tscn (hazel road end to
-│                    end, scenes off), prologue.tscn (chapter one with its script, at 4x)
+│                    end, scenes off), prologue.tscn (chapter one with its script, at 4x),
+│                    country.tscn (chapter two's art and lights, night and dawn)
 └── docs/            AUDIT.md, screens/
 ```
 
@@ -129,7 +132,11 @@ python3 tools/build_area.py         # regenerate every area (or: build_area.py h
 godot --headless --path . res://tests/smoke.tscn   # 125 checks, prints "---- smoke: N checks, 0 failed ----"
 godot --headless --path . res://tests/walk.tscn    # 42 checks: chapter one's level, end to end, scenes off
 godot --headless --path . res://tests/prologue.tscn  # 47 checks: chapter one with its script, at 4x
+godot --headless --path . res://tests/country.tscn   # 18 checks: chapter two's art and lights
 ```
+
+`COUNTRY_ONLY=bypass,inside` (env) makes the country test shoot only those sets
+(bypass, petrol, lane, farm, fields, valley, inside): quicker when tuning art.
 
 Run any of them without `--headless` (any GPU, or lavapipe under xvfb) to
 also write screenshots to `docs/screens/`. They share the save files: run one
@@ -151,8 +158,10 @@ Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
 card to the `hold my hand` title card).
 **Phase 3 (chapter two, "alone") is in progress**: `docs/phases/phase03_alone.md`.
 Mum: you never find out (her answerphone, until your battery dies). The route:
-out of town after the truck, into the countryside. 3.1 (the phone) and 3.2
-(hordes, zombie skins) are built.
+out of town after the truck, into the countryside. 3.1 (the phone), 3.2
+(hordes, zombie skins) and 3.3 (the countryside art: `tools/art` modules
+`country`, `jam`, `petrol`, `farm`; cross-sections `petrol`, `farmhouse`,
+`barn`; JamCar, Fire, YardLamp, Moonlight) are built.
 `PROGRESS.md` has the checklist.
 
 The protagonist is **never named**: always `you` in captions and the

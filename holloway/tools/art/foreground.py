@@ -7,7 +7,11 @@ dithered rim along their tops so they read as things and not holes.
   fg/garden_strip   1024x96  closeboard fence tops, shrubs, a gate post
   fg/lamppost       14x384   a lamp post passing right in front (unlit)
   fg/pole           10x384   a telegraph pole with a crossbar
+  fg/country_strip  1024x96  out of town: verge tussocks, cow parsley gone to seed, a
+                             sagging wire fence on leaning posts (moon rim)
+  fg/hedge_strip    1024x96  the back lane in the fields: the hedge you're behind, thick
 """
+import math
 import random
 
 from .core import Canvas, fbm, bayer, save
@@ -21,8 +25,15 @@ MOON_RIM = ((24, 28, 36), (46, 52, 64))
 RIM = list(SODIUM_RIM)
 
 
+# The countryside strips wrap: anything drawn past an edge comes round the
+# other side, so the strip tiles (0 = off, as the town strips were drawn).
+WRAP = [0]
+
+
 def _fill(cv, x, y, rim):
     """A silhouette pixel; `rim` pixels (top edges) get the faint highlight."""
+    if WRAP[0]:
+        x %= WRAP[0]
     if rim:
         cv.px(x, y, RIM[1] if bayer(x, y) < 0.15 else RIM[0], 0.5)
     else:
@@ -137,8 +148,91 @@ def pole():
     save(cv, "fg/pole")
 
 
+def _tussock(cv, cx, base, h, w, rng):
+    """A clump of rough grass: blades fanning out from the root."""
+    for _ in range(w * 2):
+        lean = rng.uniform(-1.2, 1.2)
+        L = rng.randint(h // 2, h)
+        for t in range(L):
+            x = int(round(cx + rng.uniform(-w / 3, w / 3) * 0 + lean * t * 0.6))
+            _fill(cv, x, base - t, t == L - 1)
+
+
+def _parsley(cv, x, base, h):
+    """Cow parsley gone to seed: a stalk and an umbrella of dry heads."""
+    for y in range(base - h, base + 1):
+        _fill(cv, x, y, False)
+    for k in range(-4, 5):
+        _fill(cv, x + k, base - h - (2 - abs(k) // 2), True)
+        if k % 2 == 0:
+            _fill(cv, x + k // 2, base - h + 1, False)
+
+
+def country_strip():
+    W, H = 1024, 96
+    cv = Canvas(W, H)
+    RIM[:] = MOON_RIM
+    WRAP[0] = W
+    rng = random.Random(320)
+    b = H - 1
+    tau = 2 * math.pi / W
+    for x in range(W):                                               # the verge's lip
+        top = b - 8 - int(4 * math.sin(x * tau * 3) + 3 * math.sin(x * tau * 18))
+        for y in range(top, b + 1):
+            _fill(cv, x, y, y == top)
+    for _ in range(60):
+        _tussock(cv, rng.randrange(W), b - 6, rng.randint(10, 30), rng.randint(4, 9), rng)
+    for x in rng.sample(range(W), 9):
+        _parsley(cv, x, b - 6, rng.randint(34, 52))
+    S = W / 6.0                                                      # six fence bays to the strip
+    for k in range(6):                                               # the fence: leaning posts, sagging wire
+        px = 60 + int(round(k * S))
+        lean = rng.choice((-1, 0, 1))
+        for t in range(60):
+            _fill(cv, px + (lean * t) // 20, b - t, t == 59)
+            _fill(cv, px + 1 + (lean * t) // 20, b - t, False)
+    for wy in (38, 50):
+        for x in range(W):
+            seg = ((x - 60) % W) % S
+            y = b - wy + int(5 * math.sin(math.pi * seg / S))
+            if bayer(x, y) < 0.35:
+                _fill(cv, x, y, True)
+    save(cv, "fg/country_strip")
+    WRAP[0] = 0
+    RIM[:] = SODIUM_RIM
+
+
+def hedge_strip():
+    W, H = 1024, 96
+    cv = Canvas(W, H)
+    RIM[:] = MOON_RIM
+    WRAP[0] = W
+    b = H - 1
+    n = fbm(330, 1024)
+    n2 = fbm(331, 256)
+    for x in range(W):                                               # a long ragged top, no repeat in sight
+        top = b - int(58 + 24 * n(x, 0) + 8 * n2(x * 2, 0) + 3 * n2(x * 9, 5))
+        for y in range(top, b + 1):
+            if y == top or (y == top + 1 and n2(x * 8, y * 8) > 0.55):
+                _fill(cv, x, y, True)
+            elif n2(x * 6, y * 6) > 0.22 or y > top + 3:
+                _fill(cv, x, y, False)
+    rng = random.Random(333)
+    for _ in range(14):                                              # brambles arching out of it
+        x0 = rng.randrange(W)
+        r = rng.randint(10, 22)
+        for t in range(40):
+            a = math.pi * t / 40
+            _fill(cv, int(x0 + r * math.cos(a) * 1.4), int(b - 50 - r * math.sin(a) * 0.6), t % 7 == 0)
+    save(cv, "fg/hedge_strip")
+    WRAP[0] = 0
+    RIM[:] = SODIUM_RIM
+
+
 def build():
     street_strip()
     garden_strip()
     lamppost()
     pole()
+    country_strip()
+    hedge_strip()

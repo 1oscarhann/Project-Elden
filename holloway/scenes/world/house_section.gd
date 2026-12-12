@@ -18,12 +18,16 @@ extends Node2D
 @export var exit_locked_line := ""
 
 const LIGHTS := {
-	# kind: [radius, colour, energy, stealth strength, flicker]
+	# kind: [radius, colour, energy, stealth strength, flicker, (height: 16)]
 	"tv": [80.0, Color(0.6, 0.7, 0.92), 1.0, 0.5, "tv"],
 	"candle": [64.0, Color(1.0, 0.7, 0.38), 1.1, 0.45, "candle"],
 	"moon": [60.0, Color(0.55, 0.62, 0.8), 0.45, 0.2, "none"],
 	"street_spill": [50.0, Color(1.0, 0.68, 0.36), 0.45, 0.2, "none"],
 	"grate": [44.0, Color(1.0, 0.68, 0.36), 0.55, 0.15, "none"],
+	# Grey first light through a shop window: brighter than the moon, no warmth.
+	"dawn": [80.0, Color(0.62, 0.68, 0.82), 0.7, 0.25, "none", 60.0],
+	# The farm's yard lamp, mercury-white, through a gap in the barn boards.
+	"yard": [96.0, Color(0.8, 0.88, 0.9), 0.9, 0.25, "none", 60.0],
 }
 
 var data := {}
@@ -142,7 +146,8 @@ func _hiding() -> void:
 		s.kind = h.kind
 		s.position = _v(h.pos)
 		s.hidden_z = -3                # behind the house art: properly gone
-		s.sound = "door"
+		# A door to pull to; behind a counter or into hay there's no door.
+		s.sound = "door" if str(h.kind) in ["under_stairs", "cupboard", "wardrobe"] else "step"
 		add_child(s)
 
 
@@ -157,7 +162,7 @@ func _lights() -> void:
 		lamp.energy = spec[2]
 		lamp.strength = spec[3]
 		lamp.flicker = spec[4]
-		lamp.height = 16.0
+		lamp.height = spec[5] if spec.size() > 5 else 16.0     # light from outside comes in high
 		lamp.shadow_enabled = true
 		lamp.shadow_color = Color(0, 0, 0, 0.9)
 		add_child(lamp)

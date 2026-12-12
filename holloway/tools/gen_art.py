@@ -22,6 +22,15 @@ library only; deterministic (same output every run).
                          stand, muzzle flash (+ .json anchors for lights and wheels)
   tools/art/portraits.py close-ups at 1 texel = 1 px, relief + material, lit at runtime in
                          bands (Marsh's face, beat e)
+  tools/art/country.py   out of town (chapter two): the bypass, banks, hedges, fields, lanes,
+                         the overpass, skies by night and at dawn, far hills, the line's camp
+  tools/art/jam.py       the evacuation jam: cars with the doors open, the looted van, the
+                         burnt-out car, fire, smoke, dropped things, stencils, the crossroads'
+                         mark (+ .json anchors per car)
+  tools/art/petrol.py    the petrol station: shop front, canopy, pumps, price sign, forecourt,
+                         the shop in cross-section (+ interior/petrol.json layout)
+  tools/art/farm.py      the farm: farmhouse and barn fronts, bales, trough, yard lamp, and both
+                         in cross-section (+ interior/farmhouse.json, interior/barn.json)
 """
 import os
 import sys
@@ -29,10 +38,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from art import humans, street, garden, interior, props, clutter, foreground, vehicles, portraits  # noqa: E402
+from art import country, jam, petrol, farm  # noqa: E402
 
 MODULES = {"humans": humans, "street": street, "garden": garden, "interior": interior, "props": props,
            "clutter": clutter, "foreground": foreground, "vehicles": vehicles,
-           "portraits": portraits}
+           "portraits": portraits, "country": country, "jam": jam, "petrol": petrol, "farm": farm}
 
 
 def main():

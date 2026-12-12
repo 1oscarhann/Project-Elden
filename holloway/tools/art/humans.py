@@ -117,6 +117,10 @@ ZOMBIE_FARM = Look(P.ZOMBIE_SKIN[0], P.HAIR["grey"], "messy", P.WAX, "jacket",
 ZOMBIE_LINE = Look(P.ZOMBIE_SKIN[1], P.HAIR["zombie"], "messy", P.FATIGUE_TOP, "fatigues",
                    P.FATIGUE_LEGS, P.BOOTS, torn=0.3, blood=0.7, seed=45, long_sleeves=True,
                    armband=True, boots=True)
+# One of the crossroads, dead on the bypass by the van they looted (ch2 sets
+# up ch4): a dark work coat, the hood up, jeans, boots. Only idle and dead.
+RAIDER_A = Look(P.SKIN[2], P.HAIR["dark"], "hood", P.RAIDER_COAT, "jacket", P.JEANS, P.BOOTS,
+                torn=0.1, blood=0.7, seed=51, long_sleeves=True, boots=True)
 # The line. Soldiers: fatigues, a helmet, webbing, boots, a red armband (the
 # only colour on them). Two faces so a checkpoint isn't clones.
 SOLDIER_A = Look(P.SKIN[1], P.HAIR["dark"], "helmet", P.FATIGUE_TOP, "fatigues", P.FATIGUE_LEGS,
@@ -958,3 +962,5 @@ def build():
     build_sheet("soldier_a", SOLDIER_A, soldier_anims())
     build_sheet("soldier_b", SOLDIER_B, soldier_anims())
     build_sheet("marsh", MARSH, marsh_anims())
+    Z = zombie_anims()
+    build_sheet("raider_a", RAIDER_A, {"idle": ([stand(b) for b in (0, 0, 1, 1)], 2, True), "dead": Z["dead"]})
