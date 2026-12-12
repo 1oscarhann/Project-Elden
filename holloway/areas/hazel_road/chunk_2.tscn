@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
@@ -22,8 +22,9 @@
 [ext_resource type="Script" path="res://scenes/world/ledge.gd" id="20_ledge"]
 [ext_resource type="Script" path="res://scenes/world/lamp.gd" id="21_lamp"]
 [ext_resource type="Texture2D" path="res://art/garden/washing_line.tres" id="22_washing_line"]
-[ext_resource type="Script" path="res://scenes/world/checkpoint.gd" id="23_checkpoint"]
-[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="24_pickup"]
+[ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="23_story_trigger"]
+[ext_resource type="Script" path="res://scenes/world/checkpoint.gd" id="24_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="25_pickup"]
 
 [sub_resource type="OccluderPolygon2D" id="s1"]
 polygon = PackedVector2Array(2262, 22, 2338, 22, 2340, 40, 2260, 40)
@@ -393,18 +394,33 @@ position = Vector2(1560, -1056)
 texture = ExtResource("22_washing_line")
 centered = false
 
+[node name="PlayScratch" type="Area2D" parent="."]
+position = Vector2(1926, -1000)
+script = ExtResource("23_story_trigger")
+dialogue = "ch01_jamie"
+plays = "ch01/scratch"
+reach = Vector2(10, 80)
+
+[node name="SayWorry" type="Area2D" parent="."]
+position = Vector2(2290, 0)
+script = ExtResource("23_story_trigger")
+dialogue = "ch01_jamie"
+sequence = "worry"
+requires_flag = "done_ch01/scratch"
+reach = Vector2(30, 80)
+
 [node name="Checkpoint_d" type="Area2D" parent="."]
 position = Vector2(1800, -1000)
-script = ExtResource("23_checkpoint")
+script = ExtResource("24_checkpoint")
 id = "d"
 reach = Vector2(30, 80)
 
 [node name="Checkpoint_e" type="Area2D" parent="."]
 position = Vector2(2110, 0)
-script = ExtResource("23_checkpoint")
+script = ExtResource("24_checkpoint")
 id = "e"
 reach = Vector2(30, 80)
 
-[node name="Pickup_bottle_4" parent="." instance=ExtResource("24_pickup")]
+[node name="Pickup_bottle_4" parent="." instance=ExtResource("25_pickup")]
 position = Vector2(2060, 0)
 item = "bottle"

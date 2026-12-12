@@ -16,7 +16,9 @@ extends Node
 ## runs alongside what follows). "together" runs a list of steps at once.
 ##
 ## You keep control unless a step takes it ({"do": "control", "on": false}).
-## Nothing saves while a sequence plays (SaveManager.blocked).
+## Nothing saves while a sequence plays (SaveManager.blocked). When one has
+## played to the end, the story flag "done_<id>" is set (a chapter's opening
+## that never finished plays again when its save loads).
 ##
 ## Places in args (seq.point): a number (an x on the actor's floor),
 ## "marker:NAME" (the area's Spawns/NAME), an actor's name ("player",
@@ -28,6 +30,10 @@ signal finished(id: String)
 
 const DIR := "res://data/sequences/"
 const STEP_DIR := "res://scripts/sequence/steps/"
+
+## Tests that walk a level without its script (tests/walk.tscn) turn every
+## scripted scene off.
+static var disabled := false
 
 ## Main (set by Main): the player, Jamie, the camera, the UI, the area.
 var main: Node = null
@@ -50,6 +56,8 @@ func is_playing() -> bool:
 
 ## Play data/sequences/<id>.json. Await it to wait for the end.
 func play(id: String) -> void:
+	if disabled:
+		return
 	if playing != "":
 		push_warning("SequencePlayer: '%s' asked to play during '%s'" % [id, playing])
 		return
@@ -63,6 +71,9 @@ func play(id: String) -> void:
 	SaveManager.blocked += 1
 	started.emit(id)
 	await run_steps(data.get("steps", []))
+	if not is_inside_tree():
+		return
+	ChapterManager.set_flag("done_" + id)
 	SaveManager.blocked = maxi(0, SaveManager.blocked - 1)
 	if str(data.get("end", "release")) == "release":
 		release_all()

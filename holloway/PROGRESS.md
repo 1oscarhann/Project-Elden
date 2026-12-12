@@ -108,7 +108,7 @@ rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
 - `tools/build_area.py` overwrites `areas/hazel_road/*.tscn`: edit the generator, not the scenes.
 - One zombie archetype (`zombie_a`), and no hordes yet. Noise already uses radii, so hordes can listen to the same signal.
 
-## Phase 2: Chapter 1 "jamie", the real prologue (IN PROGRESS)
+## Phase 2: Chapter 1 "jamie", the real prologue. BUILT (awaiting confirmation)
 See `docs/phases/phase02_jamie.md` and the decisions above.
 
 - [x] 2.1 Jamie: sprite, human base, the companion modes including hold hand, `HidingSpot.capacity`, zombies ignoring him
@@ -216,4 +216,55 @@ See `docs/phases/phase02_jamie.md` and the decisions above.
     - all three checkpoints, and a death back to the last one
   - Smoke test: still 88 checks (89 rendered), now in the sandbox.
   - Deferred to 2.6 (they're scenes, not level): the drawing (a 1x close-up drawing like Marsh's) and the phone (your mobile; it rings out, no prop).
-- [ ] 2.6 The script: all the dialogue and sequences, and `tests/prologue.tscn`
+- [x] 2.6 The script: all the dialogue and sequences, and `tests/prologue.tscn`
+  - **All of chapter one's words** are in `data/dialogue/ch01_jamie.json`. The scenes are `data/sequences/ch01/`: `opening` (the chapter's own opening scene), `scratch` and `checkpoint` (started by triggers in the layout).
+  - **(a) Inside No. 14** (`ch01/opening`):
+    - You ring mum (the UK ringback in your ear, three rings) and get her answerphone: `mum: hi, it's me. i'm probably on shift. leave a message.` You leave one.
+    - Jamie's drawing on the floor. You walk over (you have control), and he holds it up.
+      - The drawing is a 1x close-up like Marsh's (`portraits.py`: crayon on folded paper): the three of you, mum in her blue work tunic with her lanyard, you holding his hand with one huge hand, the sun, and a red heart (the only red).
+      - The light finds it from above-left, close in (the `closeup` step's new `"orbit"`, 160 px out instead of Marsh's 260), so it reaches Jamie on the far side. Only the bottom corner falls into the dark bands.
+      - `"my hand's massive." / "hands are hard."`
+    - His impression (a new `shout` pose, hands round his mouth): `this is {military}. stay in your homes. or else.` / `he doesn't say 'or else'.` / `he means it though.`
+    - **Hide-and-seek** (the `seek` step, the hiding tutorial). You hide, he counts at the kitchen wall (a new `count` pose).
+      - He checks the other spot first: up the real stairs to the cupboard, or down to the under-stairs.
+      - Then he stops at yours and listens for 2.4 s. Breathe and he finds you (`you breathe like a dog. hold your breath this time.`).
+      - Hold [sprint] the whole time and he gives up. It can't get stuck: after three goes he finds you for good, and a count you didn't hide for doesn't count.
+  - **(b) The evacuation**: the megaphone (`???`) says to make for the end of Hazel Road. `jamie: that's him. that's the man. / he didn't say 'or else'.`
+    - The doors open now (`HouseSection.exit_flag`: before this the front door and the cellar grate say `jamie: mum said don't open the door. not for anyone.`).
+    - `jamie: can you hold my hand?` waits for you to take it yourself (the `wait_hand` step; `please?` if you don't).
+  - **(c) Down Hazel Road**: `that's {neighbour}. he gave our ball back that time. ... throw something. like in films.` when you see Pryce. Then `they've shut the road.` at the cordon, and the floor-is-lava line in the gardens.
+  - **(d) The scratch** (`ch01/scratch`, the gate at ginnel B):
+    - The gate bangs, and Mr Pryce comes through at you. About a second you can't do anything about: Jamie barges in front of you and gets his arm raked.
+    - You put Pryce down (two swings). Then `jamie: i'm fine. it's nothing.` / `it's just mud. i fell on the fence.`, his arm held where you can't see it, and his hand again.
+    - Pryce's chunk has long unloaded by then: the `zombie` step brings the same Pryce (by persist_id) to the gate, and his stale copy goes. If you killed him on the street, a stranger comes through instead.
+  - **(e) The checkpoint** (`ch01/checkpoint`):
+    - They check you and wave you through, then him. `sir. this one's scratched.` / `it's from a fence.` / **`jamie: it's only a scratch.`** (the tagline, from him).
+    - Marsh walks over on his own footsteps. `marsh: let me see.` renames the megaphone voice to {villain}. `how long ago?`
+    - The close-up: he turns and the floodlight finds his face as he looks at you. `hold that one.` and the soldiers hold you back.
+    - `ch01_jamie:last_line` (`i'm fine, i promise, don't.`), said by key. A hard cut to black and one gunshot (`gunshot_jamie`).
+  - **(f) After**:
+    - Back from black: he's lying where he stood, and they're holding you. Marsh gets in the truck and it pulls away.
+    - They let go (you sink to your knees) and leave in the patrol. The floods go off.
+    - You're alone in the dark, the truck's lights fading down the road, red tail lights last. Then the `hold my hand` title card on black, and the title screen.
+  - **New steps:**
+    - `seek`: hide-and-seek.
+    - `zombie`: take one over (find it by persist_id, even unloaded, or spawn a stand-in), then place / walk / anim / hit / kill / release.
+    - `call`: a method on an actor (the floods going off).
+    - `wait_hand`: wait for you to take his hand.
+  - **Engine changes:**
+    - `Zombie.scripted` (brain off).
+    - `ZombieBrain.alert()`.
+    - `LaneDoor.opens_on_flag`.
+    - `despawn` takes the area's standing actors too.
+    - `SequenceStep.climb()` (a Human up or down stairs).
+    - New speakers: `mum`, `soldier`, `commander` (name `{villain}`, the megaphone's colour).
+    - New sounds: `phone_ring`, `phone_beep`.
+    - Jamie gets `count`, `shout` and `dead`.
+  - **Saves:**
+    - A finished scene sets `done_<id>`. Load a save from before the opening finished (the chapter-start autosave) and the opening plays again.
+    - Triggers wait while a scene plays.
+    - Scenes never save. The checkpoints still land before (c), (d) and (e), and Jamie's scratch is in the save from (d) on.
+  - **New test `tests/prologue.tscn`**: the whole prologue at 4x speed, with the physics stepped 4x as often so nothing tunnels.
+    - Real inputs where you play: the walk to his drawing, hide-and-seek twice (once breathing, once holding it), taking his hand, the doors.
+    - It skips Pryce's stretch and the first gardens (walk.tscn plays those), and screenshots every beat (50 to 69).
+  - `tests/walk.tscn` now plays with scenes switched off (`SequencePlayer.disabled`). It checks the front door won't open before the evacuation, and that all six triggers are along the route.

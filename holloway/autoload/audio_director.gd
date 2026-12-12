@@ -289,6 +289,10 @@ func _build_library() -> void:
 	_streams["marsh_step"] = _to_wav(_synth_marsh_step())
 	_streams["megaphone_on"] = _to_wav(_synth_megaphone_on())
 	_streams["dry_fire"] = _to_wav(_synth_dry_fire())
+	# Ringing mum from your mobile (beat a): the ringback in your ear, and her
+	# voicemail's beep.
+	_streams["phone_ring"] = _to_wav(_synth_phone_ring())
+	_streams["phone_beep"] = _to_wav(_synth_phone_beep())
 	# THE gunshot (beat e). One fixed sound, never a variant: it comes back.
 	_streams["gunshot_jamie"] = _to_wav(_synth_gunshot(1414, 1.0))
 	for k in _streams:
@@ -504,6 +508,37 @@ func _synth_dry_fire() -> PackedFloat32Array:
 		var a := exp(-t * 500.0)
 		var b := exp(-maxf(0.0, t - 0.03) * 600.0) * (1.0 if t >= 0.03 else 0.0)
 		s[i] = (sin(TAU * 3200.0 * t) * 0.6 + _noise() * 0.4) * (a + b * 0.7) * 0.7
+	return s
+
+
+## The UK ringback tone, heard in your ear: burr-burr (400 + 450 Hz, 0.4 s
+## on, 0.2 off, 0.4 on), thin and boxy like a phone speaker. One cycle; the
+## sequence leaves the gaps.
+func _synth_phone_ring() -> PackedFloat32Array:
+	var s := _buffer(1.05)
+	var lp := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		var on := (t < 0.4) or (t >= 0.6 and t < 1.0)
+		if not on:
+			s[i] = _noise() * 0.004
+			continue
+		var tt := t if t < 0.4 else t - 0.6
+		var env := minf(1.0, tt / 0.01) * minf(1.0, (0.4 - tt) / 0.01)
+		var v := (sin(TAU * 400.0 * t) + sin(TAU * 450.0 * t)) * 0.5
+		v = clampf(v * 1.6, -1.0, 1.0)            # the cheap speaker clips it
+		lp += (v - lp) * 0.35
+		s[i] = (v - lp * 0.6) * env * 0.32 + _noise() * 0.004
+	return s
+
+
+## A voicemail beep: one flat 1 kHz tone.
+func _synth_phone_beep() -> PackedFloat32Array:
+	var s := _buffer(0.4)
+	for i in s.size():
+		var t := float(i) / RATE
+		var env := minf(1.0, t / 0.006) * minf(1.0, (0.4 - t) / 0.006)
+		s[i] = sin(TAU * 1000.0 * t) * env * 0.3
 	return s
 
 

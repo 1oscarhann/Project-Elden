@@ -65,6 +65,10 @@ Chapters:
    - The zombie is a hub plus Senses, Brain and Nav.
    - Jamie is a `Human` body plus a `Companion` brain. He follows your route (`Player.traversed`), not a navmesh.
    - Scripted scenes are data (`data/sequences/`). A new kind of step is a new file in `scripts/sequence/steps/`. Never hardcode a cutscene in a system script.
+     - A chapter opens with its `"sequence"`; the rest start from the layout's `TRIGGERS` (`plays`). Triggers wait while a scene plays.
+     - A finished scene sets the flag `done_<id>`. A save from before the chapter's opening finished plays it again.
+     - Gameplay inside a scene (hide-and-seek, waiting for his hand) is a step too (`seek`, `wait_hand`), with control on.
+     - Zombies in a scene: the `zombie` step takes one over by persist_id (`Zombie.scripted`), even if its chunk is unloaded.
    - Guns are data (`data/weapons.json`, `Weapon`). Things a sequence can spawn are data (`data/actors.json`).
    - The line's soldiers, Marsh and vehicles are scripted only. No soldier AI until ch3.
    - An area's standing actors (the evacuation point's people, vehicles, floodlights) are the layout's `ACTORS`, under the area's `Actors/`, and sequences reach them by name like spawned ones.
@@ -110,7 +114,8 @@ holloway/
 ├── data/            names, chapters, speakers, dialogue, sequences, weapons, actors
 ├── scripts/sequence/steps/   one script per sequence step (say, move, cut, title_card...)
 ├── tools/           gen_art.py + art/*, build_area.py + areas/* (one layout per area)
-├── tests/           smoke.tscn (every system, in the sandbox), walk.tscn (hazel road end to end)
+├── tests/           smoke.tscn (every system, in the sandbox), walk.tscn (hazel road end to
+│                    end, scenes off), prologue.tscn (chapter one with its script, at 4x)
 └── docs/            AUDIT.md, screens/
 ```
 
@@ -120,11 +125,13 @@ holloway/
 python3 tools/gen_art.py            # all art (a few seconds); or: python3 tools/gen_art.py street
 python3 tools/build_area.py         # regenerate every area (or: build_area.py hazel_road)
 godot --headless --path . res://tests/smoke.tscn   # 88 checks, prints "---- smoke: N checks, 0 failed ----"
-godot --headless --path . res://tests/walk.tscn    # 41 checks: chapter one's level, end to end
+godot --headless --path . res://tests/walk.tscn    # 42 checks: chapter one's level, end to end, scenes off
+godot --headless --path . res://tests/prologue.tscn  # 47 checks: chapter one with its script, at 4x
 ```
 
-Run the smoke test without `--headless` (any GPU, or lavapipe under xvfb) to
-also write screenshots to `docs/screens/`.
+Run any of them without `--headless` (any GPU, or lavapipe under xvfb) to
+also write screenshots to `docs/screens/`. They share the save files: run one
+at a time.
 
 Debug builds:
 - F2 on the title screen: the sandbox.
@@ -135,10 +142,11 @@ Debug builds:
 ## Status
 
 **Phase 1 is done**, plus the post-Phase-1 art pass (see `PROGRESS.md`).
-**Phase 2 (the prologue) is in progress**, one step at a time, from
-`docs/phases/phase02_jamie.md`. Done: 2.1 Jamie, 2.2 sequences, 2.3 the line,
-2.4 Marsh's close-up, 2.5 the level (Hazel Road rebuilt, the sandbox split
-off, checkpoints). Next: 2.6 the script. `PROGRESS.md` has the checklist.
+**Phase 2 (the prologue) is built**, all six steps of
+`docs/phases/phase02_jamie.md`: 2.1 Jamie, 2.2 sequences, 2.3 the line, 2.4
+Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
+card to the `hold my hand` title card). Waiting on confirmation before Phase 3.
+`PROGRESS.md` has the checklist.
 
 The protagonist is **never named**: always `you` in captions and the
 `player` sprite sheet in files. No "Mae" anywhere (removed after Phase 1).

@@ -4,7 +4,8 @@ extends Node2D
 ##   new game   ChapterManager.start -> title card (black) -> load the area
 ##              behind it -> card lifts -> auto-save -> the chapter's captions
 ##   continue   SaveManager's pending save -> load the area -> put everything
-##              back -> fade in
+##              back -> fade in (-> the chapter's opening again, if that save
+##              is from before it finished)
 ##   death      "you turned." -> back to the newest save
 ##   sequences  scripted scenes (SequencePlayer, a child): a chapter can open
 ##              with one ("sequence" in chapters.json) instead of captions
@@ -197,3 +198,8 @@ func _load_save(d: Dictionary) -> void:
 		pk.global_position = SaveManager.a2v(it.pos)
 	camera.snap()
 	ui.fade_in(0.9)
+	# Saved before the chapter's opening scene finished (the chapter-start
+	# autosave): it plays again.
+	var opening := str(_chapter.get("sequence", ""))
+	if opening != "" and not ChapterManager.has_flag("done_" + opening):
+		sequences.play(opening)

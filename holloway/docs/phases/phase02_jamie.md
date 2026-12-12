@@ -1,8 +1,10 @@
 # Phase 2: Chapter 1 "jamie", the real prologue
 
-> Status: **IN PROGRESS.** Built from your Phase 2 steer, with the names from
-> `data/names.json` (Marsh, the line, the crossroads, "hold my hand"). Build it in the
-> steps below, one at a time. After each step: what to test, plus screenshots.
+> Status: **BUILT (2.1 to 2.6), awaiting your confirmation.** Built from your Phase 2
+> steer, with the names from `data/names.json` (Marsh, the line, the crossroads,
+> "hold my hand"), one step at a time. How it turned out, step by step, is in
+> `PROGRESS.md`; the script itself is `data/dialogue/ch01_jamie.json` and
+> `data/sequences/ch01/`.
 
 ## Goal
 
@@ -178,6 +180,11 @@ mark on the truck's door. That seeds ch8's tally board.
 6. **2.6 The script.**
    - All dialogue and sequences, hide-and-seek, the drawing, the bottle hint, the scratch, the checkpoint, the ending.
    - A new `tests/prologue.tscn` plays it through at 4× speed and screenshots each beat.
+   - As built:
+     - **The scratch.** Side-on, Jamie can't push you out of the way without pushing you into Pryce. So he barges past you and gets between you; the swipe meant for you rakes his arm, and you put Pryce down.
+     - **Hide-and-seek.** He listens at your spot for 2.4 s. Holding your breath (4 s at most) has to cover that, so he doesn't stop to look at yours first.
+     - **After the shot**, Jamie is lying where he stood (no blood: the cut does the work). The soldiers hold you back from him.
+     - **The order at the end.** He drives away slowly, so the red tail lights are still on screen when the soldiers have gone and the floods are off.
 
 ## Out of scope
 

@@ -6,11 +6,14 @@ extends Area2D
 ## [interact] goes through: a quick dip to black, and the player comes out of the
 ## other side. Doors are noisy on both sides. Zombies use them too (carry()).
 ## A door with no partner, or `locked`, just rattles (and can say something).
+## `opens_on_flag`: locked until a story flag says otherwise.
 
 @export var pair_id := ""
 @export var locked := false
 ## "dialogue_id:sequence" to play when it won't open (once).
 @export var locked_line := ""
+## Locked until this story flag is set (No. 14's doors until the evacuation).
+@export var opens_on_flag := ""
 @export var sound := "door"
 ## Where you come out, relative to the door.
 @export var exit_offset := Vector2.ZERO
@@ -43,7 +46,7 @@ func partner() -> LaneDoor:
 
 
 func is_open() -> bool:
-	return not locked and partner() != null
+	return not locked and partner() != null and (opens_on_flag == "" or ChapterManager.has_flag(opens_on_flag))
 
 
 func exit_global() -> Vector2:

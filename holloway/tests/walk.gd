@@ -1,8 +1,9 @@
 extends "res://tests/smoke.gd"
 ## Phase 2.5: walk the real Hazel Road (chapter one's level) end to end,
-## without the script, the way a player would: real inputs, Jamie following
-## your route, the hidden retry checkpoints, and a death that brings you
-## back to the last one.
+## without the script (SequencePlayer.disabled: no scenes play; captions
+## still do), the way a player would: real inputs, Jamie following your
+## route, the hidden retry checkpoints, and a death that brings you back to
+## the last one. (tests/prologue.tscn plays it with the script.)
 ##     godot --path . res://tests/walk.tscn            (with screenshots)
 ##     godot --headless --path . res://tests/walk.tscn
 ##
@@ -22,6 +23,7 @@ func _run() -> void:
 	await _frames(2)
 	SaveManager.delete_all()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SHOTS))
+	SequencePlayer.disabled = true
 	SaveManager.new_game()
 	await _wait(2.0)
 	await _shot("30_chapter_card")
@@ -37,8 +39,19 @@ func _run() -> void:
 			"a new game is chapter one on hazel road (%s, %s)" % [ChapterManager.current_id, area.area_name])
 	_check(p.lane == Lanes.INTERIOR and p.control, "you start inside no. 14, in control")
 	_check(j != null and j.lane == Lanes.INTERIOR, "jamie's there with you")
-	var triggers := area.find_children("*", "Area2D", true, false).filter(func(n): return n is StoryTrigger)
-	_check(triggers.is_empty(), "none of phase 1's caption triggers (%d)" % triggers.size())
+	# Every chunk's triggers (most chunks aren't loaded yet).
+	var triggers := 0
+	var scenes := []
+	for i in area.chunk_count:
+		var chunk := (load(area.chunk_path(i)) as PackedScene).instantiate()
+		for n in chunk.find_children("*", "Area2D", true, false):
+			if n is StoryTrigger:
+				triggers += 1
+				if n.plays != "":
+					scenes.append(n.plays)
+		chunk.free()
+	_check(triggers == 6 and "ch01/scratch" in scenes and "ch01/checkpoint" in scenes,
+			"the script's triggers are along the route (%d, scenes %s)" % [triggers, scenes])
 	# Hide-and-seek needs a spot on each floor.
 	var floors := {}
 	for n in area.find_children("*", "Area2D", true, false):
@@ -47,9 +60,13 @@ func _run() -> void:
 	_check(floors.has(-2000) and floors.has(-2080), "hiding spots on both floors of no. 14 (%s)" % [floors.keys()])
 	await _shot("31_home")
 
-	# -- (c) out of the front door
+	# -- (c) out of the front door: shut until the evacuation's announced
 	await _walk_to(387.0)
 	_check(_is_target(p, "LaneDoor"), "the front door gets the button, not jamie's hand")
+	p.reach.use()
+	await _wait(0.8)
+	_check(p.lane == Lanes.INTERIOR, "the front door won't open before the evacuation (mum said)")
+	ChapterManager.set_flag("evacuate")
 	p.reach.use()
 	await _until(func(): return p.lane == Lanes.STREET, 2.0)
 	_check(p.lane == Lanes.STREET, "out of the front door onto the street")

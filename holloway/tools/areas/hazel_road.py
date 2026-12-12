@@ -7,14 +7,14 @@
       -> ginnel A, between 18 and 20, through to the back gardens
       -> the gardens, made for two: a fence, the wall via the shed roof,
          another fence (Jamie follows your route over all of it)
-      -> ginnel B, between 26 and 28: the gate (the scratch, in 2.6)
+      -> ginnel B, between 26 and 28: the gate (the scratch)
       -> the end of the road: the evacuation point. Floodlights, the patrol
          4x4, two soldiers, Marsh, the truck with its flood on, the line's
          barrier. The road runs on east into the dark (the truck leaves that way).
 
 Hidden retry checkpoints before (c) (out of the front door), before (d) (the
 last garden, before the gate) and before (e) (back on the street, past the
-gate). The sequences come in 2.6; the markers here are where they stand.
+gate). The script's triggers are in TRIGGERS.
 
 Lanes: street floor y=0, gardens y=-1000, inside y=-2000."""
 
@@ -81,7 +81,20 @@ WALL = (1484, 1392, 1510, "wall")
 MOON_X = [900, 1300, 1700, 2100]
 GARDEN_PROPS = [("WashingLine", "garden/washing_line", 1560, -56), ("Bike", "garden/bike", 1130, -16)]
 
-TRIGGERS = []
+# The script (data/sequences/ch01/, captions in data/dialogue/ch01_jamie.json).
+# The opening scene (beats a and b, inside No. 14) is the chapter's own
+# "sequence"; these are the rest, in route order.
+TRIGGERS = [
+    ("SayPryce", 500, STREET_Y, {"sequence": "pryce_seen", "reach": (30, 80)}),
+    ("SayCordon", 1150, STREET_Y, {"sequence": "cordon_seen", "reach": (30, 80)}),
+    ("SayGardens", 1150, GARDEN_Y, {"sequence": "gardens", "reach": (30, 60)}),
+    ("PlayScratch", 1926, GARDEN_Y, {"plays": "ch01/scratch", "reach": (10, 80)}),
+    ("SayWorry", 2290, STREET_Y, {"sequence": "worry", "requires_flag": "done_ch01/scratch", "reach": (30, 80)}),
+    ("PlayCheckpoint", 2880, STREET_Y, {"plays": "ch01/checkpoint", "reach": (20, 80)}),
+]
+# No. 14's ways out stay shut until the evacuation's announced (and Jamie
+# says why if you try): (flag, line).
+HOME_EXIT_LOCK = ("evacuate", "door_locked")
 CHECKPOINTS = [("c", HOME + 60, STREET_Y, (60, 80)), ("d", 1800, GARDEN_Y, (30, 80)), ("e", 2110, STREET_Y, (30, 80))]
 
 # The evacuation point. They're there from the start: the floods light the

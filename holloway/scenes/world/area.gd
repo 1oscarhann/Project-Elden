@@ -53,8 +53,13 @@ func actor(actor_name: String) -> Node2D:
 func persist_key(n: Node) -> String:
 	var pid = n.get("persist_id")
 	if pid is String and pid != "":
-		return "id:" + pid
+		return id_key(pid)
 	return str(get_path_to(n))
+
+
+## The persist key of something with a persist_id (a zombie by name).
+static func id_key(pid: String) -> String:
+	return "id:" + pid
 
 
 func collect_persist() -> Dictionary:

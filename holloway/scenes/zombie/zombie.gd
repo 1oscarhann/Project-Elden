@@ -21,7 +21,11 @@ var home := Vector2.ZERO
 var hp := MAX_HP
 var facing := 1
 var dead := false
+## A sequence is driving it (the zombie step): the brain is off, it only
+## moves when told to.
+var scripted := false
 var _stride := 0.0
+var _driven := false
 
 @onready var senses: ZombieSenses = $Senses
 @onready var brain: ZombieBrain = $Brain
@@ -42,14 +46,15 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not dead:
+	if not dead and not scripted:
 		brain.tick(delta)
 	if nav.on_path:
 		return
 	if not is_on_floor():
 		velocity.y = minf(velocity.y + GRAVITY * delta, 520.0)
-	if dead:
+	if dead or (scripted and not _driven):
 		velocity.x = move_toward(velocity.x, 0.0, 300.0 * delta)
+	_driven = false
 	move_and_slide()
 	_steps(delta)
 
@@ -58,6 +63,7 @@ func _physics_process(delta: float) -> void:
 
 ## Walk toward x. True once it's there.
 func walk_to_x(x: float, speed: float) -> bool:
+	_driven = true
 	var dx := x - global_position.x
 	if absf(dx) < 3.0:
 		velocity.x = 0.0

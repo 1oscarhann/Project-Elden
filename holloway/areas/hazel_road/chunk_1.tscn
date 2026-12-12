@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
@@ -26,7 +26,8 @@
 [ext_resource type="Texture2D" path="res://art/street/bins.tres" id="24_bins"]
 [ext_resource type="Script" path="res://scenes/world/lamp.gd" id="25_lamp"]
 [ext_resource type="Texture2D" path="res://art/garden/bike.tres" id="26_bike"]
-[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="27_pickup"]
+[ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="27_story_trigger"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="28_pickup"]
 
 [sub_resource type="OccluderPolygon2D" id="s1"]
 polygon = PackedVector2Array(1151, 22, 1241, 22, 1243, 40, 1149, 40)
@@ -393,10 +394,24 @@ position = Vector2(1130, -1016)
 texture = ExtResource("26_bike")
 centered = false
 
-[node name="Pickup_brick_2" parent="." instance=ExtResource("27_pickup")]
+[node name="SayCordon" type="Area2D" parent="."]
+position = Vector2(1150, 0)
+script = ExtResource("27_story_trigger")
+dialogue = "ch01_jamie"
+sequence = "cordon_seen"
+reach = Vector2(30, 80)
+
+[node name="SayGardens" type="Area2D" parent="."]
+position = Vector2(1150, -1000)
+script = ExtResource("27_story_trigger")
+dialogue = "ch01_jamie"
+sequence = "gardens"
+reach = Vector2(30, 60)
+
+[node name="Pickup_brick_2" parent="." instance=ExtResource("28_pickup")]
 position = Vector2(1120, -1000)
 item = "brick"
 
-[node name="Pickup_bottle_3" parent="." instance=ExtResource("27_pickup")]
+[node name="Pickup_bottle_3" parent="." instance=ExtResource("28_pickup")]
 position = Vector2(1420, -1000)
 item = "bottle"

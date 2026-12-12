@@ -1,0 +1,49 @@
+{
+	"_comment": "beat (d): the gate at ginnel B. Mr Pryce (or, if you killed him on the street, another one) comes through the gate at you; Jamie barges in front of you and his arm's raked; you put Pryce down. About a second you can't do anything about, then it's done. He hides the arm: 'i'm fine. it's nothing.'",
+	"dialogue": "ch01_jamie",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "jamie", "take": true},
+		{"do": "place", "who": "jamie", "at": {"at": "player", "offset": [-15, 0]}, "face": 1},
+		{"do": "zombie", "who": "pryce", "as": "scratcher", "or": "gate_zombie", "place": {"x": 1972, "y": -1000}, "face": -1},
+		{"do": "sound", "name": "slam", "at": {"x": 1964, "y": -1000}, "volume": 2},
+		{"do": "zombie", "who": "scratcher", "sound": "growl", "volume": 0},
+		{"do": "shake", "amount": 3},
+		{"do": "together", "steps": [
+			{"do": "zombie", "who": "scratcher", "walk": {"at": "player", "offset": [22, 0]}, "speed": 110, "anim": "lurch"},
+			{"do": "move", "who": "jamie", "to": {"at": "player", "offset": [9, 0]}, "speed": 170, "gait": "sprint"}
+		]},
+		{"do": "together", "steps": [
+			{"do": "anim", "who": "jamie", "anim": "shove", "time": 0.36},
+			{"do": "zombie", "who": "scratcher", "anim": "attack"},
+			{"do": "anim", "who": "player", "anim": "hurt"},
+			{"do": "move", "who": "player", "to": {"rel": -14}, "speed": 110}
+		]},
+		{"do": "anim", "who": "jamie", "anim": "flinch"},
+		{"do": "sound", "name": "hit", "at": "jamie", "volume": -2},
+		{"do": "jamie", "scratched": true},
+		{"do": "wait", "time": 0.3},
+		{"do": "together", "steps": [
+			{"do": "move", "who": "jamie", "to": {"rel": -24}, "speed": 70},
+			{"do": "move", "who": "player", "to": {"at": "scratcher", "offset": [-15, 0]}, "speed": 90}
+		]},
+		{"do": "anim", "who": "player", "anim": ""},
+		{"do": "face", "who": "player", "to": "scratcher"},
+		{"do": "sound", "name": "swing", "at": "player", "volume": -6},
+		{"do": "anim", "who": "player", "anim": "swing", "time": 0.32},
+		{"do": "sound", "name": "hit", "at": "scratcher"},
+		{"do": "zombie", "who": "scratcher", "hit": 1, "dir": 1},
+		{"do": "wait", "time": 0.2},
+		{"do": "sound", "name": "swing", "at": "player", "volume": -6},
+		{"do": "anim", "who": "player", "anim": "swing", "time": 0.32},
+		{"do": "sound", "name": "hit", "at": "scratcher"},
+		{"do": "zombie", "who": "scratcher", "kill": true, "dir": 1},
+		{"do": "wait", "time": 1.2},
+		{"do": "face", "who": "player", "to": "jamie"},
+		{"do": "anim", "who": "jamie", "anim": "hide_arm"},
+		{"do": "say", "line": "scratch"},
+		{"do": "move", "who": "player", "to": {"at": "jamie", "offset": [16, 0]}, "speed": 40},
+		{"do": "face", "who": "player", "dir": 1},
+		{"do": "jamie", "release": true, "hold": true}
+	]
+}

@@ -336,9 +336,12 @@ def build_chunk(L, i):
 
     # ---- inside No. 14
     if in_chunk(L.HOME, i):
-        scripted(sc, "House14", "Node2D", "res://scenes/world/house_section.gd", L.HOME, I,
-                 [("front_pair", q("front14")), ("back_pair", q("back14" if L.HOME_BACK_DOOR else "")),
-                  ("grate_pair", q("grate14"))])
+        props = [("front_pair", q("front14")), ("back_pair", q("back14" if L.HOME_BACK_DOOR else "")),
+                 ("grate_pair", q("grate14"))]
+        exit_lock = getattr(L, "HOME_EXIT_LOCK", None)
+        if exit_lock:
+            props += [("exit_flag", q(exit_lock[0])), ("exit_locked_line", line(L, exit_lock[1]))]
+        scripted(sc, "House14", "Node2D", "res://scenes/world/house_section.gd", L.HOME, I, props)
 
     # ---- story: triggers, checkpoints
     for name, x, y, props in L.TRIGGERS:

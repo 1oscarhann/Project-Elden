@@ -51,6 +51,9 @@ var showing := ""
 ## Where the light is: degrees round the drawing, and its height (px).
 var angle := 180.0
 var height := 90.0
+## How far out the light sits (a flat drawing on paper wants it close, so
+## it reaches the far side).
+var orbit := ORBIT
 
 var _bg: ColorRect
 var _dark: CanvasModulate
@@ -91,7 +94,7 @@ func _ready() -> void:
 
 
 ## Cut to a drawing (art/closeup/<drawing_name>), lit from `at_angle`.
-func open(drawing_name: String, at_angle := 180.0, at_height := 90.0) -> void:
+func open(drawing_name: String, at_angle := 180.0, at_height := 90.0, at_orbit := ORBIT) -> void:
 	var tex := load(ART + drawing_name + ".tres") as Texture2D
 	if tex == null:
 		push_warning("Closeup: no drawing " + drawing_name)
@@ -100,6 +103,7 @@ func open(drawing_name: String, at_angle := 180.0, at_height := 90.0) -> void:
 	# 1 texel = 1 px, centred, on whole pixels.
 	_drawing.position = ((VIEW - tex.get_size()) * 0.5).floor()
 	showing = drawing_name
+	orbit = at_orbit
 	set_light(at_angle, at_height)
 	visible = true
 
@@ -117,7 +121,7 @@ func set_light(at_angle: float, at_height := -1.0) -> void:
 	if at_height >= 0.0:
 		height = at_height
 	var centre := _drawing.position + (_drawing.texture.get_size() * 0.5 if _drawing.texture else Vector2.ZERO)
-	_light.position = centre + Vector2.RIGHT.rotated(deg_to_rad(angle)) * ORBIT
+	_light.position = centre + Vector2.RIGHT.rotated(deg_to_rad(angle)) * orbit
 	_light.height = height
 
 

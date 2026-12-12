@@ -1,6 +1,6 @@
 [
 	{"id": "ch01", "number": 1, "title": "{brother}", "area": "res://areas/hazel_road/hazel_road.tscn", "spawn": "start",
-	 "dialogue": "ch01_jamie", "intro": ""},
+	 "dialogue": "ch01_jamie", "intro": "", "sequence": "ch01/opening"},
 	{"id": "ch02", "number": 2, "title": "alone", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch03", "number": 3, "title": "{military}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch04", "number": 4, "title": "{raiders}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},

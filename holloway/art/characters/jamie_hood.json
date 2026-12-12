@@ -59,52 +59,70 @@
    "fps": 8,
    "loop": false
   },
-  "hold_idle": {
+  "dead": {
    "row": 9,
+   "count": 3,
+   "fps": 5,
+   "loop": false
+  },
+  "hold_idle": {
+   "row": 10,
    "count": 4,
    "fps": 3,
    "loop": true
   },
   "hold_walk": {
-   "row": 10,
+   "row": 11,
    "count": 6,
    "fps": 9,
    "loop": true
   },
   "shove": {
-   "row": 11,
+   "row": 12,
    "count": 4,
    "fps": 12,
    "loop": false
   },
   "flinch": {
-   "row": 12,
+   "row": 13,
    "count": 2,
    "fps": 8,
    "loop": false
   },
   "hide_arm": {
-   "row": 13,
+   "row": 14,
    "count": 2,
    "fps": 2,
    "loop": true
   },
   "look_up": {
-   "row": 14,
+   "row": 15,
    "count": 2,
    "fps": 1.5,
    "loop": true
   },
   "show": {
-   "row": 15,
+   "row": 16,
    "count": 2,
    "fps": 2,
    "loop": true
   },
   "draw": {
-   "row": 16,
+   "row": 17,
    "count": 3,
    "fps": 3,
+   "loop": true
+  },
+  "count": {
+   "row": 18,
+   "count": 2,
+   "fps": 2,
+   "loop": true
+  },
+  "shout": {
+   "row": 19,
+   "count": 4,
+   "fps": 4,
    "loop": true
   }
  },

@@ -3,6 +3,9 @@
 	"jamie": {"name": "{brother}", "color": "#e3c25e"},
 	"tv": {"name": "tv", "color": "#8794a0"},
 	"megaphone": {"name": "???", "color": "#a9a49c"},
+	"mum": {"name": "mum", "color": "#b7a6b4"},
+	"soldier": {"name": "soldier", "color": "#949a86"},
+	"commander": {"name": "{villain}", "color": "#a9a49c"},
 	"radio": {"name": "radio", "color": "#8a9286"},
 	"system": {"name": "", "color": "#8a8780"}
 }

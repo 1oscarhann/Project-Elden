@@ -698,7 +698,7 @@ def jamie_anims():
     walk = [dict(f, cuff=(i % 2 == 0)) for i, f in enumerate(P_["walk"][0])]
     A["walk"] = (walk, 11, True)
     A["run"] = ([dict(f, cuff=True) for f in P_["run"][0]], 14, True)
-    for k in ("crouch", "crouch_walk", "huddle", "climb", "mantle", "hurt"):
+    for k in ("crouch", "crouch_walk", "huddle", "climb", "mantle", "hurt", "dead"):
         A[k] = P_[k]
     # Hand in hand: his front hand up to yours (final pixels, not scaled).
     A["hold_idle"] = ([stand(b, front_hand_px=JAMIE_HAND, bare_hand=True) for b in (0, 0, 1, 1)], 3, True)
@@ -728,6 +728,14 @@ def jamie_anims():
     A["draw"] = ([dict(hip=(21, 40), top=29, head_top=17, lean=4.0, tilt=1, back_foot=(14, FLOOR),
                        front_foot=(16, FLOOR), back_knee=1, front_knee=1,
                        back_hand=(29, 43), front_hand=(31 + dx, 44)) for dx in (0, 2, 1)], 3, True)
+    # Hide-and-seek: face to the wall, both hands over his eyes, bobbing on
+    # each number.
+    A["count"] = ([stand(b, lean=1.0, head_fwd=1.0, tilt=1, back_hand=(28, 11), front_hand=(29, 10), bare_hand=True)
+                   for b in (0, 1)], 2, True)
+    # The megaphone impression: chin up, hands cupped round his mouth, the
+    # mouth going on every word.
+    A["shout"] = ([stand(0, lean=-1.5, tilt=-1, back_hand=(28, 14), front_hand=(30, 12), mouth=m, bare_hand=True)
+                   for m in (True, False, True, True)], 4, True)
     return A
 
 

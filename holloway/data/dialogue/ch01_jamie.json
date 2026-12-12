@@ -1,12 +1,180 @@
 {
-	"_comment": "chapter one, 'jamie' (the prologue, areas/hazel_road). speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; {role} is a proper name from data/names.json; 'flag' sets a story flag when the line shows. 2.5 has the level's lines; 2.6 writes the rest of the chapter.",
+	"_comment": "chapter one, 'jamie' (the prologue, areas/hazel_road; scenes in data/sequences/ch01/). speech only: anything in [brackets] is stripped. 'rename' renames a speaker from that line on; {role} is a proper name from data/names.json; 'flag' sets a story flag when the line shows. 'last_line' is a named line: later chapters play it by key (ch01_jamie:last_line), never copy it.",
 	"sequences": {
+		"voicemail": [
+			{"speaker": "mum", "text": "hi, it's me. i'm probably on shift. leave a message.", "delay": 0.4}
+		],
+		"message": [
+			{"speaker": "you", "text": "mum. it's me again."},
+			{"speaker": "you", "text": "the megaphone's still going. we're inside. we're fine."},
+			{"speaker": "you", "text": "ring me back. please."}
+		],
+		"was_that_mum": [
+			{"speaker": "jamie", "text": "was that mum?", "delay": 0.8},
+			{"speaker": "you", "text": "her answerphone."},
+			{"speaker": "jamie", "text": "they're really busy at the hospital. she said."},
+			{"speaker": "you", "text": "yeah."}
+		],
+		"come_look": [
+			{"speaker": "jamie", "text": "come and look. i did a drawing.", "delay": 0.6}
+		],
+		"drawing": [
+			{"speaker": "jamie", "text": "it's us.", "delay": 0.6},
+			{"speaker": "jamie", "text": "that's mum. that's her work coat."},
+			{"speaker": "you", "text": "where am i?"},
+			{"speaker": "jamie", "text": "there. you're holding my hand."},
+			{"speaker": "you", "text": "my hand's massive."},
+			{"speaker": "jamie", "text": "hands are hard."}
+		],
+		"for_mum": [
+			{"speaker": "you", "text": "it's good, {brother}."},
+			{"speaker": "jamie", "text": "it's for mum. for when she's back."}
+		],
+		"impression_intro": [
+			{"speaker": "jamie", "text": "listen. listen. i can do the man.", "delay": 0.8}
+		],
+		"impression": [
+			{"speaker": "jamie", "text": "this is {military}. stay in your homes. or else."}
+		],
+		"or_else": [
+			{"speaker": "you", "text": "he doesn't say 'or else'."},
+			{"speaker": "jamie", "text": "he means it though."}
+		],
+		"seek_intro": [
+			{"speaker": "jamie", "text": "let's play hide and seek.", "delay": 0.6},
+			{"speaker": "you", "text": "{brother}."},
+			{"speaker": "jamie", "text": "inside! just in the house. you hide, i count."},
+			{"speaker": "jamie", "text": "and you have to be really quiet. like, hold-your-breath quiet."}
+		],
+		"seek_count": [
+			{"speaker": "jamie", "text": "one. two. three.", "duration": 2.4},
+			{"speaker": "jamie", "text": "four. five. six.", "duration": 2.4},
+			{"speaker": "jamie", "text": "seven. eight. nine.", "duration": 2.4},
+			{"speaker": "jamie", "text": "ten! ready or not, here i come."}
+		],
+		"seek_not_hidden": [
+			{"speaker": "jamie", "text": "you're not even hiding."},
+			{"speaker": "jamie", "text": "that's cheating. again."}
+		],
+		"seek_stairs": [
+			{"speaker": "jamie", "text": "not under the stairs..."}
+		],
+		"seek_cupboard": [
+			{"speaker": "jamie", "text": "not in the cupboard..."}
+		],
+		"seek_found": [
+			{"speaker": "jamie", "text": "found you!"},
+			{"speaker": "jamie", "text": "i could hear you breathing. you breathe like a dog."},
+			{"speaker": "jamie", "text": "hold your breath this time. again!"}
+		],
+		"seek_found_last": [
+			{"speaker": "jamie", "text": "found you. again."},
+			{"speaker": "jamie", "text": "you're rubbish at this."}
+		],
+		"seek_give_up": [
+			{"speaker": "jamie", "text": "...i give up. where are you?"}
+		],
+		"seek_hello": [
+			{"speaker": "jamie", "text": "hello? this isn't funny."}
+		],
+		"seek_won": [
+			{"speaker": "jamie", "text": "how? i was right there."},
+			{"speaker": "jamie", "text": "you didn't even breathe."}
+		],
+		"evacuation": [
+			{"speaker": "megaphone", "text": "this is {military}.", "delay": 0.4},
+			{"speaker": "megaphone", "text": "this area is being evacuated. make your way to the end of {street}. now."},
+			{"speaker": "megaphone", "text": "bring nothing. stay together. this is {military}."}
+		],
+		"thats_him": [
+			{"speaker": "jamie", "text": "that's him. that's the man.", "delay": 0.6},
+			{"speaker": "jamie", "text": "he didn't say 'or else'."}
+		],
+		"shoes": [
+			{"speaker": "you", "text": "shoes. coat. we're going."},
+			{"speaker": "jamie", "text": "what about mum?"},
+			{"speaker": "you", "text": "she'll find us. they'll have a list."}
+		],
+		"hold_my_hand": [
+			{"speaker": "jamie", "text": "can you hold my hand?", "delay": 0.6}
+		],
+		"hand_please": [
+			{"speaker": "jamie", "text": "please?"}
+		],
+		"hand_yes": [
+			{"speaker": "you", "text": "come on, then."},
+			{"speaker": "jamie", "text": "your hand's all sweaty."}
+		],
+		"door_locked": [
+			{"speaker": "jamie", "text": "mum said don't open the door. not for anyone."}
+		],
+		"pryce_seen": [
+			{"speaker": "jamie", "text": "that's {neighbour}."},
+			{"speaker": "jamie", "text": "he gave our ball back that time."},
+			{"speaker": "you", "text": "don't look at him. stay low."},
+			{"speaker": "jamie", "text": "throw something. like in films."}
+		],
+		"cordon_seen": [
+			{"speaker": "you", "text": "they've shut the road."},
+			{"speaker": "jamie", "text": "the gardens. the ginnel goes to the gardens. back there."}
+		],
 		"cordon": [
-			{"speaker": "you", "text": "too high. and it'd rattle like mad."},
-			{"speaker": "jamie", "text": "the gardens. we can go through the gardens."}
+			{"speaker": "you", "text": "too high. and it'd rattle like mad."}
+		],
+		"gardens": [
+			{"speaker": "jamie", "text": "it's like the floor is lava. but it's grass."},
+			{"speaker": "you", "text": "shh."}
 		],
 		"wall": [
 			{"speaker": "you", "text": "too high. the shed roof."}
+		],
+		"scratch": [
+			{"speaker": "you", "text": "{brother}. did he get you?", "delay": 0.6},
+			{"speaker": "jamie", "text": "i'm fine. it's nothing."},
+			{"speaker": "you", "text": "show me."},
+			{"speaker": "jamie", "text": "it's just mud. i fell on the fence."},
+			{"speaker": "you", "text": "...okay. okay. come here."}
+		],
+		"worry": [
+			{"speaker": "jamie", "text": "are they going to check us?"},
+			{"speaker": "you", "text": "they'll look at us. then we get on the truck."},
+			{"speaker": "jamie", "text": "and then mum."},
+			{"speaker": "you", "text": "and then mum."}
+		],
+		"cp_stop": [
+			{"speaker": "soldier", "text": "stop there. both of you."},
+			{"speaker": "soldier", "text": "arms out. sleeves up."}
+		],
+		"cp_you": [
+			{"speaker": "soldier", "text": "...you're clear."}
+		],
+		"cp_jamie": [
+			{"speaker": "soldier", "text": "now you, little man. sleeves."},
+			{"speaker": "jamie", "text": "it's cold."},
+			{"speaker": "soldier", "text": "sleeves. up."}
+		],
+		"cp_found": [
+			{"speaker": "soldier", "text": "sir.", "delay": 1.0, "duration": 1.8},
+			{"speaker": "soldier", "text": "sir. this one's scratched."}
+		],
+		"cp_plead": [
+			{"speaker": "you", "text": "it's from a fence. he caught it on a fence."},
+			{"speaker": "jamie", "text": "it's only a scratch."}
+		],
+		"cp_marsh": [
+			{"speaker": "commander", "text": "let me see.", "rename": {"megaphone": "{villain}"}, "flag": "met_marsh"}
+		],
+		"cp_how_long": [
+			{"speaker": "commander", "text": "how long ago?", "delay": 0.8},
+			{"speaker": "you", "text": "it's a fence, it's nothing, it's from the..."},
+			{"speaker": "commander", "text": "how long ago."},
+			{"speaker": "jamie", "text": "before. in the gardens."}
+		],
+		"cp_hold": [
+			{"speaker": "commander", "text": "hold that one."}
+		],
+		"last_line": [
+			{"speaker": "jamie", "text": "i'm fine, i promise, don't.", "delay": 0.6, "duration": 3.2}
 		]
 	}
 }

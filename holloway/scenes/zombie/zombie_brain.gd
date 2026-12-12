@@ -134,6 +134,11 @@ func is_rushing() -> bool:
 	return _rush
 
 
+## Something drew its attention there (a sequence letting it go at you).
+func alert(pos: Vector2) -> void:
+	_alert(pos)
+
+
 func _alert(pos: Vector2) -> void:
 	target = pos
 	if state in [S.IDLE, S.LOSE_INTEREST]:

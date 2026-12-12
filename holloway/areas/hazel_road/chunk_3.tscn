@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scenes/world/window_light.gd" id="7_window_light"]
 [ext_resource type="Texture2D" path="res://art/clutter/police_sign.tres" id="8_police_sign"]
 [ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="9_litter"]
+[ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="10_story_trigger"]
 
 [sub_resource type="OccluderPolygon2D" id="s1"]
 polygon = PackedVector2Array(2579, -52, 2601, -52, 2601, 12, 2579, 12)
@@ -196,3 +197,10 @@ hframes = 8
 frame = 5
 flip_h = true
 texture = ExtResource("9_litter")
+
+[node name="PlayCheckpoint" type="Area2D" parent="."]
+position = Vector2(2880, 0)
+script = ExtResource("10_story_trigger")
+dialogue = "ch01_jamie"
+plays = "ch01/checkpoint"
+reach = Vector2(20, 80)

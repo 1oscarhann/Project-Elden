@@ -11,6 +11,11 @@ extends Node2D
 @export var front_pair := ""
 @export var back_pair := ""
 @export var grate_pair := ""
+## The ways out (the front door, the grate) stay shut until this story flag
+## (No. 14 until the evacuation: mum said don't open the door). "" = open.
+@export var exit_flag := ""
+## "dialogue_id:key" said the first time one won't open.
+@export var exit_locked_line := ""
 
 const LIGHTS := {
 	# kind: [radius, colour, energy, stealth strength, flicker]
@@ -109,6 +114,8 @@ func _doors() -> void:
 			d.name = "Door_" + k[0]
 			d.pair_id = k[1]
 			d.position = _v(doors[k[0]])
+			if k[0] == "front":
+				_shut(d)
 			add_child(d)
 	if grate_pair != "":
 		for l in data.lights:
@@ -119,7 +126,13 @@ func _doors() -> void:
 				d.sound = "clunk"
 				d.crouch_through = true
 				d.position = Vector2(l.pos[0], data.floors.cellar)
+				_shut(d)
 				add_child(d)
+
+
+func _shut(d: LaneDoor) -> void:
+	d.opens_on_flag = exit_flag
+	d.locked_line = exit_locked_line
 
 
 func _hiding() -> void:

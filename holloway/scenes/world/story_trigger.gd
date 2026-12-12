@@ -2,7 +2,7 @@ class_name StoryTrigger
 extends Area2D
 ## The player walks in: a caption sequence plays (once, remembered in the save as a
 ## flag), or a scripted scene (`plays`: a data/sequences id). Optionally only
-## after / before another flag.
+## after / before another flag. While a scripted scene is playing it waits.
 
 ## Captions file (data/dialogue/<dialogue>.json); "" = the chapter's.
 @export var dialogue := ""
@@ -53,6 +53,12 @@ func fire() -> bool:
 		return true
 	if requires_flag != "" and not ChapterManager.has_flag(requires_flag):
 		return false
+	# A scripted scene is already playing: this one waits its turn.
+	var seq := get_tree().get_first_node_in_group("sequences") as SequencePlayer
+	if seq != null and seq.is_playing():
+		return false
+	if plays != "" and SequencePlayer.disabled:
+		return true
 	ChapterManager.set_flag(flag_key())
 	if sets_flag != "":
 		ChapterManager.set_flag(sets_flag)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="2_solid_block"]
@@ -20,9 +20,10 @@
 [ext_resource type="Texture2D" path="res://art/garden/wall.tres" id="18_wall"]
 [ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="19_rear_a"]
 [ext_resource type="Script" path="res://scenes/world/house_section.gd" id="20_house_section"]
-[ext_resource type="Script" path="res://scenes/world/checkpoint.gd" id="21_checkpoint"]
-[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="22_pickup"]
-[ext_resource type="PackedScene" path="res://scenes/zombie/zombie.tscn" id="23_zombie"]
+[ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="21_story_trigger"]
+[ext_resource type="Script" path="res://scenes/world/checkpoint.gd" id="22_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="23_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/zombie/zombie.tscn" id="24_zombie"]
 
 [sub_resource type="OccluderPolygon2D" id="s1"]
 polygon = PackedVector2Array(522, 22, 598, 22, 600, 40, 520, 40)
@@ -354,22 +355,31 @@ script = ExtResource("20_house_section")
 front_pair = "front14"
 back_pair = ""
 grate_pair = "grate14"
+exit_flag = "evacuate"
+exit_locked_line = "ch01_jamie:door_locked"
+
+[node name="SayPryce" type="Area2D" parent="."]
+position = Vector2(500, 0)
+script = ExtResource("21_story_trigger")
+dialogue = "ch01_jamie"
+sequence = "pryce_seen"
+reach = Vector2(30, 80)
 
 [node name="Checkpoint_c" type="Area2D" parent="."]
 position = Vector2(360, 0)
-script = ExtResource("21_checkpoint")
+script = ExtResource("22_checkpoint")
 id = "c"
 reach = Vector2(60, 80)
 
-[node name="Pickup_bottle_0" parent="." instance=ExtResource("22_pickup")]
+[node name="Pickup_bottle_0" parent="." instance=ExtResource("23_pickup")]
 position = Vector2(420, 0)
 item = "bottle"
 
-[node name="Pickup_bottle_1" parent="." instance=ExtResource("22_pickup")]
+[node name="Pickup_bottle_1" parent="." instance=ExtResource("23_pickup")]
 position = Vector2(480, -2000)
 item = "bottle"
 
-[node name="Zombie_pryce" parent="." instance=ExtResource("23_zombie")]
+[node name="Zombie_pryce" parent="." instance=ExtResource("24_zombie")]
 position = Vector2(760, 0)
 persist_id = "pryce"
 patrol = 110

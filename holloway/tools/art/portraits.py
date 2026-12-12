@@ -1,4 +1,5 @@
-"""Close-ups, at native resolution: Marsh's face, for beat (e).
+"""Close-ups, at native resolution: Marsh's face, for beat (e), and Jamie's
+drawing, for beat (a).
 
 Adapted from Night Shift's ending (tools/ending_paint.py): 1 texel = 1 screen
 pixel, never scaled. A drawing is a HEIGHT FIELD (px of relief), a MATERIAL
@@ -45,6 +46,18 @@ MATS = {
     "metal": Mat((70, 66, 56), (120, 112, 92), (168, 160, 134), 0.9, 0.8),
     "coat": Mat((13, 14, 15), (25, 26, 28), (38, 39, 41), 0.05, 0.1),
     "shirt": Mat((22, 24, 26), (36, 38, 40), (50, 52, 54), 0.05, 0.1),
+    # Jamie's drawing: paper, wax crayon (a little shiny), his thumbs and cuffs.
+    "paper": Mat((176, 172, 160), (198, 194, 182), (212, 208, 196), 0.0, 0.1),
+    "cr_yellow": Mat((196, 162, 70), (214, 182, 84), (228, 198, 104), 0.35, 0.4),
+    "cr_red": Mat(P.RED[1], P.RED[2], P.RED[3], 0.35, 0.4),
+    "cr_green": Mat((70, 98, 64), (84, 116, 76), (100, 132, 90), 0.35, 0.4),
+    "cr_blue": Mat((70, 88, 118), (86, 106, 140), (104, 124, 156), 0.35, 0.4),
+    "cr_brown": Mat((86, 60, 44), (104, 74, 54), (122, 90, 68), 0.35, 0.4),
+    "cr_grey": Mat((62, 64, 68), (78, 80, 86), (96, 98, 104), 0.35, 0.4),
+    "cr_peach": Mat((180, 132, 108), (200, 152, 126), (214, 170, 146), 0.35, 0.4),
+    "cr_black": Mat((26, 26, 28), (36, 36, 40), (52, 52, 56), 0.4, 0.4),
+    "kid_skin": Mat((150, 112, 94), (184, 146, 126), (204, 170, 150), 0.2, 0.3),
+    "hood": Mat((150, 124, 58), (186, 156, 76), (206, 178, 98), 0.05, 0.1),
 }
 
 
@@ -356,5 +369,119 @@ def marsh():
     write(R, "marsh")
 
 
+# ------------------------------------------------------------- the drawing
+def drawing():
+    """Jamie's drawing, held up to you: the three of you in wax crayon on a
+    sheet that's been folded in half. Mum in her work uniform (a tunic and a
+    lanyard), you, and him in his yellow hoodie, holding hands (your hand is
+    massive: "hands are hard"). A sun, though it's night, and a red heart:
+    the one colour the post FX lets through. His thumbs hold the bottom
+    corners, his cuffs hanging past them. 196x140."""
+    import random
+    W, H = 196, 140
+    R = Relief(W, H)
+    rng = random.Random(1409)
+    # The sheet: ragged at the edges, a fold across the middle, a soft curl.
+    for y in range(H):
+        for x in range(W):
+            edge = min(x, y, W - 1 - x, H - 1 - y)
+            if edge < 2 and rng.random() < (0.55 if edge == 0 else 0.2):
+                continue
+            curl = 0.6 * (abs(x - W / 2) / (W / 2)) ** 2
+            fold = -0.9 * max(0.0, 1.0 - abs(y - 70) / 2.5)
+            R._set(x, y, curl + fold, "paper", "max")
+            R.hg[y][x] = curl + fold
+
+    def crayon(pts, mat, width=1.2, gaps=0.16):
+        """A wax line: wobbly, a pixel or two wide, the paper's tooth showing."""
+        for i in range(len(pts) - 1):
+            (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+            n = max(1, int(math.hypot(x1 - x0, y1 - y0) * 2))
+            for k in range(n + 1):
+                t = k / n
+                cx = x0 + (x1 - x0) * t + rng.uniform(-0.35, 0.35)
+                cy = y0 + (y1 - y0) * t + rng.uniform(-0.35, 0.35)
+                for y in range(int(cy - width), int(cy + width) + 1):
+                    for x in range(int(cx - width), int(cx + width) + 1):
+                        if math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= width and rng.random() > gaps \
+                                and R.mat[y][x] is not None if 0 <= x < W and 0 <= y < H else False:
+                            R._set(x, y, R.hg[y][x] + 0.5, mat, "max")
+
+    def ring(cx, cy, r, mat, width=1.1):
+        pts = [(cx + math.cos(a / 18 * math.tau) * r, cy + math.sin(a / 18 * math.tau) * r) for a in range(19)]
+        crayon(pts, mat, width)
+
+    def hatch(pts, mat, gap=3, slope=1):
+        """Filled the way a nine-year-old fills: diagonal scribbles, gaps."""
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        for y in range(int(min(ys)), int(max(ys)) + 1):
+            for x in range(int(min(xs)), int(max(xs)) + 1):
+                if _inside(x + 0.5, y + 0.5, pts) and (x + slope * y + rng.randint(0, 1)) % gap == 0 \
+                        and rng.random() > 0.12 and R.mat[y][x] is not None:
+                    R._set(x, y, R.hg[y][x] + 0.4, mat, "max")
+
+    # The sun (it's night; he doesn't care).
+    hatch([(17, 15), (35, 15), (35, 33), (17, 33)], "cr_yellow", 2)
+    ring(26, 24, 9, "cr_yellow")
+    for a in range(8):
+        ang = a / 8 * math.tau + 0.2
+        crayon([(26 + math.cos(ang) * 12, 24 + math.sin(ang) * 12),
+                (26 + math.cos(ang) * 18, 24 + math.sin(ang) * 18)], "cr_yellow", 0.9)
+    # A red heart over the three of you.
+    heart = [(98 + 7.5 * (16 * math.sin(t) ** 3) / 16, 22 - 7.5 * (13 * math.cos(t) - 5 * math.cos(2 * t)
+             - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in [i / 24 * math.tau for i in range(25)]]
+    hatch(heart, "cr_red", 2, -1)
+    crayon(heart, "cr_red", 1.0)
+    # The ground: a green scribble.
+    g = [(6 + i * 4, 119 + (2 if i % 2 else -1) + rng.uniform(-1, 1)) for i in range(47)]
+    crayon(g, "cr_green", 1.0)
+    crayon([(p[0] + 2, p[1] + 3) for p in g[3:-3]], "cr_green", 0.8, 0.4)
+
+    def person(cx, head_y, head_r, body, colour, legs_to=117, hair=None):
+        ring(cx, head_y, head_r, "cr_peach")
+        R.paint(int(cx - head_r * 0.4), int(head_y - 1), (36, 36, 40))           # dot eyes
+        R.paint(int(cx + head_r * 0.4), int(head_y - 1), (36, 36, 40))
+        crayon([(cx - head_r * 0.4, head_y + head_r * 0.35), (cx, head_y + head_r * 0.55),
+                (cx + head_r * 0.4, head_y + head_r * 0.35)], "cr_black", 0.6, 0.0)  # a smile
+        if hair:
+            crayon(hair, "cr_brown", 1.1)
+        hatch(body, colour, 3)
+        crayon(body + [body[0]], colour, 1.0)
+        bottom = max(p[1] for p in body)
+        crayon([(cx - 4, bottom), (cx - 5, legs_to)], "cr_black", 1.0)
+        crayon([(cx + 4, bottom), (cx + 5, legs_to)], "cr_black", 1.0)
+
+    # Mum, in her work uniform: a tunic, a lanyard and its badge.
+    person(50, 50, 8, [(42, 61), (58, 61), (65, 100), (35, 100)], "cr_blue",
+           hair=[(41, 52), (42, 44), (50, 40), (58, 44), (59, 52), (60, 60)])
+    crayon([(46, 61), (50, 72), (54, 61)], "cr_black", 0.7, 0.05)
+    hatch([(48, 72), (53, 72), (53, 78), (48, 78)], "paper", 9)
+    crayon([(48, 72), (53, 72), (53, 78), (48, 78), (48, 72)], "cr_black", 0.7, 0.0)
+    crayon([(42, 66), (30, 84)], "cr_peach", 1.0)
+    crayon([(58, 66), (74, 78)], "cr_peach", 1.0)
+    # You: a dark jacket, messy hair, your arm out to him.
+    person(98, 57, 7, [(89, 66), (107, 66), (108, 99), (88, 99)], "cr_grey",
+           hair=[(90, 56), (91, 49), (98, 46), (106, 49), (107, 56), (104, 50), (99, 48)])
+    crayon([(89, 70), (78, 80)], "cr_peach", 1.0)
+    crayon([(107, 70), (118, 84)], "cr_peach", 1.0)
+    # Him: small, the yellow hoodie, hood up.
+    person(140, 76, 6, [(132, 84), (148, 84), (150, 104), (130, 104)], "cr_yellow")
+    crayon([(133, 76), (134, 69), (140, 66), (146, 69), (147, 76)], "cr_yellow", 1.3)
+    crayon([(132, 88), (124, 86)], "cr_peach", 1.0)
+    # Your hands, joined: one massive hand.
+    hatch([(116, 80), (126, 80), (126, 91), (116, 91)], "cr_peach", 2)
+    ring(121, 85.5, 5.5, "cr_peach", 1.0)
+    # His thumbs on the bottom corners, the hoodie cuffs past them.
+    for cx in (12, 184):
+        R.dome(cx, 136, 6, 7, 2.4, "kid_skin", power=0.6)
+        R.dome(cx + (4 if cx < 98 else -4), 133, 3.2, 4.5, 2.8, "kid_skin", power=0.6)
+        R.dome(cx, 142, 12, 6, 3.4, "hood", power=0.5)
+        for x in range(cx - 11, cx + 12, 3):
+            for y in range(137, 140):
+                R._set(x, y, R.hg[y][x] - 0.6 if 0 <= x < W else 0.0, None, "add")
+    write(R, "drawing", strength=0.8)
+
+
 def build():
     marsh()
+    drawing()

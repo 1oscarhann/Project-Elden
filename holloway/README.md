@@ -11,41 +11,58 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
-## Phase 2.5: Hazel Road, the prologue's level (no script yet)
+## Phase 2.6: chapter one, "jamie": the whole prologue
 
 ```
-the boot card → title → new game → "chapter one / jamie" → inside No. 14
+the boot card → title → new game → "chapter one / jamie" → No. 14 → ... → "hold my hand" → title
 ```
 
-The whole of chapter one's level, west to east, playable without its scenes
-(those are 2.6, so there are no captions apart from two refusals):
+Chapter one from its card to the `hold my hand` title card, about 10 to 15
+minutes, no loading screens. All the words are in `data/dialogue/ch01_jamie.json`
+and the scenes in `data/sequences/ch01/`.
 
 | | |
 |---|---|
-| ![home](docs/screens/31_home.png) | **No. 14.** You start downstairs with Jamie. The under-stairs cupboard and the wardrobe upstairs are the hide-and-seek spots. |
-| ![pryce](docs/screens/33_pryce.png) | **The street.** Mr Pryce under the lamp between you and the ginnel. A bottle outside the door (and one in the kitchen). |
-| ![cordon](docs/screens/35_cordon.png) | **The cordon.** The line's barrier across the road at No. 22, a crashed car against it. You won't climb it. |
-| ![gardens](docs/screens/37_wall_top.png) | **The gardens**, through ginnel A (18/20): a fence, the shed roof, the wall, another fence. Jamie takes the same way. |
-| ![gate](docs/screens/38_the_gate.png) | **The gate** at ginnel B (26/28), back to the street past the cordon. The scratch happens here in 2.6. |
-| ![evac](docs/screens/40_evacuation_point.png) | **The evacuation point.** Two floodlights, the patrol 4x4, two soldiers, Marsh, the truck with its flood on, and the barrier. |
+| ![mum](docs/screens/51_ringing_mum.png) | **(a) No. 14.** You ring mum. Her answerphone. Jamie's on the floor, drawing. |
+| ![drawing](docs/screens/52_the_drawing.png) | **His drawing**: the three of you, mum in her work coat, your massive hand holding his. |
+| ![or else](docs/screens/53_or_else.png) | **The impression.** `this is the line. stay in your homes. or else.` |
+| ![seek](docs/screens/56_holding_your_breath.png) | **Hide-and-seek**: you hide, he counts and comes looking. Hold [sprint] when he's right by you, or he hears you breathing. |
+| ![hand](docs/screens/57_hold_my_hand.png) | **(b) The megaphone**: evacuate to the end of Hazel Road. `can you hold my hand?` |
+| ![pryce](docs/screens/58_throw_something.png) | **(c) Down the road.** `throw something. like in films.` |
+| ![scratch](docs/screens/59_the_scratch.png) | **(d) The gate.** Mr Pryce comes through it. Jamie gets in front of you. |
+| ![nothing](docs/screens/60_its_nothing.png) | `i'm fine. it's nothing.` |
+| ![scratch](docs/screens/61_only_a_scratch.png) | **(e) The checkpoint.** `it's only a scratch.` |
+| ![closeup](docs/screens/63_closeup.png) | **Marsh.** He looks at you. |
+| ![held](docs/screens/66_held_back.png) | After the shot (a hard cut to black). |
+| ![alone](docs/screens/68_alone.png) | **(f)** Alone. The truck's lights going down the road. |
+| ![title](docs/screens/69_hold_my_hand.png) | |
 
 ### What to test
 
-1. **New game** starts chapter one inside No. 14, with Jamie.
-2. **Out of the front door** (e at the door). It should be the door that takes the e, not Jamie's hand.
-3. **Mr Pryce.**
-   - Pick up the bottle by your door.
-   - Throw it back the way you came, then hide behind the car (560) as he goes to look.
-   - Then get to the ginnel.
-4. **The cordon.** Walk on past the ginnel: the road's shut. Jump at it to hear why.
-5. **The gardens.** Through the ginnel, then over the fence, up the shed, onto the wall, down the other side, and over the next fence. Jamie should come every step of the way.
-6. **The gate.** Back out to the street, then walk to the floodlights. The soldiers and Marsh just stand there for now. The barrier is the end.
-7. **Retry checkpoints.** They're hidden and save quietly:
-   - on the doorstep (before c)
-   - in the last garden (before d)
-   - back on the street past the gate (before e)
+1. **New game.** The phone rings out to mum's answerphone, then Jamie calls you over. Walk to him to see the drawing.
+2. **The impression**, then **hide-and-seek**. He counts in the kitchen: hide under the stairs or in the cupboard upstairs.
+   - Breathe while he's standing by you and he finds you.
+   - Hold [sprint] (4 s of breath at most) and he gives up. Come out to finish.
+   - Try not hiding at all, or coming out early: he calls it cheating and counts again. After three goes it ends either way.
+3. **Try the front door before the megaphone**: Jamie says mum said not to.
+4. **The megaphone.** When he asks to hold your hand, `e` takes it (wherever you're standing). Wait and he says please.
+5. **The street**: the line about Pryce and the bottle, then the cordon, the ginnel and the gardens (all as in 2.5).
+6. **The gate at ginnel B** (after the last fence): the scratch. You lose control for a moment. Then he hides his arm.
+7. **Walk to the floodlights.** From there it plays out by itself, to the title card and back to the title screen.
+8. **Checkpoints**: die on the street (Pryce) and you're back on the doorstep. Quit during the opening and continue, and the opening plays again from the start.
 
-   Die after one (get grabbed and lose the struggle) and you're back at it, with Jamie.
+## Phase 2.5: Hazel Road, the prologue's level
+
+The whole of chapter one's level, west to east (tests/walk.tscn walks it with the scenes switched off):
+
+| | |
+|---|---|
+| ![home](docs/screens/31_home.png) | **No. 14.** You start downstairs with Jamie. Under the stairs and the cupboard in his room upstairs are the hide-and-seek spots. |
+| ![pryce](docs/screens/33_pryce.png) | **The street.** Mr Pryce under the lamp between you and the ginnel. A bottle outside the door (and one in the kitchen). |
+| ![cordon](docs/screens/35_cordon.png) | **The cordon.** The line's barrier across the road at No. 22, a crashed car against it. You won't climb it. |
+| ![gardens](docs/screens/37_wall_top.png) | **The gardens**, through ginnel A (18/20): a fence, the shed roof, the wall, another fence. Jamie takes the same way. |
+| ![gate](docs/screens/38_the_gate.png) | **The gate** at ginnel B (26/28), back to the street past the cordon, where the scratch happens. |
+| ![evac](docs/screens/40_evacuation_point.png) | **The evacuation point.** Two floodlights, the patrol 4x4, two soldiers, Marsh, the truck with its flood on, and the barrier. |
 
 ## The sandbox (Phase 1's test area)
 
@@ -97,12 +114,24 @@ The street wakes up to the line's megaphone (`???`). Home is No. 14.
 ### Automated tests
 
 ```bash
-godot --headless --path holloway res://tests/smoke.tscn   # the sandbox: every system
-godot --headless --path holloway res://tests/walk.tscn    # hazel road, end to end
+godot --headless --path holloway res://tests/smoke.tscn     # the sandbox: every system
+godot --headless --path holloway res://tests/walk.tscn      # hazel road, end to end, no scenes
+godot --headless --path holloway res://tests/prologue.tscn  # chapter one with its script, at 4x
 ```
 
-**walk** (41 checks) plays chapter one's level with real inputs. It covers:
-- out of the front door
+**prologue** (47 checks) plays chapter one with its script, at 4x speed. It uses real inputs where you play:
+- the phone and the drawing
+- hide-and-seek twice: found once for breathing, then holding your breath until he gives up
+- taking his hand, and the doors (shut until the megaphone)
+- the bottle hint
+- the scratch (the same Mr Pryce, brought to the gate)
+- the checkpoint: the tagline, the rename, the close-up, the last line by key, the cut
+- the title card, and back to the title screen
+
+It skips Pryce's stretch and the first gardens, which walk plays.
+
+**walk** (42 checks) plays chapter one's level with real inputs, scenes off. It covers:
+- the front door, shut until the evacuation, then out of it
 - the bottle and the car past Mr Pryce
 - the cordon
 - the ginnel
