@@ -4,8 +4,10 @@ extends Control
 ## (grey to ember orange) and a quiet tick plays when the selection moves.
 ## Used by the title, the pause menu, the settings and the yes / no question.
 ##
-## Items: {id, text, value ("" = none), enabled}. Items with a value (the
-## settings) change with left / right or a click on the arrows.
+## Items: {id, text, value ("" = none), note ("" = none), enabled}. Items
+## with a value (the settings) change with left / right or a click on the
+## arrows. A note is only words in the same column ("sure? it starts over",
+## "saved"): the item still activates like any other.
 ## Keys: up / down (W / S, arrows), enter / space / E, left / right (A / D).
 
 signal activated(id: String)
@@ -36,7 +38,8 @@ func set_items(list: Array) -> void:
 	items = []
 	for it in list:
 		var d: Dictionary = {"id": str(it.get("id", "")), "text": str(it.get("text", "")),
-				"value": str(it.get("value", "")), "enabled": bool(it.get("enabled", true))}
+				"value": str(it.get("value", "")), "note": str(it.get("note", "")),
+				"enabled": bool(it.get("enabled", true))}
 		items.append(d)
 	_warm.resize(items.size())
 	for i in _warm.size():
@@ -53,6 +56,14 @@ func set_value(id: String, v: String) -> void:
 	for it in items:
 		if it.id == id:
 			it.value = v
+	queue_redraw()
+
+
+## Words beside an item that don't make it a setting (see the header).
+func set_note(id: String, n: String) -> void:
+	for it in items:
+		if it.id == id:
+			it.note = n
 	queue_redraw()
 
 
@@ -184,3 +195,5 @@ func _draw() -> void:
 			var sel := i == selected
 			draw_string(font, Vector2(value_x, y), ("<  %s  >" % it.value) if sel else ("   %s" % it.value),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
+		elif it.note != "":
+			draw_string(font, Vector2(value_x, y), "   " + it.note, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)

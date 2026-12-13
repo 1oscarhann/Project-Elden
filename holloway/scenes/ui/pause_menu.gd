@@ -85,7 +85,7 @@ func _on_menu(id: String) -> void:
 			close()
 		"save":
 			save_requested.emit()
-			menu.set_value("save", "saved")
+			menu.set_note("save", "saved")
 			menu.set_enabled("save", false)
 		"load":
 			close()
@@ -127,7 +127,7 @@ func open() -> void:
 	settings_menu.visible = false
 	menu.active = true
 	menu.select(0, false)
-	menu.set_value("save", "" if SaveManager.can_manual_save() else "only at a safe spot")
+	menu.set_note("save", "" if SaveManager.can_manual_save() else "only at a safe spot")
 	menu.set_enabled("save", SaveManager.can_manual_save())
 	menu.set_enabled("load", SaveManager.has_save())
 	get_tree().paused = true

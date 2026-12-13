@@ -139,6 +139,7 @@ godot --headless --path . res://tests/walk.tscn    # 42 checks: chapter one's le
 godot --headless --path . res://tests/prologue.tscn  # 47 checks: chapter one with its script, at 4x
 godot --headless --path . res://tests/country.tscn   # 18 checks: chapter two's art and lights
 godot --headless --path . res://tests/out_of_town.tscn  # 56 checks: chapter two's level, end to end, scenes off
+godot --headless --path . res://tests/title.tscn     # 4 checks: new game over a save (asks, then starts)
 ```
 
 `COUNTRY_ONLY=bypass,inside` (env) makes the country test shoot only those sets

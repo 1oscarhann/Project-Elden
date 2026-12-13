@@ -203,6 +203,7 @@ variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
     - Art: `petrol/rear`, the back of the shop from the field (barred window, the steel back door, a bin).
     - Actors: `jamie_body` and `raider_body` (a `Human` in the `dead` pose).
   - Debug: **F4** on the title screen starts chapter two.
+  - **Fixed after 3.4: new game was stuck at "sure? it starts over"** (when there was a save). The question sat in the menu's value column, and a row with a value is a setting, so pressing it again only "adjusted" it. Menus now have `note`s (words beside an item that don't make it a setting): the title's question and the pause menu's "saved" / "only at a safe spot". `tests/title.tscn` (4 checks: keyboard and mouse).
   - **`tests/out_of_town.tscn`**: 56 checks. It walks the whole level, scenes off, through every route (the alley's fences, the station, the field, up onto the jam, inside a car, a pier, down and up the far path, the field gates, through the farmhouse and the barn, up the hill), then dies at the top and comes back at the hill checkpoint. 14 shots (`docs/screens/90` to `103`).
 
 ## Phase 2: Chapter 1 "jamie", the real prologue. DONE (you moved on to Phase 3)

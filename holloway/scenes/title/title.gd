@@ -85,7 +85,7 @@ func _items() -> void:
 	var has := SaveManager.has_save()
 	menu.set_items([
 		{"id": "continue", "text": "continue", "enabled": has},
-		{"id": "new", "text": "new game", "value": "sure? it starts over" if _confirm else ""},
+		{"id": "new", "text": "new game", "note": "sure? it starts over" if _confirm else ""},
 		{"id": "settings", "text": "settings"},
 		{"id": "quit", "text": "quit"},
 	])
@@ -99,7 +99,9 @@ func _on_menu(id: String) -> void:
 		"new":
 			if SaveManager.has_save() and not _confirm:
 				_confirm = true
-				menu.set_value("new", "sure? it starts over")
+				# A note, not a value: a value would make the row a setting,
+				# and pressing it again would only "adjust" it (stuck).
+				menu.set_note("new", "sure? it starts over")
 				return
 			SaveManager.new_game()
 		"settings":
