@@ -20,7 +20,9 @@ extends Node2D
 ##     (phone:voicemail_cut) and the screen goes black for good (flag
 ##     `phone_dead`).
 ##   - after that, `phone` lifts a dead phone. You look at it and put it away.
-## A sequence can make a call too (`phone` step), on the same battery.
+## A sequence can make a call too (`phone` step), on the same battery, or
+## offer you one (offer(): the game takes it out for you, once, mum on the
+## screen; `phone` rings her, moving puts it away).
 
 signal lifted
 ## reason: "hung_up" (you stopped it), "done" (the call ended), "dead" (the
@@ -56,6 +58,8 @@ var light_strength := 0.55
 
 var _token := 0
 var _scripted := false
+## Out because the game offered it (offer()): `phone` dials instead of hanging up.
+var _offered := false
 var _ring: AudioStreamPlayer = null
 var _glow: PointLight2D
 var _layer: CanvasLayer
@@ -94,12 +98,34 @@ func is_lit() -> bool:
 	return is_up() and not dead
 
 
-## `phone` pressed: lift it, or hang up.
+## `phone` pressed: lift it, or hang up (or, offered, ring her).
 func toggle() -> void:
-	if is_up():
+	if _offered and up == Up.LOOK:
+		_offered = false
+		_token += 1
+		_run(_token, false, true)
+	elif is_up():
 		hang_up()
 	elif enabled() and can_lift():
 		_start(false, false)
+
+
+## The game asks, once: the phone comes out in your hand with mum on the
+## screen, and waits. `phone` rings her; moving (or anything else) puts it
+## away. Nothing's spent until you ring. A dead phone is just looked at.
+func offer() -> void:
+	if is_up():
+		return
+	if dead:
+		_start(false, false)
+		return
+	_token += 1
+	_scripted = false
+	_offered = true
+	up = Up.LOOK
+	_pose("phone_look")
+	lifted.emit()
+	screen.show_state("ready", battery)
 
 
 func can_lift() -> bool:
@@ -155,10 +181,12 @@ func _start(scripted: bool, last: bool) -> void:
 	_run(_token, last)
 
 
-func _run(t: int, last: bool) -> void:
-	up = Up.LOOK
-	_pose("phone_look")
-	lifted.emit()
+## offered: it's already out (offer()), so straight to dialling.
+func _run(t: int, last: bool, offered := false) -> void:
+	if not offered:
+		up = Up.LOOK
+		_pose("phone_look")
+		lifted.emit()
 	if dead:
 		screen.show_state("dead", battery)
 		AudioDirector.play_ui("click", -20)
@@ -228,6 +256,7 @@ func _finish(reason: String) -> void:
 		CaptionManager.drop(DIALOGUE)
 	up = Up.NONE
 	_scripted = false
+	_offered = false
 	if p.pose.begins_with("phone"):
 		p.hold_pose("")
 	screen.show_state("off", battery)

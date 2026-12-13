@@ -4,8 +4,9 @@ extends Node2D
 ## (screen space, under the post FX so it gets the grain). There's no HUD;
 ## this is the only thing that shows, and only while the phone is up.
 ##
-## States: "off" (slid away), "calling" (mum, dots), "connected" (mum, the
-## call timer), "ended", "dead" (a black screen and a faint reflection).
+## States: "off" (slid away), "ready" (mum, and the call button: offered,
+## waiting for you), "calling" (mum, dots), "connected" (mum, the call
+## timer), "ended", "dead" (a black screen and a faint reflection).
 ## The battery is a little icon and a percentage. It's red from the start
 ## (it's under 20%): one of the few red things in the game, on purpose.
 ## The end-call button is red too.
@@ -86,6 +87,14 @@ func _draw() -> void:
 			_text("%d:%02d" % [s / 60, s % 60], Vector2(cx, scr.position.y + 34), w, DIM)
 		"ended":
 			_text("ended", Vector2(cx, scr.position.y + 34), w, DIM)
+	if state == "ready":
+		# The call button: pale, not green (red's the only colour). A little
+		# handset on it.
+		var c := Vector2(SIZE.x * 0.5, scr.end.y - 9)
+		draw_circle(c, 5.0, DIM)
+		draw_rect(Rect2(c.x - 3, c.y - 1, 6, 2), SCREEN)
+		draw_rect(Rect2(c.x - 3, c.y - 2, 1, 2), SCREEN)
+		draw_rect(Rect2(c.x + 2, c.y - 2, 1, 2), SCREEN)
 	if state in ["calling", "connected"]:
 		# The red end-call button.
 		var c := Vector2(SIZE.x * 0.5, scr.end.y - 9)

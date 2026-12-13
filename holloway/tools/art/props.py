@@ -5,6 +5,7 @@
   props/shards    4 frames of 4x4 glass bits (the burst when a bottle smashes)
   props/blood     3 frames of 12x4 splats on the floor. RED: the one loud colour
   props/drip      2x2 blood drop particle
+  props/drawing   12x5  his drawing, lying on the road where it fell (ch2)
 """
 import random
 
@@ -82,9 +83,30 @@ def drip():
     save(cv, "props/drip")
 
 
+def drawing():
+    """His drawing, face up on the road: a sheet seen at the road's slant (a
+    sheared rectangle), the felt-tip marks the same as the one he held up
+    (humans.py's "paper" item): two figures, a coat, the grass."""
+    cv = Canvas(12, 5)
+    paper, edge = (150, 146, 136), (118, 114, 106)
+    for y in range(5):
+        x0 = 2 - y // 2                                 # the far edge leans back
+        cv.rect(x0, y, 9, 1, paper, 0.08)
+        cv.px(x0, y, edge, 0.06)
+        cv.px(x0 + 8, y, edge, 0.06)
+    cv.rect(1, 4, 9, 1, edge, 0.06)                     # the near edge, curled
+    cv.px(3, 1, (60, 66, 92), 0.1)                      # you
+    cv.px(3, 2, (60, 66, 92), 0.1)
+    cv.px(6, 1, (60, 66, 92), 0.1)                      # him
+    cv.px(5, 2, (120, 40, 36), 0.1)                     # mum's work coat
+    cv.rect(2, 3, 6, 1, (70, 96, 60), 0.1)              # the grass
+    save(cv, "props/drawing")
+
+
 def build():
     bottle()
     brick()
     shards()
     blood()
     drip()
+    drawing()

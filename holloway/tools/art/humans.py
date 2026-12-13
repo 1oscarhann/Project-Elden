@@ -616,6 +616,10 @@ def crouched(**kw):
 HOLD_HAND = (16, 29)
 JAMIE_HAND = (31, 29)
 HOLD_GAP = (JAMIE_HAND[0] - 24) + (24 - HOLD_HAND[0])
+# Kneeling by him (ch2): your hand on the road, on his (his dead pose's hand
+# is 10 px ahead of his middle, so you kneel KNEEL_HAND[0] - 24 + 10 px from
+# him, facing him).
+KNEEL_HAND = (36, 45)
 
 
 def player_anims():
@@ -733,6 +737,14 @@ def player_anims():
         dict(hip=(23, 36), top=25, head_top=14, lean=2.5, head_fwd=0.5, back_foot=(16, FLOOR), front_foot=(30, FLOOR),
              back_hand=(24, 35), front_hand=(28, 36), tilt=1),
     ], 0.7, True)
+    # Holding his hand one last time (ch2): on your knees by him, bent over,
+    # the front arm down to the road where his hand is (KNEEL_HAND).
+    A["kneel_hold"] = ([
+        dict(hip=(22, 36), top=26, head_top=15, lean=4.0, head_fwd=1.5, tilt=1, back_foot=(15, FLOOR),
+             front_foot=(29, FLOOR), back_hand=(27, 36), front_hand=KNEEL_HAND),
+        dict(hip=(22, 36), top=26, head_top=16, lean=4.5, head_fwd=1.5, tilt=1, back_foot=(15, FLOOR),
+             front_foot=(29, FLOOR), back_hand=(27, 37), front_hand=KNEEL_HAND),
+    ], 0.5, True)
     return A
 
 

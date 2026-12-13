@@ -124,6 +124,12 @@
    "count": 2,
    "fps": 0.7,
    "loop": true
+  },
+  "kneel_hold": {
+   "row": 20,
+   "count": 2,
+   "fps": 0.5,
+   "loop": true
   }
  }
 }
