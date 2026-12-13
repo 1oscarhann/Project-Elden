@@ -1,0 +1,568 @@
+[gd_scene load_steps=60 format=3]
+
+[ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
+[ext_resource type="Texture2D" path="res://art/jam/tracks.tres" id="2_tracks"]
+[ext_resource type="Texture2D" path="res://art/country/field_back.tres" id="3_field_back"]
+[ext_resource type="Texture2D" path="res://art/jam/stencils.tres" id="4_stencils"]
+[ext_resource type="Texture2D" path="res://art/country/hedgerow.tres" id="5_hedgerow"]
+[ext_resource type="Texture2D" path="res://art/petrol/canopy.tres" id="6_canopy"]
+[ext_resource type="Texture2D" path="res://art/petrol/pumps.tres" id="7_pumps"]
+[ext_resource type="Texture2D" path="res://art/petrol/shop.tres" id="8_shop"]
+[ext_resource type="Texture2D" path="res://art/petrol/totem.tres" id="9_totem"]
+[ext_resource type="Texture2D" path="res://art/petrol/forecourt.tres" id="10_forecourt"]
+[ext_resource type="Texture2D" path="res://art/country/bank.tres" id="11_bank"]
+[ext_resource type="Texture2D" path="res://art/country/bank_path.tres" id="12_bank_path"]
+[ext_resource type="Texture2D" path="res://art/country/overpass.tres" id="13_overpass"]
+[ext_resource type="Texture2D" path="res://art/country/armco.tres" id="14_armco"]
+[ext_resource type="Texture2D" path="res://art/country/road_sign.tres" id="15_road_sign"]
+[ext_resource type="Texture2D" path="res://art/country/bypass_ground.tres" id="16_bypass_ground"]
+[ext_resource type="Texture2D" path="res://art/jam/strewn.tres" id="17_strewn"]
+[ext_resource type="Texture2D" path="res://art/country/hedge_tree_a.tres" id="18_hedge_tree_a"]
+[ext_resource type="Texture2D" path="res://art/country/hedge_tree_b.tres" id="19_hedge_tree_b"]
+[ext_resource type="Texture2D" path="res://art/country/hedgerow_gap.tres" id="20_hedgerow_gap"]
+[ext_resource type="Texture2D" path="res://art/country/gate.tres" id="21_gate"]
+[ext_resource type="Texture2D" path="res://art/farm/house.tres" id="22_house"]
+[ext_resource type="Texture2D" path="res://art/farm/trough.tres" id="23_trough"]
+[ext_resource type="Texture2D" path="res://art/farm/barn.tres" id="24_barn"]
+[ext_resource type="Texture2D" path="res://art/farm/bales.tres" id="25_bales"]
+[ext_resource type="Texture2D" path="res://art/country/lane_ground.tres" id="26_lane_ground"]
+[ext_resource type="Texture2D" path="res://art/country/track_ground.tres" id="27_track_ground"]
+[ext_resource type="Texture2D" path="res://art/country/yard_ground.tres" id="28_yard_ground"]
+[ext_resource type="Texture2D" path="res://art/country/hill_crest.tres" id="29_hill_crest"]
+[ext_resource type="Texture2D" path="res://art/petrol/rear.tres" id="30_rear"]
+[ext_resource type="Texture2D" path="res://art/country/field_ground.tres" id="31_field_ground"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="32_solid_block"]
+[ext_resource type="Texture2D" path="res://art/street/facade_m.tres" id="33_facade_m"]
+[ext_resource type="Texture2D" path="res://art/street/facade_n.tres" id="34_facade_n"]
+[ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="35_hiding_spot"]
+[ext_resource type="Texture2D" path="res://art/street/facade_o.tres" id="36_facade_o"]
+[ext_resource type="Texture2D" path="res://art/street/facade_p.tres" id="37_facade_p"]
+[ext_resource type="Texture2D" path="res://art/garden/wall.tres" id="38_wall"]
+[ext_resource type="Script" path="res://scenes/world/lane_door.gd" id="39_lane_door"]
+[ext_resource type="Script" path="res://scenes/world/street_light.gd" id="40_street_light"]
+[ext_resource type="Texture2D" path="res://art/street/car_hatch.tres" id="41_car_hatch"]
+[ext_resource type="Texture2D" path="res://art/clutter/wardrobe.tres" id="42_wardrobe"]
+[ext_resource type="Texture2D" path="res://art/clutter/bin_bags.tres" id="43_bin_bags"]
+[ext_resource type="Texture2D" path="res://art/clutter/bus_stop.tres" id="44_bus_stop"]
+[ext_resource type="Script" path="res://scenes/world/window_light.gd" id="45_window_light"]
+[ext_resource type="Texture2D" path="res://art/clutter/police_sign.tres" id="46_police_sign"]
+[ext_resource type="Texture2D" path="res://art/clutter/litter.tres" id="47_litter"]
+[ext_resource type="Texture2D" path="res://art/garden/ground.tres" id="48_ground"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_a.tres" id="49_rear_a"]
+[ext_resource type="Texture2D" path="res://art/garden/rear_b.tres" id="50_rear_b"]
+[ext_resource type="Texture2D" path="res://art/garden/gate.tres" id="51_gate"]
+[ext_resource type="Texture2D" path="res://art/garden/fence.tres" id="52_fence"]
+[ext_resource type="Script" path="res://scenes/world/ledge.gd" id="53_ledge"]
+[ext_resource type="Texture2D" path="res://art/garden/washing_line.tres" id="54_washing_line"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="55_pickup"]
+
+[sub_resource type="OccluderPolygon2D" id="s1"]
+polygon = PackedVector2Array(234, 22, 310, 22, 312, 40, 232, 40)
+
+[sub_resource type="OccluderPolygon2D" id="s2"]
+polygon = PackedVector2Array(15, -44, 41, -44, 41, 12, 15, 12)
+
+[sub_resource type="OccluderPolygon2D" id="s3"]
+polygon = PackedVector2Array(551, -52, 573, -52, 573, 12, 551, 12)
+
+[sub_resource type="OccluderPolygon2D" id="s4"]
+polygon = PackedVector2Array(665, -8, 677, -8, 677, 12, 665, 12)
+
+[node name="chunk_0" type="Node2D"]
+
+[node name="GroundTown" type="Sprite2D" parent="."]
+position = Vector2(-400, -8)
+texture = ExtResource("1_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 1168, 96)
+z_index = -6
+
+[node name="TracksTown" type="Sprite2D" parent="."]
+position = Vector2(700, 28)
+texture = ExtResource("2_tracks")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 68, 12)
+z_index = -4
+
+[node name="FieldBackTown" type="Sprite2D" parent="."]
+position = Vector2(620, -152)
+texture = ExtResource("3_field_back")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 148, 140)
+z_index = -8
+light_mask = 2
+
+[node name="FieldBackWaste" type="Sprite2D" parent="."]
+position = Vector2(620, -1152)
+texture = ExtResource("3_field_back")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 148, 140)
+z_index = -8
+light_mask = 2
+
+[node name="Floor0" type="StaticBody2D" parent="."]
+position = Vector2(-216, 0)
+script = ExtResource("32_solid_block")
+size = Vector2(216, 64)
+
+[node name="StreetFloor" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("32_solid_block")
+size = Vector2(768, 64)
+
+[node name="StreetEndL" type="StaticBody2D" parent="."]
+position = Vector2(-200, -400)
+script = ExtResource("32_solid_block")
+size = Vector2(16, 464)
+
+[node name="No26" type="Sprite2D" parent="."]
+position = Vector2(-320, -224)
+texture = ExtResource("33_facade_m")
+centered = false
+
+[node name="No28" type="Sprite2D" parent="."]
+position = Vector2(-32, -224)
+texture = ExtResource("34_facade_n")
+centered = false
+
+[node name="Doorway28" type="Area2D" parent="."]
+position = Vector2(3, 0)
+script = ExtResource("35_hiding_spot")
+kind = "doorway"
+hide_offset = Vector2(0, -2)
+hidden_z = 0
+
+[node name="No30" type="Sprite2D" parent="."]
+position = Vector2(192, -224)
+texture = ExtResource("36_facade_o")
+centered = false
+
+[node name="Doorway30" type="Area2D" parent="."]
+position = Vector2(227, 0)
+script = ExtResource("35_hiding_spot")
+kind = "doorway"
+hide_offset = Vector2(0, -2)
+hidden_z = 0
+
+[node name="No32" type="Sprite2D" parent="."]
+position = Vector2(416, -224)
+texture = ExtResource("37_facade_p")
+centered = false
+
+[node name="GinnelDarkB" type="ColorRect" parent="."]
+offset_left = -96
+offset_top = -158
+offset_right = -32
+offset_bottom = -8
+color = Color(0.015, 0.015, 0.02, 1)
+
+[node name="GinnelLintelB" type="Sprite2D" parent="."]
+position = Vector2(-96, -224)
+texture = ExtResource("38_wall")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 66)
+
+[node name="GinnelB" type="Area2D" parent="."]
+position = Vector2(-64, 0)
+script = ExtResource("39_lane_door")
+pair_id = "ginnel_b"
+sound = "creak"
+reach = Vector2(40, 40)
+
+[node name="Lamp122" type="Node2D" parent="."]
+position = Vector2(122, -4)
+script = ExtResource("40_street_light")
+on = false
+
+[node name="Lamp452" type="Node2D" parent="."]
+position = Vector2(452, -4)
+script = ExtResource("40_street_light")
+on = false
+
+[node name="Car272" type="Sprite2D" parent="."]
+position = Vector2(228, 6)
+texture = ExtResource("41_car_hatch")
+centered = false
+z_index = 1
+
+[node name="CarShadow272" type="LightOccluder2D" parent="."]
+occluder = SubResource("s1")
+
+[node name="BehindCar272" type="Area2D" parent="."]
+position = Vector2(272, 0)
+script = ExtResource("35_hiding_spot")
+kind = "car"
+hide_offset = Vector2(-8, 36)
+hidden_z = 0
+reach = Vector2(64, 36)
+
+[node name="Wardrobe" type="Sprite2D" parent="."]
+position = Vector2(12, -50)
+texture = ExtResource("42_wardrobe")
+centered = false
+z_index = 1
+
+[node name="WardrobeShadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s2")
+
+[node name="HideWardrobe" type="Area2D" parent="."]
+position = Vector2(28, 0)
+script = ExtResource("35_hiding_spot")
+kind = "wardrobe"
+pose = "crouch"
+hide_offset = Vector2(0, 10)
+hidden_z = 0
+reach = Vector2(26, 36)
+sound = "creak"
+
+[node name="BinBags28" type="Sprite2D" parent="."]
+position = Vector2(48, 0)
+texture = ExtResource("43_bin_bags")
+centered = false
+z_index = 1
+
+[node name="BusStop" type="Sprite2D" parent="."]
+position = Vector2(492, -58)
+texture = ExtResource("44_bus_stop")
+centered = false
+z_index = 1
+
+[node name="BusStopShadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s3")
+
+[node name="HideBusStop" type="Area2D" parent="."]
+position = Vector2(562, 0)
+script = ExtResource("35_hiding_spot")
+kind = "shelter"
+pose = "crouch"
+hide_offset = Vector2(0, 10)
+hidden_z = 0
+reach = Vector2(40, 36)
+
+[node name="AdPanel" type="Node2D" parent="."]
+position = Vector2(554, -45)
+script = ExtResource("45_window_light")
+size = Vector2(16, 46)
+kind = "panel"
+glow = 0.1
+spill = 0.7
+z_index = 1
+
+[node name="PoliceSign" type="Sprite2D" parent="."]
+position = Vector2(662, -14)
+texture = ExtResource("46_police_sign")
+centered = false
+z_index = 1
+
+[node name="PoliceSignShadow" type="LightOccluder2D" parent="."]
+occluder = SubResource("s4")
+
+[node name="Litter0" type="Sprite2D" parent="."]
+position = Vector2(243, -1)
+centered = false
+hframes = 8
+frame = 0
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter2" type="Sprite2D" parent="."]
+position = Vector2(537, 30)
+centered = false
+hframes = 8
+frame = 4
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter3" type="Sprite2D" parent="."]
+position = Vector2(113, 3)
+centered = false
+hframes = 8
+frame = 4
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter8" type="Sprite2D" parent="."]
+position = Vector2(53, 35)
+centered = false
+hframes = 8
+frame = 1
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter11" type="Sprite2D" parent="."]
+position = Vector2(79, 1)
+centered = false
+hframes = 8
+frame = 0
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter17" type="Sprite2D" parent="."]
+position = Vector2(560, 2)
+centered = false
+hframes = 8
+frame = 3
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter19" type="Sprite2D" parent="."]
+position = Vector2(676, 61)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter20" type="Sprite2D" parent="."]
+position = Vector2(171, 46)
+centered = false
+hframes = 8
+frame = 2
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter25" type="Sprite2D" parent="."]
+position = Vector2(417, 38)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter28" type="Sprite2D" parent="."]
+position = Vector2(220, 45)
+centered = false
+hframes = 8
+frame = 1
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter29" type="Sprite2D" parent="."]
+position = Vector2(-36, 0)
+centered = false
+hframes = 8
+frame = 0
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter33" type="Sprite2D" parent="."]
+position = Vector2(612, 3)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter34" type="Sprite2D" parent="."]
+position = Vector2(497, 3)
+centered = false
+hframes = 8
+frame = 6
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter35" type="Sprite2D" parent="."]
+position = Vector2(349, 0)
+centered = false
+hframes = 8
+frame = 0
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter37" type="Sprite2D" parent="."]
+position = Vector2(184, 31)
+centered = false
+hframes = 8
+frame = 3
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter38" type="Sprite2D" parent="."]
+position = Vector2(588, 49)
+centered = false
+hframes = 8
+frame = 2
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter41" type="Sprite2D" parent="."]
+position = Vector2(382, 49)
+centered = false
+hframes = 8
+frame = 3
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter42" type="Sprite2D" parent="."]
+position = Vector2(182, 55)
+centered = false
+hframes = 8
+frame = 4
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter43" type="Sprite2D" parent="."]
+position = Vector2(76, 32)
+centered = false
+hframes = 8
+frame = 7
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter44" type="Sprite2D" parent="."]
+position = Vector2(490, 56)
+centered = false
+hframes = 8
+frame = 4
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter45" type="Sprite2D" parent="."]
+position = Vector2(6, 4)
+centered = false
+hframes = 8
+frame = 2
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter46" type="Sprite2D" parent="."]
+position = Vector2(582, 35)
+centered = false
+hframes = 8
+frame = 0
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter49" type="Sprite2D" parent="."]
+position = Vector2(36, 29)
+centered = false
+hframes = 8
+frame = 1
+flip_h = false
+texture = ExtResource("47_litter")
+
+[node name="Litter50" type="Sprite2D" parent="."]
+position = Vector2(439, 30)
+centered = false
+hframes = 8
+frame = 7
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="Litter53" type="Sprite2D" parent="."]
+position = Vector2(25, 35)
+centered = false
+hframes = 8
+frame = 7
+flip_h = true
+texture = ExtResource("47_litter")
+
+[node name="GardenGround" type="Sprite2D" parent="."]
+position = Vector2(-200, -1004)
+texture = ExtResource("48_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 968, 48)
+
+[node name="GardenFloor" type="StaticBody2D" parent="."]
+position = Vector2(-200, -1000)
+script = ExtResource("32_solid_block")
+size = Vector2(968, 64)
+
+[node name="GardenEndL" type="StaticBody2D" parent="."]
+position = Vector2(-216, -1400)
+script = ExtResource("32_solid_block")
+size = Vector2(16, 464)
+
+[node name="GardenWallL" type="Sprite2D" parent="."]
+position = Vector2(-220, -1088)
+texture = ExtResource("38_wall")
+centered = false
+
+[node name="Back26" type="Sprite2D" parent="."]
+position = Vector2(-320, -1220)
+texture = ExtResource("49_rear_a")
+centered = false
+
+[node name="Back28" type="Sprite2D" parent="."]
+position = Vector2(-32, -1220)
+texture = ExtResource("50_rear_b")
+centered = false
+
+[node name="Back30" type="Sprite2D" parent="."]
+position = Vector2(192, -1220)
+texture = ExtResource("49_rear_a")
+centered = false
+
+[node name="Back32" type="Sprite2D" parent="."]
+position = Vector2(416, -1220)
+texture = ExtResource("50_rear_b")
+centered = false
+
+[node name="GinnelGateB" type="Sprite2D" parent="."]
+position = Vector2(-84, -1066)
+texture = ExtResource("51_gate")
+centered = false
+
+[node name="GinnelBackB" type="Area2D" parent="."]
+position = Vector2(-64, -1000)
+script = ExtResource("39_lane_door")
+pair_id = "ginnel_b"
+sound = "creak"
+reach = Vector2(40, 40)
+
+[node name="Fence192" type="Sprite2D" parent="."]
+position = Vector2(180, -1056)
+texture = ExtResource("52_fence")
+centered = false
+
+[node name="FenceBlock192" type="StaticBody2D" parent="."]
+position = Vector2(189, -1050)
+script = ExtResource("32_solid_block")
+size = Vector2(6, 50)
+
+[node name="FenceVault192" type="Area2D" parent="."]
+position = Vector2(192, -1000)
+script = ExtResource("53_ledge")
+kind = "vault"
+top = Vector2(0, -52)
+land_distance = 16.0
+reach = Vector2(48, 40)
+
+[node name="Fence640" type="Sprite2D" parent="."]
+position = Vector2(628, -1056)
+texture = ExtResource("52_fence")
+centered = false
+
+[node name="FenceBlock640" type="StaticBody2D" parent="."]
+position = Vector2(637, -1050)
+script = ExtResource("32_solid_block")
+size = Vector2(6, 50)
+
+[node name="FenceVault640" type="Area2D" parent="."]
+position = Vector2(640, -1000)
+script = ExtResource("53_ledge")
+kind = "vault"
+top = Vector2(0, -52)
+land_distance = 16.0
+reach = Vector2(48, 40)
+
+[node name="WashingLine" type="Sprite2D" parent="."]
+position = Vector2(300, -1056)
+texture = ExtResource("54_washing_line")
+centered = false
+
+[node name="Pickup_bottle_0" parent="." instance=ExtResource("55_pickup")]
+position = Vector2(400, -1000)
+item = "bottle"

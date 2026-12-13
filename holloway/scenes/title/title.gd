@@ -6,7 +6,7 @@ extends Control
 ##   settings    (SettingsMenu, kept from Night Shift)
 ##   quit
 ## Debug builds: F2 starts the sandbox (Phase 1's test area, the hidden
-## chapter the smoke test plays).
+## chapter the smoke test plays), F4 starts chapter two.
 
 const COL_TITLE := Color(0.9, 0.88, 0.84)
 ## The tagline is a dull red: the one colour the game lets be loud.
@@ -111,6 +111,10 @@ func _on_menu(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo \
-			and (event as InputEventKey).keycode == KEY_F2:
-		SaveManager.new_game("sandbox")
+	if not (OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo):
+		return
+	match (event as InputEventKey).keycode:
+		KEY_F2:
+			SaveManager.new_game("sandbox")
+		KEY_F4:
+			SaveManager.new_game("ch02")

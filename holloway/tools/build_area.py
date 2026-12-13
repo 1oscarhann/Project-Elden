@@ -15,17 +15,25 @@ Re-running it overwrites the scenes: never hand-edit areas/**.
 
   sandbox      Phase 1's test layout, frozen for the smoke test
   hazel_road   chapter one, the prologue
+  out_of_town  chapter two, "alone": the checkpoint at dawn, the edge of town,
+               the petrol station, the bypass jam, the countryside, the hill
+
+Town tables (TERRACE, GINNELS, the gardens...) build streets of houses, as in
+Hazel Road. Generic tables (SCENERY, FLOORS, DOORS, JAM, SECTIONS...) build
+anything else; a layout leaves out what it doesn't use (DEFAULTS).
 
 Lanes (scripts/core/lanes.gd): street floor y=0, gardens y=-1000, inside y=-2000.
 """
 import importlib
+import json
 import os
 import random
+import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-AREAS = ["sandbox", "hazel_road"]
+AREAS = ["sandbox", "hazel_road", "out_of_town"]
 
 CHUNK_W = 768
 FACADE_H = 216
@@ -34,6 +42,9 @@ DOOR_X = 35
 KERB = 12                            # street clutter stands with its foot here
 ACTORS_JSON = os.path.join(ROOT, "data", "actors.json")
 ROAD_Y = 44                          # Vehicle.ROAD_Y: the road line below a lane's floor
+# TimeOfDay.DARKNESS: the CanvasModulate by time of day.
+DARKNESS = {"night": (0.42, 0.44, 0.55), "dawn": (0.56, 0.6, 0.7)}
+FG_SCROLL = 1.5                      # foreground strips slide past this much faster than the world
 
 
 class Scene:
@@ -42,6 +53,7 @@ class Scene:
         self.sub = []
         self.nodes = []
         self._ids = {}
+        self._names = set()
 
     def res(self, kind, path):
         key = (kind, path)
@@ -57,6 +69,10 @@ class Scene:
         return 'SubResource("%s")' % sid
 
     def node(self, name, kind, parent=".", props=(), instance=None):
+        # Two siblings with one name: Godot keeps only one of them, silently.
+        if (parent, name) in self._names:
+            raise SystemExit("build_area: two nodes named %r under %r" % (name, parent))
+        self._names.add((parent, name))
         head = '[node name="%s"' % name
         if kind:
             head += ' type="%s"' % kind
@@ -153,8 +169,12 @@ def build_chunk(L, i):
     S, G, I = L.STREET_Y, L.GARDEN_Y, L.INSIDE_Y
     last = L.CHUNKS - 1
 
+    # ---- anything else, from the generic tables
+    generic(sc, L, i, x0, x1)
+
     # ---- street lane
-    sprite(sc, "StreetGround", "street/ground", x0, S - 8, region=(CHUNK_W, 96))
+    if L.STREET_GROUND:
+        sprite(sc, "StreetGround", L.STREET_GROUND, x0, S - 8, region=(CHUNK_W, 96))
     solid(sc, "StreetFloor", x0, S, CHUNK_W, 64)
     if in_chunk(L.STREET_END[0], i):
         solid(sc, "StreetEndL", L.STREET_END[0], -400, 16, 464)
@@ -265,14 +285,16 @@ def build_chunk(L, i):
                       ("refuse_line", line(L, refuse)), ("reach", v(60, 36))])
 
     # ---- garden lane
-    gx0, gx1 = max(x0, L.GARDEN_X0), min(x1, L.GARDEN_X1)
+    lo, hi = _span(L, i, -10 ** 6, 10 ** 6)      # the first and last chunks run on forever
+    gx0, gx1 = max(lo, L.GARDEN_X0), min(hi, L.GARDEN_X1)
     if gx0 < gx1:
         sprite(sc, "GardenGround", "garden/ground", gx0, G - 4, region=(gx1 - gx0, 48))
         solid(sc, "GardenFloor", gx0, G, gx1 - gx0, 64)
-    if in_chunk(L.GARDEN_X0, i):
+    gardens = L.GARDEN_X1 > L.GARDEN_X0
+    if gardens and in_chunk(L.GARDEN_X0, i):
         solid(sc, "GardenEndL", L.GARDEN_X0 - 16, G - 400, 16, 464)
         sprite(sc, "GardenWallL", "garden/wall", L.GARDEN_X0 - 20, G - 4 - 84)
-    if in_chunk(L.GARDEN_X1 - 1, i):
+    if gardens and in_chunk(L.GARDEN_X1 - 1, i):
         solid(sc, "GardenEndR", L.GARDEN_X1, G - 400, 16, 464)
         sprite(sc, "GardenWallR", "garden/wall", L.GARDEN_X1, G - 4 - 84)
     for k, (num, _art, x) in enumerate(L.TERRACE):
@@ -335,7 +357,7 @@ def build_chunk(L, i):
             sprite(sc, name, art, x, G + dy)
 
     # ---- inside No. 14
-    if in_chunk(L.HOME, i):
+    if L.HOME is not None and in_chunk(L.HOME, i):
         props = [("front_pair", q("front14")), ("back_pair", q("back14" if L.HOME_BACK_DOOR else "")),
                  ("grate_pair", q("grate14"))]
         exit_lock = getattr(L, "HOME_EXIT_LOCK", None)
@@ -376,6 +398,172 @@ def build_chunk(L, i):
     sc.write(os.path.join(out_dir(L), "chunk_%d.tscn" % i))
 
 
+# --------------------------------------------------------------------- generic
+#
+# Tables for anything that isn't a terrace. Every entry's last item is an
+# optional dict of extra properties (opts); "*_line" values are dialogue keys.
+#
+#   SCENERY     (name, art, x0, x1, foot_y, opts)  art standing with its bottom
+#               edge on foot_y. x1 None: one piece, its left edge at x0. Else
+#               repeated across x0..x1 (cut per chunk, the pattern unbroken).
+#               opts: z, mask (light mask: 2 = Moonlight.DISTANT), frames +
+#               frame (a sheet), flip, unshaded. Drawn in table order.
+#   FLOORS      (lane_y, x0, x1)                   ground you stand on
+#   WALLS       (name, x, lane_y)                  the end of a lane
+#   DOORS       (name, pair_id, x, y, opts)        LaneDoor
+#   HIDES       (name, kind, x, y, opts)           HidingSpot
+#   LEDGES      (name, kind, x, y, opts)           Ledge (vault / mantle)
+#   LAMPS       (name, x, y, opts)                 Lamp (PointLight2D)
+#   YARD_LAMPS  (name, x, y, opts)                 YardLamp
+#   FIRES       (name, x, y, opts)                 Fire
+#   JAM         (name, kind, x, facing, lights, opts)  JamCar on the road line of
+#               the street lane. opts hide: "behind" (crouched behind it), "in"
+#               (through its open door), None; the rest go to the car.
+#   SECTIONS    (name, layout, x, opts)            HouseSection on the inside lane
+
+DEFAULTS = {
+    "TERRACE": [], "GINNELS": [], "HOME": None, "HOME_BACK_DOOR": False, "LOCKED_DOORS": {},
+    "STREET_LIGHTS": [], "CARS": [], "DOORWAYS": [], "PICKUPS": [], "ZOMBIES": [], "CLUTTER": [],
+    "TAPE_SPAN": None, "TAPE_DOOR": None, "LITTER": (0, 0, 0, 1), "LITTER_AVOID": [], "BARRIERS": [],
+    "BLOCKS": [], "WINDOWS": [], "GARDEN_WINDOWS": [], "GARDEN_X0": 0, "GARDEN_X1": 0,
+    "GARDEN_HOUSES": [], "FENCES": [], "WALL": None, "MOON_X": [], "GARDEN_PROPS": [],
+    "TRIGGERS": [], "CHECKPOINTS": [], "ACTORS": [], "FOREGROUND_STREET": [], "FOREGROUND_GARDEN": [],
+    "STREET_GROUND": "street/ground",
+    "SCENERY": [], "FLOORS": [], "WALLS": [], "DOORS": [], "HIDES": [], "LEDGES": [], "LAMPS": [],
+    "YARD_LAMPS": [], "FIRES": [], "JAM": [], "SECTIONS": [],
+    # The area's distance and foreground (None: the town's), camera zones
+    # (None: the street's and the gardens'), time of day (None: always night).
+    "BACKDROP": None, "FOREGROUND": None, "CAMERAS": None, "TIME": None,
+}
+
+_SIZES = {}
+
+
+def png_size(art):
+    """(width, height) of art/<art>.png, from its header."""
+    if art not in _SIZES:
+        with open(os.path.join(ROOT, "art", art + ".png"), "rb") as f:
+            _SIZES[art] = struct.unpack(">II", f.read(24)[16:24])
+    return _SIZES[art]
+
+
+def _opts(entry, n):
+    return entry[n] if len(entry) > n and entry[n] else {}
+
+
+def _props(L, opts, skip=()):
+    out = []
+    for k, val in opts.items():
+        if k in skip:
+            continue
+        if k.endswith("_line"):
+            out.append((k, line(L, val) if val else q("")))
+        elif k == "color":
+            out.append((k, col(*val)))
+        elif isinstance(val, tuple):
+            out.append((k, v(*val)))
+        else:
+            out.append((k, _gd(val)))
+    return out
+
+
+def _span(L, i, a, b):
+    """The part of a..b in chunk i (the first and last chunks run on forever)."""
+    lo = CHUNK_W * i if i > 0 else -10 ** 6
+    hi = CHUNK_W * (i + 1) if i < L.CHUNKS - 1 else 10 ** 6
+    return max(a, lo), min(b, hi)
+
+
+def scenery(sc, L, i):
+    mat = None
+    for e in L.SCENERY:
+        name, art, a, b, foot = e[:5]
+        o = _opts(e, 5)
+        tw, th = png_size(art)
+        tex = sc.res("Texture2D", "res://art/" + art + ".tres")
+        if b is None:
+            if not in_chunk(a, i):
+                continue
+            props = [("position", v(a, foot - th)), ("texture", tex), ("centered", "false")]
+            if o.get("frames"):
+                props += [("hframes", str(o["frames"])), ("frame", str(o.get("frame", 0)))]
+        else:
+            sx0, sx1 = _span(L, i, a, b)
+            if sx0 >= sx1:
+                continue
+            props = [("position", v(sx0, foot - th)), ("texture", tex), ("centered", "false"),
+                     ("texture_repeat", "2"), ("region_enabled", "true"),
+                     ("region_rect", "Rect2(%d, 0, %d, %d)" % ((sx0 - a) % tw, sx1 - sx0, th))]
+        if o.get("z"):
+            props.append(("z_index", str(o["z"])))
+        if o.get("flip"):
+            props.append(("flip_h", "true"))
+        if o.get("mask"):
+            props.append(("light_mask", str(o["mask"])))
+        if o.get("unshaded"):
+            mat = mat or unshaded(sc)
+            props.append(("material", mat))
+        sc.node(name, "Sprite2D", ".", props)
+
+
+def generic(sc, L, i, x0, x1):
+    scenery(sc, L, i)
+    for k, (lane_y, a, b) in enumerate(L.FLOORS):
+        sx0, sx1 = _span(L, i, a, b)
+        if sx0 < sx1:
+            solid(sc, "Floor%d" % k, sx0, lane_y, sx1 - sx0, 64)
+    for name, x, lane_y in L.WALLS:
+        if in_chunk(x, i):
+            solid(sc, name, x, lane_y - 400, 16, 464)
+    for e in L.DOORS:
+        name, pair, x, y = e[:4]
+        if in_chunk(x, i):
+            scripted(sc, name, "Area2D", "res://scenes/world/lane_door.gd", x, y,
+                     [("pair_id", q(pair))] + _props(L, _opts(e, 4)))
+    for e in L.HIDES:
+        name, kind, x, y = e[:4]
+        if in_chunk(x, i):
+            scripted(sc, name, "Area2D", "res://scenes/world/hiding_spot.gd", x, y,
+                     [("kind", q(kind))] + _props(L, _opts(e, 4)))
+    for e in L.LEDGES:
+        name, kind, x, y = e[:4]
+        if in_chunk(x, i):
+            scripted(sc, name, "Area2D", "res://scenes/world/ledge.gd", x, y,
+                     [("kind", q(kind))] + _props(L, _opts(e, 4)))
+    for table, kind, script in ((L.LAMPS, "PointLight2D", "lamp.gd"), (L.YARD_LAMPS, "Node2D", "yard_lamp.gd"),
+                                (L.FIRES, "Node2D", "fire.gd")):
+        for e in table:
+            name, x, y = e[:3]
+            if in_chunk(x, i):
+                scripted(sc, name, kind, "res://scenes/world/" + script, x, y, _props(L, _opts(e, 3)))
+    for e in L.JAM:
+        name, kind, x, facing, lights = e[:5]
+        if not in_chunk(x, i):
+            continue
+        o = dict(_opts(e, 5))
+        hide = o.pop("hide", None)
+        lane_y = o.pop("lane_y", L.STREET_Y)
+        props = [("z_index", "1"), ("kind", q(kind)), ("facing", str(facing)), ("lights", q(lights))]
+        scripted(sc, name, "Node2D", "res://scenes/world/jam_car.gd", x, lane_y + ROAD_Y,
+                 props + _props(L, o))
+        with open(os.path.join(ROOT, "art", "jam", kind + ".json")) as f:
+            spec = json.load(f)
+        w = spec["size"][0]
+        if hide == "behind":
+            scripted(sc, "Behind" + name, "Area2D", "res://scenes/world/hiding_spot.gd", x, lane_y,
+                     [("kind", q("car")), ("hide_offset", v(-8, 36)), ("hidden_z", "0"), ("reach", v(w - 24, 36))])
+        elif hide == "in":
+            door = x + facing * (spec["inside"][0] - w // 2)
+            scripted(sc, "In" + name, "Area2D", "res://scenes/world/hiding_spot.gd", door, lane_y,
+                     [("kind", q("in_car")), ("pose", q("huddle")), ("hide_offset", v(0, 30)), ("hidden_z", "0"),
+                      ("sound", q("door")), ("reach", v(22, 36))])
+    for e in L.SECTIONS:
+        name, layout, x = e[:3]
+        if in_chunk(x, i):
+            scripted(sc, name, "Node2D", "res://scenes/world/house_section.gd", x, L.INSIDE_Y,
+                     [("layout", q(layout))] + _props(L, _opts(e, 3)))
+
+
 # --------------------------------------------------------------------- area
 
 def backdrop(sc, name, floor_y, mat):
@@ -411,6 +599,83 @@ def foreground(sc, name, floor_y, strip, posts, mat):
                                                  ("texture", sc.res("Texture2D", "res://art/%s.png" % art))])
 
 
+def backdrops(sc, L):
+    """The layout's BACKDROP, for every lane: layers (BackdropLayer, a
+    Parallax2D) that fade in and out by camera x and time of day. A layer is
+    a dict: name, phase ("", "night", "dawn"), z, scroll (x), repeat (0: none),
+    x (the camera range it's there for), fade (px), items: ("rect", colour, x,
+    y, w, h) or ("sprite", art, x, y), y from the lane's floor. Unshaded:
+    distance is painted as dark as it should look."""
+    mat = unshaded(sc)
+    scr = sc.res("Script", "res://scenes/world/backdrop_layer.gd")
+    for lane, floor_y in (("Street", L.STREET_Y), ("Back", L.GARDEN_Y), ("Inside", L.INSIDE_Y + 40)):
+        for layer in L.BACKDROP:
+            name = lane + layer["name"]
+            props = [("z_index", str(layer.get("z", -10))), ("scroll_scale", v(layer.get("scroll", 0.12), 1))]
+            if layer.get("repeat"):
+                props += [("repeat_size", v(layer["repeat"], 0)), ("repeat_times", "3")]
+            props.append(("script", scr))
+            if layer.get("phase"):
+                props.append(("phase", q(layer["phase"])))
+            if "x" in layer:
+                props += [("x_from", "%g" % layer["x"][0]), ("x_to", "%g" % layer["x"][1])]
+            if "fade" in layer:
+                props.append(("fade_px", "%g" % layer["fade"]))
+            sc.node(name, "Parallax2D", ".", props)
+            for k, it in enumerate(layer["items"]):
+                if it[0] == "rect":
+                    _, c, x, y, w, h = it
+                    sc.node("Rect%d" % k, "ColorRect", name, [
+                        ("material", mat), ("offset_left", "%g" % x), ("offset_top", "%g" % (floor_y + y)),
+                        ("offset_right", "%g" % (x + w)), ("offset_bottom", "%g" % (floor_y + y + h)),
+                        ("color", col(*c))])
+                else:
+                    _, art, x, y = it
+                    sc.node("Sprite%d" % k, "Sprite2D", name, [
+                        ("material", mat), ("position", v(x, floor_y + y)), ("centered", "false"),
+                        ("texture", sc.res("Texture2D", "res://art/%s.png" % art))])
+
+
+def backdrop_x(scroll, cam_x, w):
+    """Where a w-wide piece goes in a layer scrolling at `scroll` to be in the
+    middle of the screen when the camera's centre is at cam_x (Parallax2D: a
+    child at x shows at x - scroll * (camera's left edge))."""
+    return scroll * (cam_x - 320) + 320 - w / 2
+
+
+def foregrounds(sc, L, mat):
+    """The layout's FOREGROUND: per lane (name, floor_y, segments, cam_end), the
+    dark strip sliding past at FG_SCROLL, a different strip for each stretch.
+    A segment (strip, cam_x, posts) starts at the middle of the screen when
+    the camera's centre is at cam_x and runs to the next; posts are (art, dx)
+    every 1024 px of strip. The strips are laid end to end (no repeat), so
+    one stretch's strip gives way to the next's in a clean seam."""
+    def P(c):
+        return FG_SCROLL * (c - 320) + 320
+    for name, floor_y, segs, cam_end in L.FOREGROUND:
+        bottom = floor_y + 104
+        sc.node(name, "Parallax2D", ".", [("z_index", "20"), ("scroll_scale", v(FG_SCROLL, 1))])
+        for j, (strip, cam_x, posts) in enumerate(segs):
+            start = P(cam_x) - (384 if j == 0 else 0)
+            end = P(segs[j + 1][1]) if j + 1 < len(segs) else P(cam_end) + 384
+            sw, sh = png_size(strip)
+            k, x = 0, start
+            while x < end:
+                w = min(sw, end - x)
+                props = [("material", mat), ("position", v(round(x), bottom - sh)), ("centered", "false"),
+                         ("texture", sc.res("Texture2D", "res://art/%s.png" % strip))]
+                if w < sw:
+                    props += [("region_enabled", "true"), ("region_rect", "Rect2(0, 0, %d, %d)" % (round(w), sh))]
+                sc.node("Strip%d_%d" % (j, k), "Sprite2D", name, props)
+                for m, (art, dx) in enumerate(posts):
+                    if x + dx < end:
+                        sc.node("Post%d_%d_%d" % (j, k, m), "Sprite2D", name, [
+                            ("material", mat), ("position", v(round(x + dx), bottom - 384)), ("centered", "false"),
+                            ("texture", sc.res("Texture2D", "res://art/%s.png" % art))])
+                k += 1
+                x += sw
+
+
 def _gd(val):
     """A Python value as a Godot property value."""
     if isinstance(val, bool):
@@ -426,7 +691,6 @@ def actors(sc, L):
     them by name (SequencePlayer.actor falls back to Area.actor)."""
     if not L.ACTORS:
         return
-    import json
     with open(ACTORS_JSON) as f:
         defs = json.load(f)
     sc.node("Actors", "Node2D", ".")
@@ -479,23 +743,42 @@ def build_area(L):
                                      ("chunk_count", str(L.CHUNKS)),
                                      ("chunk_pattern", q("res://areas/%s/chunk_%%d.tscn" % L.NAME))])
     sc.nodes[0] = sc.nodes[0].replace(' parent="None"', "")
-    sc.node("Darkness", "CanvasModulate", ".", [("color", col(0.42, 0.44, 0.55))])
-    mat = unshaded(sc)
-    backdrop(sc, "SkyStreet", L.STREET_Y, mat)
-    backdrop(sc, "SkyGarden", L.GARDEN_Y, mat)
-    backdrop(sc, "SkyInside", L.INSIDE_Y + 40, mat)
+    time = L.TIME
+    sc.node("Darkness", "CanvasModulate", ".", [("color", col(*DARKNESS[time["before"] if time else "night"]))])
+    if time:
+        # The time of day: dawn until the flag, then night (scenes/world/time_of_day.gd).
+        sc.node("Moonlight", "DirectionalLight2D", ".", [("script", sc.res("Script", "res://scenes/world/moonlight.gd")),
+                                                         ("phase", q(time["before"]))])
+        sc.node("TimeOfDay", "Node", ".", [("script", sc.res("Script", "res://scenes/world/time_of_day.gd")),
+                                          ("flag", q(time["flag"])), ("before", q(time["before"])),
+                                          ("after", q(time["after"]))])
+    if L.BACKDROP is None:
+        mat = unshaded(sc)
+        backdrop(sc, "SkyStreet", L.STREET_Y, mat)
+        backdrop(sc, "SkyGarden", L.GARDEN_Y, mat)
+        backdrop(sc, "SkyInside", L.INSIDE_Y + 40, mat)
+    else:
+        backdrops(sc, L)
+        mat = unshaded(sc)
     sc.node("Chunks", "Node2D", ".", [("z_index", "0")])
-    foreground(sc, "ForegroundStreet", L.STREET_Y, "fg/street_strip", L.FOREGROUND_STREET, mat)
-    foreground(sc, "ForegroundGarden", L.GARDEN_Y, "fg/garden_strip", L.FOREGROUND_GARDEN, mat)
+    if L.FOREGROUND is None:
+        foreground(sc, "ForegroundStreet", L.STREET_Y, "fg/street_strip", L.FOREGROUND_STREET, mat)
+        foreground(sc, "ForegroundGarden", L.GARDEN_Y, "fg/garden_strip", L.FOREGROUND_GARDEN, mat)
+    else:
+        foregrounds(sc, L, mat)
     sc.node("Spawns", "Node2D", ".")
     for name, (x, y) in L.SPAWNS.items():
         sc.node(name, "Marker2D", "Spawns", [("position", v(x, y))])
     cz = sc.res("Script", "res://scenes/camera/camera_zone.gd")
-    cam0, cam1 = getattr(L, "CAMERA_STREET", (-20, L.STREET_END[1]))
-    sc.node("CameraStreet", "Node2D", ".", [("position", v(cam0, L.STREET_Y - 430)), ("script", cz),
-                                            ("size", v(cam1 - cam0, 530))])
-    sc.node("CameraGarden", "Node2D", ".", [("position", v(L.GARDEN_X0 - 24, L.GARDEN_Y - 430)), ("script", cz),
-                                            ("size", v(L.GARDEN_X1 - L.GARDEN_X0 + 48, 530))])
+    if L.CAMERAS is None:
+        cam0, cam1 = getattr(L, "CAMERA_STREET", (-20, L.STREET_END[1]))
+        sc.node("CameraStreet", "Node2D", ".", [("position", v(cam0, L.STREET_Y - 430)), ("script", cz),
+                                                ("size", v(cam1 - cam0, 530))])
+        sc.node("CameraGarden", "Node2D", ".", [("position", v(L.GARDEN_X0 - 24, L.GARDEN_Y - 430)), ("script", cz),
+                                                ("size", v(L.GARDEN_X1 - L.GARDEN_X0 + 48, 530))])
+    else:
+        for name, lane_y, a, b in L.CAMERAS:
+            sc.node(name, "Node2D", ".", [("position", v(a, lane_y - 430)), ("script", cz), ("size", v(b - a, 530))])
     actors(sc, L)
     hordes(sc, L)
     sc.node("ChunkStreamer", "Node", ".", [("script", sc.res("Script", "res://scenes/world/chunk_streamer.gd"))])
@@ -504,6 +787,9 @@ def build_area(L):
 
 def build(name):
     L = importlib.import_module("areas." + name)
+    for k, val in DEFAULTS.items():
+        if not hasattr(L, k):
+            setattr(L, k, val)
     os.makedirs(out_dir(L), exist_ok=True)
     build_area(L)
     for i in range(L.CHUNKS):

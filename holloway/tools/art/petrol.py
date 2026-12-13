@@ -7,6 +7,9 @@ Street lane (the floor y 0; the shop front stands on it like a terrace):
   petrol/pumps       72x60   an island, two pumps, a nozzle left on the ground
   petrol/totem       44x128  the price sign, half its numbers fallen out
   petrol/forecourt   256x96  concrete slabs, oil, a drain (in place of street/ground)
+Back lane (the field behind it):
+  petrol/rear        256x124 the back wall: blank brick, a barred office window, a
+                     drainpipe, the store's steel back door (x 200..222), a big bin
 Inside lane (a cross-section, like No. 14):
   interior/petrol    the shop cut open: the counter, a shelf pulled over, dead fridges,
                      the back office (the safe spot: you sleep here), the store
@@ -386,8 +389,66 @@ def interior():
     print("wrote art/interior/petrol.json")
 
 
+def rear():
+    """The back of the shop, from the field behind it: blank brick under a
+    flat roof's coping, the office's small barred window, a drainpipe, the
+    store's steel back door (x 200..222: the way out once it's dark), and a
+    big commercial bin on its wheels."""
+    W, H = 256, 124
+    cv = Canvas(W, H)
+    n = fbm(711, 128)
+    _bricks(cv, 0, 6, W, H - 6, 712)
+    for y in range(0, 6):                                        # the coping
+        for x in range(W):
+            v = 0.62 - y * 0.07 + (n(x, y * 4) - 0.5) * 0.12
+            cv.px(x, y, P.CONCRETE.at(v, x, y), 0.9)
+    for x in range(W):
+        cv.px(x, 6, P.CONCRETE_STAIN[0], 0.6)
+    # The office window, high and small: dark glass behind bars.
+    cv.rect(118, 30, 36, 2, P.CONCRETE[4], 0.9)                  # the lintel
+    for y in range(32, 56):
+        for x in range(120, 152):
+            cv.px(x, y, GLASS_IN.at(0.3 + (n(x * 3, y * 3) - 0.5) * 0.3 + (0.25 if x - y > 96 else 0), x, y), 0.6)
+    for x in range(121, 152, 5):
+        for y in range(32, 56):
+            cv.px(x, y, P.LAMP_METAL[2], 0.9)
+    cv.rect(118, 56, 36, 2, P.CONCRETE[3], 0.9)                  # the sill
+    # The drainpipe from the gutter to the ground, its brackets.
+    for y in range(4, H):
+        for x, v in ((92, 0.3), (93, 0.55), (94, 0.4)):
+            cv.px(x, y, P.LAMP_METAL.at(v, x, y), 0.9)
+    for y in range(20, H, 26):
+        cv.rect(91, y, 5, 2, P.LAMP_METAL[3], 0.9)
+    # The back door: steel in a concrete frame, a step, scuffs at kick height.
+    cv.rect(197, 48, 28, 3, P.CONCRETE[4], 0.9)
+    for y in range(51, H):
+        cv.px(197, y, P.CONCRETE[3], 0.9)
+        cv.px(224, y, P.CONCRETE[1], 0.9)
+    bevel_box(cv, 198, 51, 26, H - 51, P.DOOR_PAINT[2], seed=713, base=0.4, edge=0.12, height=0.8)
+    for y in range(58, H - 4, 18):
+        cv.rect(201, y, 20, 1, P.DOOR_PAINT[2][0], 0.5)
+    cv.rect(219, 86, 2, 6, P.CHROME[1], 0.95)                    # the handle
+    for x in range(200, 222):
+        if n(x * 5, 7) > 0.55:
+            cv.darken(x, H - 14 + int(n(x, 3) * 6), 0.7)
+    # The bin: a big dark box, its lid, wheels, a split bag beside it.
+    bevel_box(cv, 18, 82, 58, 38, P.BIN, seed=714, base=0.4, edge=0.15, height=0.8)
+    cv.rect(16, 79, 62, 4, P.BIN[3], 0.95)
+    cv.rect(16, 83, 62, 1, P.BIN[0], 0.5)
+    for wx in (22, 66):
+        cv.rect(wx, 120, 6, 4, P.TYRE[1], 0.9)
+    bevel_box(cv, 80, 108, 16, 16, P.BIN_BAG, seed=715, base=0.4, edge=0.2, height=0.7)
+    # Grime up from the ground.
+    for y in range(H - 10, H):
+        for x in range(W):
+            if bayer(x, y) < (y - H + 10) * 0.07:
+                cv.darken(x, y, 0.8)
+    save(cv, "petrol/rear")
+
+
 def build():
     shop()
+    rear()
     canopy()
     pumps()
     totem()

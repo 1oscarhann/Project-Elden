@@ -11,6 +11,45 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Phase 3.4: out of town (chapter two's level)
+
+The whole of chapter two's ground, about 9.5k px in 13 streamed chunks: from
+where chapter one stopped, out of town, along the bypass and up to the hill.
+No script yet (that's 3.5): no opening scene, no sleep scene, no radio.
+
+| | |
+|---|---|
+| ![checkpoint](docs/screens/90_dawn_checkpoint.png) | **The checkpoint at dawn.** Where chapter one stopped: the floods dead, the barriers pushed aside, Jamie where he fell. The truck's tyre tracks lead off east. |
+| ![alley](docs/screens/91_alley_dawn.png) | **Behind it**, the back lane: the waste ground, then the alley behind the last terraces, over four fences. |
+| ![edge](docs/screens/92_edge_of_town.png) | **The edge of town.** The line's paint between the floors: STAY INDOORS, a search mark, CLEARED. |
+| ![petrol](docs/screens/93_petrol_dawn.png) | **The petrol station.** The line's barrier shuts the slip road beyond it (`you: too high.`). |
+| ![inside](docs/screens/94_petrol_inside_dawn.png) | **The shop, cut open**: the counter, the office, the safe spot. The store's back door won't open yet (`you: not yet. i can't.`): you sleep here first (3.5). |
+| ![field](docs/screens/95_field_night.png) | **Night. Out of the back door**, into the field along the foot of the embankment. The bypass is up there. |
+| ![jam](docs/screens/96_bypass_jam.png) | **The jam.** Ten cars, two with their batteries going, the burning one, the radio car. A horde of seven walks it. |
+| ![bridge](docs/screens/97_under_the_bridge.png) | **Under the bridge**: the black under the deck, two piers to press into while they pass. |
+| ![van](docs/screens/98_the_van.png) | **The looted van**, the crossroads' mark on it, and one of theirs dead on the road. |
+| ![lane](docs/screens/99_the_lane.png) | **The lane** between hedgerows, a field gate to the field behind. |
+| ![farm](docs/screens/100_farm.png) | **The farm.** The tracks turn up here. One of the line, turned, in the yard under the lamp. |
+| ![farmhouse](docs/screens/101_farmhouse.png) | **The farmhouse, cut open**: front door to the yard, back door to the field, a safe spot upstairs. |
+| ![field](docs/screens/103_farm_from_the_field.png) | **The farm from the field**: the house's and the barn's back doors. Either way round works. |
+| ![view](docs/screens/102_the_view.png) | **The hill.** The hedges end, the far hills sink, and the valley opens with the line's camp in it, lit. |
+
+### What to test
+
+1. **F4 on the title screen** starts chapter two (debug builds). You're at the checkpoint at dawn, phone on.
+2. **Walk it west to east.** Try both lanes in town: the street, or the alley behind (in at the ginnel, over the fences).
+3. **At the petrol station** the back door's shut until you've slept. The sleep scene is 3.5's, so for now **press F7**: it goes dark over 2 s, the dying headlights on the bypass come on, and the back door opens.
+4. **Get past the horde three ways:**
+   - along the road: behind the cars, or in one (five have a door open)
+   - the hard shoulder under the bridge, flat to a pier
+   - down in the field, and up the far path past the jam
+5. **The farm**: through the house front to back, or round through the field gates. The barn's big door opens onto the yard.
+6. **Up the hill.** Does the valley opening land?
+7. **Die anywhere** (walk into them). You come back at the last hidden checkpoint: after the checkpoint, outside the back door, before the farm, before the hill.
+8. **F7 again** anywhere flips it back to dawn, for comparing.
+
+Tell me: is it too long, too short or too empty between set pieces? Is the bypass too easy with three ways round?
+
 ## Phase 3.3: the countryside, lit
 
 Chapter two's art (no level yet: that's 3.4). `tests/country.tscn` builds each
@@ -180,7 +219,18 @@ godot --headless --path holloway res://tests/smoke.tscn     # the sandbox: every
 godot --headless --path holloway res://tests/walk.tscn      # hazel road, end to end, no scenes
 godot --headless --path holloway res://tests/prologue.tscn  # chapter one with its script, at 4x
 godot --headless --path holloway res://tests/country.tscn   # chapter two's art: the pieces, the lights
+godot --headless --path holloway res://tests/out_of_town.tscn  # chapter two's level, end to end, no scenes
 ```
+
+**out_of_town** (56 checks) walks chapter two's level from end to end with the scenes off (the zombies are held still so it can walk past them):
+- the level's pieces: 12 door pairs, the hides (5 in cars, 6 behind cars, 2 piers, 3 bales), the checkpoints, ten jam cars
+- dawn: the alley's fences and gates, the slip road's refusal, the shop, the back door locked
+- dusk: it goes dark, the dying headlights come on, the back door opens into the field
+- the bypass: up the bank, the horde of seven, in a car and out, flat to a pier and out, down the far path and back up
+- the field gates, through the farmhouse front to back, into the barn from the field and out of its big door
+- the hill: the valley shows, the far hills and the camp's glow are gone, the track ends
+- die at the top: back at the hill checkpoint, still night
+Rendered, it writes `docs/screens/90` to `103`.
 
 **country** (18 checks) checks chapter two's art without a level:
 - every texture is there at its size

@@ -179,6 +179,31 @@ variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
     - `HouseSection` lights `dawn` (grey window light) and `yard` (the yard lamp through the barn door), both coming in from high up (a light kind can now give its height). The town's kinds are unchanged. `HidingSpot` kinds `counter`, `hay` (room for two) and `bales`.
   - **Dawn**: the darkness goes from (0.42, 0.44, 0.55) to (0.56, 0.6, 0.7), the moon goes greyer, the sky gets its pale band, and every battery's flat.
   - **`tests/country.tscn`**: 18 checks, and 19 shots (`docs/screens/70` to `89`). Smoke 125, walk 42, prologue 47 still pass; the town's art regenerates byte for byte.
+- [x] **3.4 The level: `areas/out_of_town`** (layout `tools/areas/out_of_town.py`, 13 chunks, about 9.5k px). Chapter two's area in `chapters.json`.
+  - **The route, west to east:**
+    - (a) **The checkpoint at dawn**: Hazel Road's east end, the dead floods, the barriers pushed aside, Jamie where he fell, the truck's tracks heading east.
+    - (b) **The edge of town**: the last terraces (the line's paint between the floors: STAY INDOORS, a search mark, CLEARED), and the alley behind them, over four fences.
+    - (c) **The petrol station**: the shop is cut open on the inside lane (the counter, the office, the safe spot). The line's barrier shuts the slip road (`you: too high.`). The store's back door won't open until you've slept (`you: not yet. i can't.`, the flag `dusk`).
+    - (d) **The bypass at night**: out of the back door into the field along the foot of the embankment. Two worn paths go up it. Up top: the jam of ten cars, a horde of seven, the burning car, the radio car, the looted van and a dead raider. Three ways past: along the road (behind cars, or in one: 5 have an open door), the hard shoulder under the bridge (two piers to press into), or down in the field and up the far path.
+    - (e) **The countryside**: the lane between hedgerows, the tracks turning up the farm track, the farmhouse and the barn (both cut open; front doors to the yard, back doors to the field), a turned soldier of the line in the yard. Field gates either side give a way round.
+    - (f) **The hill**: the hedges end, the far hills and the camp's glow fade, and the valley opens with the line's camp in it.
+  - **Hidden checkpoints**: after the checkpoint (both lanes), outside the back door before the jam, before the farm, before the hill. The chapter's autosave is still the chapter start.
+  - **`build_area.py` is generic now.** The town tables are optional (an area without houses just leaves them out), and new tables do the rest:
+    - `SCENERY` (any art, one-off or tiled over a span, with `z`, `mask`, `flip`, `frames`), `FLOORS`, `WALLS`, `DOORS` (generic `LaneDoor` pairs), `HIDES`, `LEDGES`, `LAMPS`, `YARD_LAMPS`, `FIRES`, `JAM` (cars, each with its hide made for it: behind it, or in through the open door), `SECTIONS` (any cross-section), `BLOCKS`, `CAMERAS`.
+    - `TIME` (dawn/night by a flag), `BACKDROP` (sky layers by phase and by x range) and `FOREGROUND` (strips that change along the route).
+    - Sandbox and Hazel Road regenerate byte for byte.
+    - **Depth bands**: chunks are added in load order, so a piece that runs on into the next chunk got painted over by that chunk's pieces at the same z (the petrol canopy vanished behind the next chunk's field). Out of town's scenery uses z bands: -8 distance, -7 trees, -6 grounds/banks/hedges, -5 buildings, -4 the bridge and tyre tracks, -3 props, -2 paint and litter.
+    - **Two siblings with one name** now stop the build (Godot silently keeps only one: the farmhouse's outside lost to its own cross-section, both named `Farmhouse`).
+  - **New runtime pieces:**
+    - **`TimeOfDay`** (`scenes/world/time_of_day.gd`): dawn until a flag (`dusk`), then night. It sets the darkness and the moon, tweening over 2 s when the flag goes. Debug: **F7** flips it.
+    - **`BackdropLayer`** (`scenes/world/backdrop_layer.gd`): a Parallax2D that shows for one phase (`night`/`dawn`/`any`) and over an x range, fading at the edges. The skies, the far hills, the town's skyline (until you're out of it), the camp's glow from the bypass, the valley from the hill.
+    - `JamCar.lights_flag`: dying headlights come on at dusk (a battery doesn't run down while you sleep). Jam cars save their battery.
+    - `HouseSection.back_flag` / `back_locked_line`: the back door stays shut, with a line, until a flag.
+    - `HidingSpot` kinds `in_car` (in through the open door, down in the footwell) and `pier` (flat to a bridge pier in the black).
+    - Art: `petrol/rear`, the back of the shop from the field (barred window, the steel back door, a bin).
+    - Actors: `jamie_body` and `raider_body` (a `Human` in the `dead` pose).
+  - Debug: **F4** on the title screen starts chapter two.
+  - **`tests/out_of_town.tscn`**: 56 checks. It walks the whole level, scenes off, through every route (the alley's fences, the station, the field, up onto the jam, inside a car, a pier, down and up the far path, the field gates, through the farmhouse and the barn, up the hill), then dies at the top and comes back at the hill checkpoint. 14 shots (`docs/screens/90` to `103`).
 
 ## Phase 2: Chapter 1 "jamie", the real prologue. DONE (you moved on to Phase 3)
 See `docs/phases/phase02_jamie.md` and the decisions above.

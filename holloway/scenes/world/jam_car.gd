@@ -25,6 +25,9 @@ const TAIL := Color(0.9, 0.08, 0.06)
 @export var life := 40.0
 ## The burnt one only: still alight.
 @export var burning := true
+## Lights stay off until this story flag is set ("dusk": a battery shouldn't
+## run down while you sleep through the day). "" = on from the start.
+@export var lights_flag := ""
 
 var spec := {}
 var head: Lamp
@@ -58,7 +61,11 @@ func _ready() -> void:
 			fire.position = at(spec.fire) + Vector2(0, 8)
 			_rig.add_child(fire)
 	elif lights != "off":
-		_lights()
+		if lights_flag != "" and not ChapterManager.get_flag(lights_flag):
+			ChapterManager.flag_changed.connect(_on_flag)
+		else:
+			_lights()
+	add_to_group("persist")
 
 
 ## Sprite pixels to rig-local (rig origin = bottom centre of the art).
@@ -150,6 +157,26 @@ func _process(_delta: float) -> void:
 	if _tail_glow != null:
 		_tail_glow.energy = 1.1 * k
 		_tail.modulate.a = clampf(0.3 + k, 0.0, 1.0)
+
+
+func _on_flag(flag_name: String, value: Variant) -> void:
+	if flag_name == lights_flag and value and head == null:
+		ChapterManager.flag_changed.disconnect(_on_flag)
+		_lights()
+
+
+## A dying battery stays as run down as you left it (chunks come and go).
+func save_state() -> Dictionary:
+	return {"life": head.life if head != null else life, "dead": head != null and not head.is_lit()}
+
+
+func load_state(d: Dictionary) -> void:
+	if head == null or lights != "dying":
+		return
+	head.life = float(d.get("life", head.life))
+	if bool(d.get("dead", false)):
+		head.set_lit(false)
+		_on_died()
 
 
 func _on_died() -> void:

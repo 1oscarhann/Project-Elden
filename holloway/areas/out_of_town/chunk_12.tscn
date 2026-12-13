@@ -1,0 +1,55 @@
+[gd_scene load_steps=33 format=3]
+
+[ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
+[ext_resource type="Texture2D" path="res://art/jam/tracks.tres" id="2_tracks"]
+[ext_resource type="Texture2D" path="res://art/country/field_back.tres" id="3_field_back"]
+[ext_resource type="Texture2D" path="res://art/jam/stencils.tres" id="4_stencils"]
+[ext_resource type="Texture2D" path="res://art/country/hedgerow.tres" id="5_hedgerow"]
+[ext_resource type="Texture2D" path="res://art/petrol/canopy.tres" id="6_canopy"]
+[ext_resource type="Texture2D" path="res://art/petrol/pumps.tres" id="7_pumps"]
+[ext_resource type="Texture2D" path="res://art/petrol/shop.tres" id="8_shop"]
+[ext_resource type="Texture2D" path="res://art/petrol/totem.tres" id="9_totem"]
+[ext_resource type="Texture2D" path="res://art/petrol/forecourt.tres" id="10_forecourt"]
+[ext_resource type="Texture2D" path="res://art/country/bank.tres" id="11_bank"]
+[ext_resource type="Texture2D" path="res://art/country/bank_path.tres" id="12_bank_path"]
+[ext_resource type="Texture2D" path="res://art/country/overpass.tres" id="13_overpass"]
+[ext_resource type="Texture2D" path="res://art/country/armco.tres" id="14_armco"]
+[ext_resource type="Texture2D" path="res://art/country/road_sign.tres" id="15_road_sign"]
+[ext_resource type="Texture2D" path="res://art/country/bypass_ground.tres" id="16_bypass_ground"]
+[ext_resource type="Texture2D" path="res://art/jam/strewn.tres" id="17_strewn"]
+[ext_resource type="Texture2D" path="res://art/country/hedge_tree_a.tres" id="18_hedge_tree_a"]
+[ext_resource type="Texture2D" path="res://art/country/hedge_tree_b.tres" id="19_hedge_tree_b"]
+[ext_resource type="Texture2D" path="res://art/country/hedgerow_gap.tres" id="20_hedgerow_gap"]
+[ext_resource type="Texture2D" path="res://art/country/gate.tres" id="21_gate"]
+[ext_resource type="Texture2D" path="res://art/farm/house.tres" id="22_house"]
+[ext_resource type="Texture2D" path="res://art/farm/trough.tres" id="23_trough"]
+[ext_resource type="Texture2D" path="res://art/farm/barn.tres" id="24_barn"]
+[ext_resource type="Texture2D" path="res://art/farm/bales.tres" id="25_bales"]
+[ext_resource type="Texture2D" path="res://art/country/lane_ground.tres" id="26_lane_ground"]
+[ext_resource type="Texture2D" path="res://art/country/track_ground.tres" id="27_track_ground"]
+[ext_resource type="Texture2D" path="res://art/country/yard_ground.tres" id="28_yard_ground"]
+[ext_resource type="Texture2D" path="res://art/country/hill_crest.tres" id="29_hill_crest"]
+[ext_resource type="Texture2D" path="res://art/petrol/rear.tres" id="30_rear"]
+[ext_resource type="Texture2D" path="res://art/country/field_ground.tres" id="31_field_ground"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="32_solid_block"]
+
+[node name="chunk_12" type="Node2D"]
+
+[node name="GroundTrack2" type="Sprite2D" parent="."]
+position = Vector2(9216, -8)
+texture = ExtResource("27_track_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 184, 96)
+z_index = -6
+
+[node name="StreetFloor" type="StaticBody2D" parent="."]
+position = Vector2(9216, 0)
+script = ExtResource("32_solid_block")
+size = Vector2(768, 64)
+
+[node name="StreetEndR" type="StaticBody2D" parent="."]
+position = Vector2(9260, -400)
+script = ExtResource("32_solid_block")
+size = Vector2(16, 464)

@@ -1,0 +1,901 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/area.gd" id="1_area"]
+[ext_resource type="Script" path="res://scenes/world/moonlight.gd" id="2_moonlight"]
+[ext_resource type="Script" path="res://scenes/world/time_of_day.gd" id="3_time_of_day"]
+[ext_resource type="Script" path="res://scenes/world/backdrop_layer.gd" id="4_backdrop_layer"]
+[ext_resource type="Texture2D" path="res://art/country/sky_dawn.png" id="5_sky_dawn"]
+[ext_resource type="Texture2D" path="res://art/country/far_dawn.png" id="6_far_dawn"]
+[ext_resource type="Texture2D" path="res://art/country/sky_night.png" id="7_sky_night"]
+[ext_resource type="Texture2D" path="res://art/country/far_night.png" id="8_far_night"]
+[ext_resource type="Texture2D" path="res://art/country/moon.png" id="9_moon"]
+[ext_resource type="Texture2D" path="res://art/street/skyline.png" id="10_skyline"]
+[ext_resource type="Texture2D" path="res://art/country/far_camp.png" id="11_far_camp"]
+[ext_resource type="Texture2D" path="res://art/country/valley.png" id="12_valley"]
+[ext_resource type="Texture2D" path="res://art/fg/street_strip.png" id="13_street_strip"]
+[ext_resource type="Texture2D" path="res://art/fg/lamppost.png" id="14_lamppost"]
+[ext_resource type="Texture2D" path="res://art/fg/pole.png" id="15_pole"]
+[ext_resource type="Texture2D" path="res://art/fg/country_strip.png" id="16_country_strip"]
+[ext_resource type="Texture2D" path="res://art/fg/hedge_strip.png" id="17_hedge_strip"]
+[ext_resource type="Texture2D" path="res://art/fg/garden_strip.png" id="18_garden_strip"]
+[ext_resource type="Script" path="res://scenes/camera/camera_zone.gd" id="19_camera_zone"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="20_solid_block"]
+[ext_resource type="PackedScene" path="res://scenes/human/human.tscn" id="21_human"]
+[ext_resource type="Script" path="res://scenes/world/floodlight.gd" id="22_floodlight"]
+[ext_resource type="Script" path="res://scenes/zombie/horde.gd" id="23_horde"]
+[ext_resource type="Script" path="res://scenes/world/chunk_streamer.gd" id="24_chunk_streamer"]
+
+[sub_resource type="CanvasItemMaterial" id="s1"]
+light_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="s2"]
+light_mode = 1
+
+[node name="OutOfTown" type="Node2D"]
+script = ExtResource("1_area")
+area_name = "out of town"
+chunk_width = 768
+chunk_count = 13
+chunk_pattern = "res://areas/out_of_town/chunk_%d.tscn"
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.56, 0.6, 0.7, 1)
+
+[node name="Moonlight" type="DirectionalLight2D" parent="."]
+script = ExtResource("2_moonlight")
+phase = "dawn"
+
+[node name="TimeOfDay" type="Node" parent="."]
+script = ExtResource("3_time_of_day")
+flag = "dusk"
+before = "dawn"
+after = "night"
+
+[node name="StreetBackDawn" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+
+[node name="Rect0" type="ColorRect" parent="StreetBackDawn"]
+material = SubResource("s1")
+offset_left = 0
+offset_top = -900
+offset_right = 640
+offset_bottom = 120
+color = Color(0.08, 0.09, 0.12, 1)
+
+[node name="StreetSkyDawn" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+
+[node name="Sprite0" type="Sprite2D" parent="StreetSkyDawn"]
+material = SubResource("s1")
+position = Vector2(0, -392)
+centered = false
+texture = ExtResource("5_sky_dawn")
+
+[node name="Sprite1" type="Sprite2D" parent="StreetSkyDawn"]
+material = SubResource("s1")
+position = Vector2(320, -392)
+centered = false
+texture = ExtResource("5_sky_dawn")
+
+[node name="StreetFarDawn" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+x_from = -100000
+x_to = 8360
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="StreetFarDawn"]
+material = SubResource("s1")
+position = Vector2(0, -232)
+centered = false
+texture = ExtResource("6_far_dawn")
+
+[node name="StreetBackNight" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Rect0" type="ColorRect" parent="StreetBackNight"]
+material = SubResource("s1")
+offset_left = 0
+offset_top = -900
+offset_right = 640
+offset_bottom = 120
+color = Color(0.02, 0.024, 0.035, 1)
+
+[node name="StreetSkyNight" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Sprite0" type="Sprite2D" parent="StreetSkyNight"]
+material = SubResource("s1")
+position = Vector2(0, -392)
+centered = false
+texture = ExtResource("7_sky_night")
+
+[node name="Sprite1" type="Sprite2D" parent="StreetSkyNight"]
+material = SubResource("s1")
+position = Vector2(320, -392)
+centered = false
+texture = ExtResource("7_sky_night")
+
+[node name="StreetFarNight" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = -100000
+x_to = 8360
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="StreetFarNight"]
+material = SubResource("s1")
+position = Vector2(0, -232)
+centered = false
+texture = ExtResource("8_far_night")
+
+[node name="StreetMoon" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Sprite0" type="Sprite2D" parent="StreetMoon"]
+material = SubResource("s1")
+position = Vector2(120, -262)
+centered = false
+texture = ExtResource("9_moon")
+
+[node name="StreetSkyline" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+x_from = -100000
+x_to = 2200
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="StreetSkyline"]
+material = SubResource("s1")
+position = Vector2(0, -232)
+centered = false
+texture = ExtResource("10_skyline")
+
+[node name="StreetCamp" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = 3200
+x_to = 5800
+fade_px = 500
+
+[node name="Sprite0" type="Sprite2D" parent="StreetCamp"]
+material = SubResource("s1")
+position = Vector2(637.6, -236)
+centered = false
+texture = ExtResource("11_far_camp")
+
+[node name="StreetValley" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = 8800
+x_to = 100000
+fade_px = 360
+
+[node name="Sprite0" type="Sprite2D" parent="StreetValley"]
+material = SubResource("s1")
+position = Vector2(0, -262)
+centered = false
+texture = ExtResource("12_valley")
+
+[node name="BackBackDawn" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+
+[node name="Rect0" type="ColorRect" parent="BackBackDawn"]
+material = SubResource("s1")
+offset_left = 0
+offset_top = -1900
+offset_right = 640
+offset_bottom = -880
+color = Color(0.08, 0.09, 0.12, 1)
+
+[node name="BackSkyDawn" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+
+[node name="Sprite0" type="Sprite2D" parent="BackSkyDawn"]
+material = SubResource("s1")
+position = Vector2(0, -1392)
+centered = false
+texture = ExtResource("5_sky_dawn")
+
+[node name="Sprite1" type="Sprite2D" parent="BackSkyDawn"]
+material = SubResource("s1")
+position = Vector2(320, -1392)
+centered = false
+texture = ExtResource("5_sky_dawn")
+
+[node name="BackFarDawn" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+x_from = -100000
+x_to = 8360
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="BackFarDawn"]
+material = SubResource("s1")
+position = Vector2(0, -1232)
+centered = false
+texture = ExtResource("6_far_dawn")
+
+[node name="BackBackNight" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Rect0" type="ColorRect" parent="BackBackNight"]
+material = SubResource("s1")
+offset_left = 0
+offset_top = -1900
+offset_right = 640
+offset_bottom = -880
+color = Color(0.02, 0.024, 0.035, 1)
+
+[node name="BackSkyNight" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Sprite0" type="Sprite2D" parent="BackSkyNight"]
+material = SubResource("s1")
+position = Vector2(0, -1392)
+centered = false
+texture = ExtResource("7_sky_night")
+
+[node name="Sprite1" type="Sprite2D" parent="BackSkyNight"]
+material = SubResource("s1")
+position = Vector2(320, -1392)
+centered = false
+texture = ExtResource("7_sky_night")
+
+[node name="BackFarNight" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = -100000
+x_to = 8360
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="BackFarNight"]
+material = SubResource("s1")
+position = Vector2(0, -1232)
+centered = false
+texture = ExtResource("8_far_night")
+
+[node name="BackMoon" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Sprite0" type="Sprite2D" parent="BackMoon"]
+material = SubResource("s1")
+position = Vector2(120, -1262)
+centered = false
+texture = ExtResource("9_moon")
+
+[node name="BackSkyline" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+x_from = -100000
+x_to = 2200
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="BackSkyline"]
+material = SubResource("s1")
+position = Vector2(0, -1232)
+centered = false
+texture = ExtResource("10_skyline")
+
+[node name="BackCamp" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = 3200
+x_to = 5800
+fade_px = 500
+
+[node name="Sprite0" type="Sprite2D" parent="BackCamp"]
+material = SubResource("s1")
+position = Vector2(637.6, -1236)
+centered = false
+texture = ExtResource("11_far_camp")
+
+[node name="BackValley" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = 8800
+x_to = 100000
+fade_px = 360
+
+[node name="Sprite0" type="Sprite2D" parent="BackValley"]
+material = SubResource("s1")
+position = Vector2(0, -1262)
+centered = false
+texture = ExtResource("12_valley")
+
+[node name="InsideBackDawn" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+
+[node name="Rect0" type="ColorRect" parent="InsideBackDawn"]
+material = SubResource("s1")
+offset_left = 0
+offset_top = -2860
+offset_right = 640
+offset_bottom = -1840
+color = Color(0.08, 0.09, 0.12, 1)
+
+[node name="InsideSkyDawn" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+
+[node name="Sprite0" type="Sprite2D" parent="InsideSkyDawn"]
+material = SubResource("s1")
+position = Vector2(0, -2352)
+centered = false
+texture = ExtResource("5_sky_dawn")
+
+[node name="Sprite1" type="Sprite2D" parent="InsideSkyDawn"]
+material = SubResource("s1")
+position = Vector2(320, -2352)
+centered = false
+texture = ExtResource("5_sky_dawn")
+
+[node name="InsideFarDawn" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "dawn"
+x_from = -100000
+x_to = 8360
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="InsideFarDawn"]
+material = SubResource("s1")
+position = Vector2(0, -2192)
+centered = false
+texture = ExtResource("6_far_dawn")
+
+[node name="InsideBackNight" type="Parallax2D" parent="."]
+z_index = -12
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Rect0" type="ColorRect" parent="InsideBackNight"]
+material = SubResource("s1")
+offset_left = 0
+offset_top = -2860
+offset_right = 640
+offset_bottom = -1840
+color = Color(0.02, 0.024, 0.035, 1)
+
+[node name="InsideSkyNight" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Sprite0" type="Sprite2D" parent="InsideSkyNight"]
+material = SubResource("s1")
+position = Vector2(0, -2352)
+centered = false
+texture = ExtResource("7_sky_night")
+
+[node name="Sprite1" type="Sprite2D" parent="InsideSkyNight"]
+material = SubResource("s1")
+position = Vector2(320, -2352)
+centered = false
+texture = ExtResource("7_sky_night")
+
+[node name="InsideFarNight" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = -100000
+x_to = 8360
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="InsideFarNight"]
+material = SubResource("s1")
+position = Vector2(0, -2192)
+centered = false
+texture = ExtResource("8_far_night")
+
+[node name="InsideMoon" type="Parallax2D" parent="."]
+z_index = -11
+scroll_scale = Vector2(0, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+
+[node name="Sprite0" type="Sprite2D" parent="InsideMoon"]
+material = SubResource("s1")
+position = Vector2(120, -2222)
+centered = false
+texture = ExtResource("9_moon")
+
+[node name="InsideSkyline" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+repeat_size = Vector2(640, 0)
+repeat_times = 3
+script = ExtResource("4_backdrop_layer")
+x_from = -100000
+x_to = 2200
+fade_px = 320
+
+[node name="Sprite0" type="Sprite2D" parent="InsideSkyline"]
+material = SubResource("s1")
+position = Vector2(0, -2192)
+centered = false
+texture = ExtResource("10_skyline")
+
+[node name="InsideCamp" type="Parallax2D" parent="."]
+z_index = -10
+scroll_scale = Vector2(0.12, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = 3200
+x_to = 5800
+fade_px = 500
+
+[node name="Sprite0" type="Sprite2D" parent="InsideCamp"]
+material = SubResource("s1")
+position = Vector2(637.6, -2196)
+centered = false
+texture = ExtResource("11_far_camp")
+
+[node name="InsideValley" type="Parallax2D" parent="."]
+z_index = -9
+scroll_scale = Vector2(0, 1)
+script = ExtResource("4_backdrop_layer")
+phase = "night"
+x_from = 8800
+x_to = 100000
+fade_px = 360
+
+[node name="Sprite0" type="Sprite2D" parent="InsideValley"]
+material = SubResource("s1")
+position = Vector2(0, -2222)
+centered = false
+texture = ExtResource("12_valley")
+
+[node name="Chunks" type="Node2D" parent="."]
+z_index = 0
+
+[node name="ForegroundStreet" type="Parallax2D" parent="."]
+z_index = 20
+scroll_scale = Vector2(1.5, 1)
+
+[node name="Strip0_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(-370, 8)
+centered = false
+texture = ExtResource("13_street_strip")
+
+[node name="Post0_0_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(10, -280)
+centered = false
+texture = ExtResource("14_lamppost")
+
+[node name="Post0_0_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(490, -280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip0_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(654, 8)
+centered = false
+texture = ExtResource("13_street_strip")
+
+[node name="Post0_1_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(1034, -280)
+centered = false
+texture = ExtResource("14_lamppost")
+
+[node name="Post0_1_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(1514, -280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip0_2" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(1678, 8)
+centered = false
+texture = ExtResource("13_street_strip")
+
+[node name="Post0_2_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(2058, -280)
+centered = false
+texture = ExtResource("14_lamppost")
+
+[node name="Post0_2_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(2538, -280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip0_3" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(2702, 8)
+centered = false
+texture = ExtResource("13_street_strip")
+region_enabled = true
+region_rect = Rect2(0, 0, 498, 96)
+
+[node name="Post0_3_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(3082, -280)
+centered = false
+texture = ExtResource("14_lamppost")
+
+[node name="Strip1_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(3200, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip1_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(4224, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip1_2" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(5248, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip1_3" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(6272, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip1_4" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(7296, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip1_5" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(8320, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+region_enabled = true
+region_rect = Rect2(0, 0, 370, 96)
+
+[node name="Strip2_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(8690, 8)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip2_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(9714, 8)
+centered = false
+texture = ExtResource("17_hedge_strip")
+region_enabled = true
+region_rect = Rect2(0, 0, 416, 96)
+
+[node name="Strip3_0" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(10130, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip3_1" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(11154, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip3_2" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(12178, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+
+[node name="Strip3_3" type="Sprite2D" parent="ForegroundStreet"]
+material = SubResource("s2")
+position = Vector2(13202, 8)
+centered = false
+texture = ExtResource("16_country_strip")
+region_enabled = true
+region_rect = Rect2(0, 0, 462, 96)
+
+[node name="ForegroundBack" type="Parallax2D" parent="."]
+z_index = 20
+scroll_scale = Vector2(1.5, 1)
+
+[node name="Strip0_0" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(-400, -992)
+centered = false
+texture = ExtResource("18_garden_strip")
+
+[node name="Post0_0_0" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(240, -1280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip0_1" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(624, -992)
+centered = false
+texture = ExtResource("18_garden_strip")
+
+[node name="Post0_1_0" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(1264, -1280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip0_2" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(1648, -992)
+centered = false
+texture = ExtResource("18_garden_strip")
+
+[node name="Post0_2_0" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(2288, -1280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip0_3" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(2672, -992)
+centered = false
+texture = ExtResource("18_garden_strip")
+region_enabled = true
+region_rect = Rect2(0, 0, 768, 96)
+
+[node name="Post0_3_0" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(3312, -1280)
+centered = false
+texture = ExtResource("15_pole")
+
+[node name="Strip1_0" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(3440, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_1" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(4464, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_2" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(5488, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_3" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(6512, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_4" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(7536, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_5" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(8560, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_6" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(9584, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_7" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(10608, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+
+[node name="Strip1_8" type="Sprite2D" parent="ForegroundBack"]
+material = SubResource("s2")
+position = Vector2(11632, -992)
+centered = false
+texture = ExtResource("17_hedge_strip")
+region_enabled = true
+region_rect = Rect2(0, 0, 172, 96)
+
+[node name="Spawns" type="Node2D" parent="."]
+
+[node name="start" type="Marker2D" parent="Spawns"]
+position = Vector2(940, 0)
+
+[node name="station" type="Marker2D" parent="Spawns"]
+position = Vector2(2703, 0)
+
+[node name="fields" type="Marker2D" parent="Spawns"]
+position = Vector2(2937, -1000)
+
+[node name="bypass" type="Marker2D" parent="Spawns"]
+position = Vector2(3395, 0)
+
+[node name="bridge" type="Marker2D" parent="Spawns"]
+position = Vector2(4660, 0)
+
+[node name="farm" type="Marker2D" parent="Spawns"]
+position = Vector2(6700, 0)
+
+[node name="hill" type="Marker2D" parent="Spawns"]
+position = Vector2(8300, 0)
+
+[node name="top" type="Marker2D" parent="Spawns"]
+position = Vector2(8900, 0)
+
+[node name="CameraStreet" type="Node2D" parent="."]
+position = Vector2(-204, -430)
+script = ExtResource("19_camera_zone")
+size = Vector2(9484, 530)
+
+[node name="CameraGardens" type="Node2D" parent="."]
+position = Vector2(-224, -1430)
+script = ExtResource("19_camera_zone")
+size = Vector2(2528, 530)
+
+[node name="CameraFields" type="Node2D" parent="."]
+position = Vector2(2520, -1430)
+script = ExtResource("19_camera_zone")
+size = Vector2(3160, 530)
+
+[node name="CameraFarmFields" type="Node2D" parent="."]
+position = Vector2(6160, -1430)
+script = ExtResource("19_camera_zone")
+size = Vector2(1880, 530)
+
+[node name="Actors" type="Node2D" parent="."]
+
+[node name="ActorsFloor" type="StaticBody2D" parent="Actors"]
+position = Vector2(686, 0)
+script = ExtResource("20_solid_block")
+size = Vector2(4466, 64)
+
+[node name="jamie_body" parent="Actors" instance=ExtResource("21_human")]
+position = Vector2(884, 0)
+sheet = "jamie"
+step_noise = 0
+pose = "dead"
+facing = 1
+
+[node name="FloodWest" type="Node2D" parent="Actors"]
+position = Vector2(782, 0)
+script = ExtResource("22_floodlight")
+aim = 1
+on = false
+
+[node name="FloodEast" type="Node2D" parent="Actors"]
+position = Vector2(1208, 0)
+script = ExtResource("22_floodlight")
+aim = -1
+on = false
+
+[node name="raider_body" parent="Actors" instance=ExtResource("21_human")]
+position = Vector2(5056, 0)
+sheet = "raider_a"
+step_noise = 0
+pose = "dead"
+facing = -1
+
+[node name="Hordes" type="Node" parent="."]
+
+[node name="Horde_bypass" type="Node" parent="Hordes"]
+script = ExtResource("23_horde")
+horde_id = "bypass"
+lane_y = 0
+anchor_x = 4300
+from_x = 3500
+to_x = 5300
+skins = PackedStringArray("zombie_hivis", "zombie_a", "zombie_a", "zombie_hivis", "zombie_a", "zombie_farm", "zombie_a")
+spread = 70
+
+[node name="ChunkStreamer" type="Node" parent="."]
+script = ExtResource("24_chunk_streamer")

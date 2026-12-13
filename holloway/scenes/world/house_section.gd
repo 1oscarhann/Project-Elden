@@ -16,6 +16,10 @@ extends Node2D
 @export var exit_flag := ""
 ## "dialogue_id:key" said the first time one won't open.
 @export var exit_locked_line := ""
+## The back door alone stays shut until this flag (the petrol station's,
+## until you've slept). "" = it follows nothing.
+@export var back_flag := ""
+@export var back_locked_line := ""
 
 const LIGHTS := {
 	# kind: [radius, colour, energy, stealth strength, flicker, (height: 16)]
@@ -120,6 +124,9 @@ func _doors() -> void:
 			d.position = _v(doors[k[0]])
 			if k[0] == "front":
 				_shut(d)
+			elif back_flag != "":
+				d.opens_on_flag = back_flag
+				d.locked_line = back_locked_line
 			add_child(d)
 	if grate_pair != "":
 		for l in data.lights:

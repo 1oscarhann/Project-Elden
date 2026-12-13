@@ -5,5 +5,7 @@
 	"marsh": {"scene": "res://scenes/human/human.tscn", "set": {"sheet": "marsh", "step_noise": 1.0, "step_sound": "marsh_step", "step_volume": 6.0, "step_jitter": 0.0, "weapon_id": "sidearm"}},
 	"truck": {"scene": "res://scenes/vehicle/vehicle.tscn", "set": {"kind": "truck"}, "road": true},
 	"patrol": {"scene": "res://scenes/vehicle/vehicle.tscn", "set": {"kind": "patrol"}, "road": true},
-	"floodlight": {"script": "res://scenes/world/floodlight.gd"}
+	"floodlight": {"script": "res://scenes/world/floodlight.gd"},
+	"jamie_body": {"scene": "res://scenes/human/human.tscn", "set": {"sheet": "jamie", "step_noise": 0.0, "pose": "dead"}},
+	"raider_body": {"scene": "res://scenes/human/human.tscn", "set": {"sheet": "raider_a", "step_noise": 0.0, "pose": "dead"}}
 }

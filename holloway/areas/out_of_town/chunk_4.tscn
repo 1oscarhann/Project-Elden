@@ -1,0 +1,238 @@
+[gd_scene load_steps=37 format=3]
+
+[ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
+[ext_resource type="Texture2D" path="res://art/jam/tracks.tres" id="2_tracks"]
+[ext_resource type="Texture2D" path="res://art/country/field_back.tres" id="3_field_back"]
+[ext_resource type="Texture2D" path="res://art/jam/stencils.tres" id="4_stencils"]
+[ext_resource type="Texture2D" path="res://art/country/hedgerow.tres" id="5_hedgerow"]
+[ext_resource type="Texture2D" path="res://art/petrol/canopy.tres" id="6_canopy"]
+[ext_resource type="Texture2D" path="res://art/petrol/pumps.tres" id="7_pumps"]
+[ext_resource type="Texture2D" path="res://art/petrol/shop.tres" id="8_shop"]
+[ext_resource type="Texture2D" path="res://art/petrol/totem.tres" id="9_totem"]
+[ext_resource type="Texture2D" path="res://art/petrol/forecourt.tres" id="10_forecourt"]
+[ext_resource type="Texture2D" path="res://art/country/bank.tres" id="11_bank"]
+[ext_resource type="Texture2D" path="res://art/country/bank_path.tres" id="12_bank_path"]
+[ext_resource type="Texture2D" path="res://art/country/overpass.tres" id="13_overpass"]
+[ext_resource type="Texture2D" path="res://art/country/armco.tres" id="14_armco"]
+[ext_resource type="Texture2D" path="res://art/country/road_sign.tres" id="15_road_sign"]
+[ext_resource type="Texture2D" path="res://art/country/bypass_ground.tres" id="16_bypass_ground"]
+[ext_resource type="Texture2D" path="res://art/jam/strewn.tres" id="17_strewn"]
+[ext_resource type="Texture2D" path="res://art/country/hedge_tree_a.tres" id="18_hedge_tree_a"]
+[ext_resource type="Texture2D" path="res://art/country/hedge_tree_b.tres" id="19_hedge_tree_b"]
+[ext_resource type="Texture2D" path="res://art/country/hedgerow_gap.tres" id="20_hedgerow_gap"]
+[ext_resource type="Texture2D" path="res://art/country/gate.tres" id="21_gate"]
+[ext_resource type="Texture2D" path="res://art/farm/house.tres" id="22_house"]
+[ext_resource type="Texture2D" path="res://art/farm/trough.tres" id="23_trough"]
+[ext_resource type="Texture2D" path="res://art/farm/barn.tres" id="24_barn"]
+[ext_resource type="Texture2D" path="res://art/farm/bales.tres" id="25_bales"]
+[ext_resource type="Texture2D" path="res://art/country/lane_ground.tres" id="26_lane_ground"]
+[ext_resource type="Texture2D" path="res://art/country/track_ground.tres" id="27_track_ground"]
+[ext_resource type="Texture2D" path="res://art/country/yard_ground.tres" id="28_yard_ground"]
+[ext_resource type="Texture2D" path="res://art/country/hill_crest.tres" id="29_hill_crest"]
+[ext_resource type="Texture2D" path="res://art/petrol/rear.tres" id="30_rear"]
+[ext_resource type="Texture2D" path="res://art/country/field_ground.tres" id="31_field_ground"]
+[ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="32_solid_block"]
+[ext_resource type="Script" path="res://scenes/world/lane_door.gd" id="33_lane_door"]
+[ext_resource type="Script" path="res://scenes/world/jam_car.gd" id="34_jam_car"]
+[ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="35_hiding_spot"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="36_pickup"]
+
+[node name="chunk_4" type="Node2D"]
+
+[node name="BankRoad1" type="Sprite2D" parent="."]
+position = Vector2(3072, -128)
+texture = ExtResource("11_bank")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(132, 0, 128, 120)
+z_index = -6
+
+[node name="BankPathRoadW" type="Sprite2D" parent="."]
+position = Vector2(3200, -128)
+texture = ExtResource("12_bank_path")
+centered = false
+z_index = -6
+
+[node name="BankRoad2" type="Sprite2D" parent="."]
+position = Vector2(3456, -128)
+texture = ExtResource("11_bank")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 384, 120)
+z_index = -6
+
+[node name="StencilSlip" type="Sprite2D" parent="."]
+position = Vector2(3100, -80)
+texture = ExtResource("4_stencils")
+centered = false
+hframes = 6
+frame = 5
+z_index = -2
+
+[node name="Armco" type="Sprite2D" parent="."]
+position = Vector2(3072, -24)
+texture = ExtResource("14_armco")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(82, 0, 768, 20)
+z_index = -3
+
+[node name="GroundBypass" type="Sprite2D" parent="."]
+position = Vector2(3072, -8)
+texture = ExtResource("16_bypass_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(112, 0, 768, 96)
+z_index = -6
+
+[node name="TracksBypass" type="Sprite2D" parent="."]
+position = Vector2(3072, -6)
+texture = ExtResource("2_tracks")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(82, 0, 768, 12)
+z_index = -4
+
+[node name="Strewn1" type="Sprite2D" parent="."]
+position = Vector2(3586, -8)
+texture = ExtResource("17_strewn")
+centered = false
+hframes = 8
+frame = 0
+z_index = -2
+
+[node name="Strewn2" type="Sprite2D" parent="."]
+position = Vector2(3712, -8)
+texture = ExtResource("17_strewn")
+centered = false
+hframes = 8
+frame = 3
+z_index = -2
+
+[node name="BankField1" type="Sprite2D" parent="."]
+position = Vector2(3072, -1128)
+texture = ExtResource("11_bank")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(80, 0, 128, 120)
+z_index = -6
+
+[node name="BankPathFieldW" type="Sprite2D" parent="."]
+position = Vector2(3200, -1128)
+texture = ExtResource("12_bank_path")
+centered = false
+z_index = -6
+
+[node name="BankField2" type="Sprite2D" parent="."]
+position = Vector2(3456, -1128)
+texture = ExtResource("11_bank")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 384, 120)
+z_index = -6
+
+[node name="GroundField" type="Sprite2D" parent="."]
+position = Vector2(3072, -1004)
+texture = ExtResource("31_field_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(80, 0, 768, 48)
+z_index = -6
+
+[node name="TrackField" type="Sprite2D" parent="."]
+position = Vector2(3072, -956)
+texture = ExtResource("27_track_ground")
+centered = false
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(80, 0, 768, 96)
+z_index = -7
+
+[node name="Floor1" type="StaticBody2D" parent="."]
+position = Vector2(3072, -1000)
+script = ExtResource("32_solid_block")
+size = Vector2(768, 64)
+
+[node name="BankRoadW" type="Area2D" parent="."]
+position = Vector2(3365, 0)
+script = ExtResource("33_lane_door")
+pair_id = "bank_w"
+sound = "step"
+reach = Vector2(24, 40)
+
+[node name="BankFieldW" type="Area2D" parent="."]
+position = Vector2(3365, -1000)
+script = ExtResource("33_lane_door")
+pair_id = "bank_w"
+sound = "step"
+reach = Vector2(24, 40)
+
+[node name="Car1" type="Node2D" parent="."]
+position = Vector2(3500, 44)
+script = ExtResource("34_jam_car")
+z_index = 1
+kind = "estate"
+facing = 1
+lights = "off"
+
+[node name="BehindCar1" type="Area2D" parent="."]
+position = Vector2(3500, 0)
+script = ExtResource("35_hiding_spot")
+kind = "car"
+hide_offset = Vector2(-8, 36)
+hidden_z = 0
+reach = Vector2(101, 36)
+
+[node name="Car2" type="Node2D" parent="."]
+position = Vector2(3644, 44)
+script = ExtResource("34_jam_car")
+z_index = 1
+kind = "hatch"
+facing = 1
+lights = "dying"
+lights_flag = "dusk"
+life = 90
+
+[node name="InCar2" type="Area2D" parent="."]
+position = Vector2(3653, 0)
+script = ExtResource("35_hiding_spot")
+kind = "in_car"
+pose = "huddle"
+hide_offset = Vector2(0, 30)
+hidden_z = 0
+sound = "door"
+reach = Vector2(22, 36)
+
+[node name="RadioCar" type="Node2D" parent="."]
+position = Vector2(3800, 44)
+script = ExtResource("34_jam_car")
+z_index = 1
+kind = "saloon"
+facing = 1
+lights = "on"
+lights_flag = "dusk"
+
+[node name="BehindRadioCar" type="Area2D" parent="."]
+position = Vector2(3800, 0)
+script = ExtResource("35_hiding_spot")
+kind = "car"
+hide_offset = Vector2(-8, 36)
+hidden_z = 0
+reach = Vector2(95, 36)
+
+[node name="StreetFloor" type="StaticBody2D" parent="."]
+position = Vector2(3072, 0)
+script = ExtResource("32_solid_block")
+size = Vector2(768, 64)
+
+[node name="Pickup_bottle_3" parent="." instance=ExtResource("36_pickup")]
+position = Vector2(3800, -1000)
+item = "bottle"
