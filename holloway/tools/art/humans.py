@@ -266,10 +266,71 @@ def _torso(cv, look, top, hip, lean, ox, oy, rng):
                     cv.px(x + ox, y + oy, P.RED[rng.choice((0, 0, 1))], 0.8)
 
 
+def _kid_head(cv, look, x0, y0, tilt, mouth_open):
+    """Jamie's head: a nine-year-old's, so it has to read at 7x8. A rounder
+    face lit wider, a tall dark eye, a cheek, a button nose, a small chin,
+    and his fringe always in his eyes. Hood up, the hood sits back off his
+    face (a wide opening, the fringe poking out under its peak)."""
+    S, H, T = look.skin, look.hair, look.top
+    hood = look.hair_style == "hood"
+    cv.rect(x0, y0 + 2, 7, 8, S[1], 0.85)
+    cv.rect(x0, y0 + 2, 2, 7, S[0], 0.7)                  # back of the head in shade
+    cv.rect(x0 + 4, y0 + 3, 3, 5, S[2], 0.9)              # the lit face, wide: young
+    cv.rect(x0 + 2, y0 + 9, 4, 1, S[0], 0.6)              # a small round chin
+    if 0 <= x0 + 6 < cv.w and 0 <= y0 + 9 < cv.h:
+        cv.c[y0 + 9][x0 + 6] = None                       # ...that doesn't jut
+    cv.px(x0 + 2, y0 + 6, S[0], 0.6)                      # ear
+    cv.rect(x0 + 5, y0 + 5 + tilt, 1, 2, (14, 12, 12), 0.5)   # a tall dark eye
+    cv.px(x0 + 6, y0 + 7 + tilt, (178, 136, 122), 0.8)    # the cheek, a little colour
+    cv.px(x0 + 7, y0 + 6 + tilt, S[2], 0.9)              # a button nose
+    if mouth_open:
+        cv.rect(x0 + 5, y0 + 8, 2, 1, (20, 8, 8), 0.3)
+    else:
+        cv.px(x0 + 6, y0 + 8, S[0], 0.6)
+    cv.rect(x0 + 2, y0 + 10, 3, 1, S[0], 0.6)             # neck
+    if not hood:
+        # A mop that needs cutting: tufts on top, the back over his collar,
+        # the fringe down to his eyes with the light catching its ends.
+        cv.rect(x0 - 1, y0, 8, 3, H[1], 0.9)
+        cv.rect(x0 - 1, y0 + 3, 3, 4, H[1], 0.9)
+        cv.rect(x0, y0, 5, 1, H[2], 0.95)
+        for dx in (1, 4):
+            cv.px(x0 + dx, y0 - 1, H[1], 0.95)
+        cv.px(x0 + 2, y0 - 1, H[2], 0.95)
+        cv.rect(x0 + 3, y0 + 3, 3, 1, H[1], 0.9)          # the fringe
+        cv.px(x0 + 6, y0 + 3, H[2], 0.9)
+        cv.px(x0 + 4, y0 + 4, H[0], 0.9)                  # a strand over the brow
+        return
+    # The hood up: over the crown and down his back, peaked a little over
+    # his brow; the face opening is wide so his face shows.
+    for y in range(y0 - 1, y0 + 10):
+        if y == y0 - 1:
+            back, front = x0, x0 + 5                      # a rounded crown
+        elif y <= y0 + 1:
+            back, front = x0 - 2, x0 + 6                  # over the top, peaked forward
+        elif y == y0 + 2:
+            back, front = x0 - 2, x0 + 2
+        else:
+            back, front = x0 - 2, x0                      # down the back; the face open
+        for x in range(back, front + 1):
+            col = T[1] if x < x0 + 1 else T[2]
+            if y == y0 + 9:
+                col = T[0]                                # where it sits on his shoulders
+            cv.px(x, y, col, 0.9)
+        if y >= y0:
+            cv.px(front + 1, y, T[3], 0.95)               # the rim
+    cv.rect(x0 + 3, y0 + 2, 3, 1, H[1], 0.9)              # fringe under the peak
+    cv.px(x0 + 6, y0 + 2, H[2], 0.9)
+    cv.px(x0 + 4, y0 + 3, H[1], 0.9)
+
+
 def _head(cv, look, top, cx, ox, oy, tilt=0, mouth_open=False, hair_swing=0):
     """A head facing right: skin block, jaw shadow, eye, brow, nose, ear, hair."""
     S, H = look.skin, look.hair
     x0, y0 = int(round(cx - 3)) + ox, int(round(top)) + oy
+    if look.top_style == "big_hoodie":          # Jamie (hood up or down)
+        _kid_head(cv, look, x0, y0, tilt, mouth_open)
+        return
     cv.rect(x0, y0 + 2, 7, 8, S[1], 0.85)
     cv.rect(x0, y0 + 2, 2, 7, S[0], 0.7)                  # back of the head in shade
     cv.rect(x0 + 5, y0 + 3, 2, 5, S[2], 0.9)              # the lit face

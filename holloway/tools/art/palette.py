@@ -124,7 +124,11 @@ STAR = Ramp((40, 44, 56), (64, 70, 86), (96, 102, 118))
 # Dawn (beats a and c): grey first light, no sun. A pale band low down.
 DAWN_SKY = Ramp((26, 30, 40), (36, 41, 52), (48, 54, 66), (64, 70, 82), (84, 89, 99), (108, 111, 117))
 FAR_NIGHT = Ramp((4, 5, 7), (7, 8, 11), (10, 12, 16), (14, 16, 21))                        # far hills, unshaded
-FAR_DAWN = Ramp((20, 23, 30), (27, 31, 39), (35, 39, 48), (44, 48, 57))
+# Dawn out in the open: the sky lighter all over and a wide pale band at the
+# horizon (cold, no sun); the far hills hazed towards it, low contrast.
+DAWN_OPEN = Ramp((44, 49, 60), (55, 61, 73), (68, 74, 86), (83, 89, 100), (99, 104, 113),
+                 (116, 120, 126), (132, 135, 139), (146, 148, 150))
+FAR_DAWN = Ramp((50, 55, 64), (58, 63, 72), (67, 72, 81), (77, 82, 90))
 # The valley from the hill at night: moonlit fields, a shade up from the far hills.
 VALLEY_NIGHT = Ramp((9, 11, 14), (13, 15, 19), (18, 21, 26), (24, 27, 33), (31, 35, 42))
 
@@ -168,7 +172,9 @@ JEANS = [(17, 21, 28), (26, 31, 40), (38, 45, 55)]
 TRAINERS = [(24, 24, 26), (60, 60, 60), (100, 98, 94)]
 # Jamie (9): a mustard hoodie three sizes too big, grey joggers, scuffed white
 # trainers. Muted, but the warmest thing on a dark street, so you can find him.
-JAMIE_HOODIE = [(44, 36, 17), (70, 58, 27), (98, 82, 39), (126, 106, 54)]
+# Muted mustard: an old hoodie of yours, washed too many times. Under the
+# floodlights it mustn't turn into a yellow blob.
+JAMIE_HOODIE = [(38, 32, 21), (59, 49, 32), (81, 68, 44), (104, 88, 58)]
 JOGGERS = [(26, 26, 28), (38, 38, 41), (52, 52, 55)]
 KID_TRAINERS = [(30, 30, 32), (74, 74, 74), (118, 116, 110)]
 SHIRT_TORN = [(36, 38, 36), (50, 52, 48), (66, 68, 62), (80, 82, 75)]   # a zombie's work shirt

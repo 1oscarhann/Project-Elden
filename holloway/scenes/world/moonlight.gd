@@ -6,7 +6,8 @@ extends DirectionalLight2D
 ## under every real lamp. It's outside only: when the camera's in the
 ## inside lane (a cross-section) it fades out, and the house's own window
 ## lights do the moon's work in there.
-##   phase "night": thin, blue-white.  "dawn": greyer, flatter, a touch more.
+##   phase "night": thin, blue-white.  "dawn": grey, weak and from high up: it
+##   barely models anything (the light is everywhere at dawn, from nowhere).
 ## Not a light source for stealth: LightSense's AMBIENT is the moon.
 ## Distant scenery sets light_mask = DISTANT: lit by the moon, never by a
 ## lamp in the foreground (a yard lamp doesn't light a field 200 m off).
@@ -14,7 +15,7 @@ extends DirectionalLight2D
 const PHASES := {
 	# phase: [colour, energy, height (0 = raking, 1 = straight down)]
 	"night": [Color(0.6, 0.68, 0.92), 2.2, 0.5],
-	"dawn": [Color(0.72, 0.76, 0.86), 1.5, 0.6],
+	"dawn": [Color(0.74, 0.77, 0.84), 1.15, 0.85],
 }
 
 ## Light-mask bit for distant scenery (the field beyond the hedge, the hill):

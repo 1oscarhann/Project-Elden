@@ -37,7 +37,10 @@ Chapters:
    - All art comes from `tools/art` (Python): palette ramps, Bayer dithering, baked normal maps (CanvasTexture). No hand-placed or third-party art.
    - A very dark CanvasModulate base, lit by real light sources, with LightOccluder2D shadows. Post FX on everything.
    - Out of town there are no streetlights: a `Moonlight` (DirectionalLight2D, `night` or `dawn`) lights the outdoor lanes and fades out inside. Distant scenery (the field beyond the hedge) sets `light_mask = Moonlight.DISTANT`, so the moon lights it and near lamps don't.
-   - Dawn is a CanvasModulate of (0.56, 0.6, 0.7) against night's (0.42, 0.44, 0.55), with the dawn sky and far hills.
+   - Dawn is a CanvasModulate of (0.64, 0.68, 0.77) against night's (0.42, 0.44, 0.55): lighter, colder, lower contrast.
+     - The moon goes grey, weak and high (`Moonlight.PHASES`), so it barely models anything.
+     - The post FX hazes it (`set_phase` in `scenes/ui/post_fx.gd`, called by `TimeOfDay`): the darks lift towards a cold grey and it's greyer still (half that indoors).
+     - The dawn sky is lighter all over, with a wide pale band at the horizon. The far hills are hazed towards it.
    - **Muted palettes. Red is the only saturated colour.** Post FX desaturates everything except red (`keep_red`).
 2. **Captions are speech only, never sound tags.**
    - Film-style: bottom-centre, PixelifySans 11, lowercase.
@@ -47,6 +50,9 @@ Chapters:
 3. **One long journey, no loading screens.** Areas stream in chunks (`ChunkStreamer`).
    - Every area has three lanes at fixed world-y: street `0`, back gardens / alleys `-1000`, inside / cross-section `-2000` (`scripts/core/lanes.gd`).
    - Doors (`LaneDoor`, paired by `pair_id`) move between lanes.
+   - **Camera zoom is whole numbers only, and it cuts (never eases).** Pixel-perfect at 2x, 3x, 4x.
+     - Cross-sections come in to 2x (`SECTIONS` `"zoom": 2` → `HouseSection.zoom`): the inside fills the screen. A `CameraZone` can have its own `zoom`.
+     - A scene cuts in with the `camera` step's `"zoom"` (the checkpoint goes to 3x at "let me see.", 4x for his last line, 1x at the cut). `release_focus()` puts it back.
 4. **Names live in `data/names.json`, by role.** Never write a proper name into captions, UI or cards.
    - Dialogue, speakers and chapter titles write `{role}` (`{villain}`, `{military}`, `{brother}`...), and `Names.fill()` fills it in.
    - The game title is `Names.of("game")`: "hold my hand", always lowercase.
@@ -178,6 +184,10 @@ Debug builds:
 `docs/phases/phase02_jamie.md`: 2.1 Jamie, 2.2 sequences, 2.3 the line, 2.4
 Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
 card to the `hold my hand` title card).
+**The art and camera pass after your ch1-ch2 review is done**: the checkpoint
+scene in close, Jamie's hoodie and face, dawn, the camp in the valley, the
+bridge, the cross-sections at 2x (README has the before/after side-by-sides,
+`docs/screens/artpass/`).
 **Phase 3 (chapter two, "alone") is built, waiting on a play-through**: `docs/phases/phase03_alone.md`.
 Mum: you never find out (her answerphone, until your battery dies). The route:
 out of town after the truck, into the countryside. 3.1 (the phone), 3.2

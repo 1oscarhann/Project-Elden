@@ -48,10 +48,18 @@ region_rect = Rect2(128, 0, 660, 120)
 z_index = -6
 
 [node name="Overpass" type="Sprite2D" parent="."]
-position = Vector2(4500, -244)
+position = Vector2(4500, -174)
 texture = ExtResource("13_overpass")
 centered = false
 z_index = -4
+
+[node name="StencilBridge" type="Sprite2D" parent="."]
+position = Vector2(4564, -137)
+texture = ExtResource("4_stencils")
+centered = false
+hframes = 6
+frame = 2
+z_index = -2
 
 [node name="Armco" type="Sprite2D" parent="."]
 position = Vector2(3840, -24)
@@ -135,12 +143,12 @@ script = ExtResource("32_solid_block")
 size = Vector2(768, 64)
 
 [node name="PierW" type="Area2D" parent="."]
-position = Vector2(4526, 0)
+position = Vector2(4519, 0)
 script = ExtResource("33_hiding_spot")
 kind = "pier"
 hide_offset = Vector2(0, -2)
 hidden_z = -5
-reach = Vector2(22, 36)
+reach = Vector2(18, 36)
 
 [node name="BalesBypass" type="Area2D" parent="."]
 position = Vector2(4604, -1000)

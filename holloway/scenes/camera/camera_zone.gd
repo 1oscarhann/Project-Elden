@@ -4,6 +4,7 @@ extends Node2D
 ##   limits   (default) the camera follows the player but never shows past the rect
 ##   fixed    the camera holds still on fixed_center (a house cross-section:
 ##            the whole building in shot, like a stage)
+##   zoom     2: closer in (a cross-section's inside filling the screen)
 ## The highest priority zone containing the player wins. Rect is from the node.
 
 @export var size := Vector2(640, 360)
@@ -11,6 +12,8 @@ extends Node2D
 ## Relative to the node.
 @export var fixed_center := Vector2.ZERO
 @export var priority := 0
+## Whole-number zoom while the player's in it (1: none).
+@export var zoom := 1
 
 
 func _ready() -> void:

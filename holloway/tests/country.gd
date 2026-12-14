@@ -23,7 +23,7 @@ const SIZES := {
 	"country/hedge_tree_b": Vector2(168, 176), "country/hedgerow": Vector2(256, 96),
 	"country/hedgerow_gap": Vector2(256, 96), "country/hill_crest": Vector2(640, 120),
 	"country/lane_ground": Vector2(128, 96), "country/moon": Vector2(48, 48),
-	"country/overpass": Vector2(320, 240), "country/road_sign": Vector2(64, 84),
+	"country/overpass": Vector2(224, 170), "country/road_sign": Vector2(64, 84),
 	"country/sky_dawn": Vector2(320, 220), "country/sky_night": Vector2(320, 220),
 	"country/track_ground": Vector2(128, 96), "country/valley": Vector2(640, 220),
 	"country/valley_dawn": Vector2(640, 220),
@@ -41,10 +41,11 @@ const SIZES := {
 	"petrol/totem": Vector2(44, 128),
 }
 
-## The darkness by time of day: night as in town; dawn a grey-blue step up.
-const DARK := {"night": Color(0.42, 0.44, 0.55), "dawn": Color(0.56, 0.6, 0.7)}
+## The darkness by time of day (TimeOfDay.DARKNESS): night as in town; dawn
+## lighter, colder and (with the post FX haze) flatter.
+const DARK := TimeOfDay.DARKNESS
 ## Behind the sky art (only shows if something's left a gap).
-const BACKING := {"night": Color(0.02, 0.024, 0.035), "dawn": Color(0.08, 0.09, 0.12)}
+const BACKING := {"night": Color(0.02, 0.024, 0.035), "dawn": Color(0.14, 0.15, 0.18)}
 
 ## Each set is a 640x360 frame of world, this far apart (lights don't reach).
 const SET_W := 3000.0
@@ -55,6 +56,7 @@ var stage: Node2D
 var dark: CanvasModulate
 var cam: Camera2D
 var moon: Moonlight
+var fx: CanvasLayer
 var _unshaded: CanvasItemMaterial
 ## COUNTRY_ONLY=bypass,inside (env): shoot just those sets (quick looks).
 var _only: PackedStringArray = []
@@ -72,7 +74,7 @@ func _run() -> void:
 		_only = only.split(",")
 	_unshaded = CanvasItemMaterial.new()
 	_unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	var fx: CanvasLayer = load("res://scenes/ui/post_fx.tscn").instantiate()
+	fx = load("res://scenes/ui/post_fx.tscn").instantiate()
 	get_tree().root.add_child(fx)
 	await _pieces()
 	await _sections()
@@ -244,16 +246,22 @@ func _shoot(mode: String) -> void:
 		await _frame_set(0, CAM_Y)
 		await _wait(6.5)
 		await _shot("82_bypass_batteries_dead")
-	var inside := [["petrol", Vector2(-48, -124), Vector2(344, 152)],
-			["farmhouse", Vector2(-112, -236), Vector2(480, 264)],
-			["barn", Vector2(-80, -196), Vector2(448, 220)]]
+	# Inside, as the game frames it (HouseSection.zoom 2): the inside's box
+	# centred, the camera in at 2x, the inside lane's post FX.
+	if _wanted("inside"):
+		fx.set_lane(Lanes.INTERIOR)
+	var inside := ["petrol", "farmhouse", "barn"]
 	for i in inside.size():
 		if not _wanted("inside"):
 			break
-		var c: Vector2 = inside[i][1] + inside[i][2] * 0.5
-		cam.position = Vector2(i * SET_W, -2000) + c
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://art/interior/%s.json" % inside[i]))
+		var size := Vector2(d.size[0], d.size[1])
+		cam.zoom = Vector2(2, 2)
+		cam.position = Vector2(i * SET_W, -2000) + Rect2(Vector2(0, 12.0 - size.y), size).get_center()
 		await _wait(1.2)
-		await _shot("%d_%s_inside_%s" % [84 + i * 2 + (1 if mode == "dawn" else 0), inside[i][0], mode])
+		await _shot("%d_%s_inside_%s" % [84 + i * 2 + (1 if mode == "dawn" else 0), inside[i], mode])
+	cam.zoom = Vector2.ONE
+	fx.set_lane(Lanes.STREET)
 	stage.queue_free()
 	dark.queue_free()
 	moon.queue_free()
@@ -279,6 +287,7 @@ func _build(mode: String) -> void:
 	get_tree().root.add_child(dark)
 	moon = Moonlight.new()
 	moon.phase = mode
+	fx.set_phase(mode)
 	get_tree().root.add_child(moon)
 	cam = Camera2D.new()
 	get_tree().root.add_child(cam)
@@ -412,10 +421,11 @@ func _set_fields(s: Node2D, mode: String) -> void:
 	# The back lane: a field-edge path along the foot of the bypass's
 	# embankment, where it crosses the lane on its bridge.
 	_sky(s, mode, -250.0, Vector2(90, -238))
-	_tile(s, "country/bank", -40, 180, -8)
+	_tile(s, "country/bank", -40, 160, -8)
+	_tile(s, "country/bank", 384, 440, -8)
 	_tile(s, "country/bank_path", 440, 700, -8)
 	_foot(s, "country/overpass", 160, -4)
-	_spr(s, "jam/stencils", Vector2(272, -230), 1, false, 6, 0)
+	_spr(s, "jam/stencils", Vector2(224, -137), 1, false, 6, 0)
 	_tile(s, "country/field_ground", -40, 680, -4 + 48, -1)
 	_tile(s, "country/track_ground", -40, 680, 44 + 96, -2)
 	_body(s, "zombie_a", Vector2(300, -4), "idle")

@@ -11,6 +11,46 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Art and camera pass (after your ch1-ch2 review)
+
+Before on the left, after on the right (`docs/screens/artpass/`, made from
+the same test runs before and after).
+
+1. **The checkpoint scene, in close.** From `marsh: let me see.` the camera cuts in to 3x on Jamie, Marsh and the soldiers. For his last line it's 4x on his face. At the cut to black it's back to 1x.
+   - New: the sequence `camera` step takes `"zoom"` (whole numbers only; it cuts, never eases).
+   ![checkpoint](docs/screens/artpass/01_checkpoint_zoom.png)
+2. **Jamie.** The hoodie is a washed-out mustard now, not a yellow blob. He has a kid's face: a round head, big dark eyes, a cheek and a button nose, and a fringe under the hood.
+   ![jamie](docs/screens/artpass/02_jamie.png)
+3. **Dawn vs night.** Dawn is lighter and colder now, with lower contrast:
+   - the darkness goes to (0.64, 0.68, 0.77);
+   - the moon goes weak, grey and high, so it barely models anything;
+   - the post FX hazes it (the darks lift towards a cold grey) and it's greyer still;
+   - the dawn sky is lighter all over, with a wide pale band at the horizon, and the far hills are hazed into it.
+   ![dawn](docs/screens/artpass/03_dawn_bypass.png)
+   ![dawn route](docs/screens/artpass/04_dawn_route.png)
+4. **The line's camp in the valley.** It's drawn in perspective now, not as a flat grid:
+   - the near fence is low and wide, the far one high and narrow;
+   - floodlight masts throw cones down through the haze onto pools of wet mud;
+   - tents, portacabins and trucks stand as silhouettes against the pools;
+   - there's a double fence, and the razor wire is only visible where it's lit;
+   - there's a watchtower at each corner, and the near two sweep searchlights out over the valley;
+   - the gate has lamps and a guard hut, there's a glow over the whole camp, and one truck is idling with its lights on.
+   ![camp](docs/screens/artpass/05_camp.png)
+5. **The bypass bridge.** It's 224 wide now, not 320, and lower. The concrete is dark and stained: water from every joint, lime, rust from the bearings and the rail, soot and road spray at the bottom, lichen. There are tags and throw-ups wherever someone could reach. Under it is pitch black. The line's stencil is on the beam now (it used to float over the rail).
+   ![bridge](docs/screens/artpass/06_bridge.png)
+6. **Cross-sections at 2x.** In the petrol shop, the farmhouse and the barn, the camera cuts in to 2x on the inside, so it fills the screen. It cuts back out at the door.
+   - New: `SECTIONS` `"zoom": 2` → `HouseSection.zoom`. A `CameraZone` can have its own `zoom` too.
+   ![interiors](docs/screens/artpass/07_interiors.png)
+
+### What to test
+
+1. **Chapter one's checkpoint** (new game, or load before it). Does 3x, then 4x for his last line, feel right? Or is it too much, too soon?
+2. **Jamie** under the floodlights: does he read as a kid now?
+3. **Sleep in the petrol station.** Does dusk feel like a different time from dawn, and dawn like morning? Try **F7** anywhere out of town to flip between them.
+4. **The top of the hill**: the camp.
+5. **The bridge**: walk under it, press into a pier.
+6. **Go inside** the petrol shop, the farmhouse and the barn: is 2x right, or do you lose too much of the room?
+
 ## Phase 3.5: chapter two, "alone", with its script
 
 Chapter two plays from its card to the next one. Chapter one's ending runs

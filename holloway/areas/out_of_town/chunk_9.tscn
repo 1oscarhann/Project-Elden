@@ -205,6 +205,7 @@ script = ExtResource("36_house_section")
 layout = "barn"
 front_pair = "barn_front"
 back_pair = "barn_back"
+zoom = 2
 
 [node name="StreetFloor" type="StaticBody2D" parent="."]
 position = Vector2(6912, 0)

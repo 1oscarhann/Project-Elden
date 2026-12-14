@@ -43,7 +43,7 @@ texture = ExtResource("11_bank")
 centered = false
 texture_repeat = 2
 region_enabled = true
-region_rect = Rect2(44, 0, 24, 120)
+region_rect = Rect2(140, 0, 24, 120)
 z_index = -6
 
 [node name="BankPathRoadE" type="Sprite2D" parent="."]

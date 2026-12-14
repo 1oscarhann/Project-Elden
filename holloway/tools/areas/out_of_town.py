@@ -87,7 +87,7 @@ BLOCKS = [("SlipRoad", 2964, "slip_road")]
 # ---------------------------------------------------------------- (d) the bypass
 BANK_W, BANK_E = 3200, 5400           # the two worn paths up the embankment (bank_path)
 BANK_DOOR = 165                       # the gap at the top of a bank_path
-BRIDGE = 4500                         # the overpass: piers at +6..46 and +274..314
+BRIDGE = 4500                         # the overpass (224 wide): piers at +6..32 and +192..218
 FIELDS = (2544, 5640)                 # the field behind the hedge, between its walls
 
 # ---------------------------------------------------------------- (e) the countryside
@@ -133,8 +133,8 @@ SCENERY = [
     ("BankPathRoadW", "country/bank_path", BANK_W, None, S - 8, {"z": -6}),
     ("BankRoad2", "country/bank", BANK_W + 256, BRIDGE, S - 8, {"z": -6}),
     ("Overpass", "country/overpass", BRIDGE, None, S - 4, {"z": -4}),
-    ("StencilBridge", "jam/stencils", BRIDGE + 112, None, S - 202, {"z": -2, "frames": 6, "frame": 2}),
-    ("BankRoad3", "country/bank", BRIDGE + 320, BANK_E, S - 8, {"z": -6}),
+    ("StencilBridge", "jam/stencils", BRIDGE + 64, None, S - 109, {"z": -2, "frames": 6, "frame": 2}),
+    ("BankRoad3", "country/bank", BRIDGE + 224, BANK_E, S - 8, {"z": -6}),
     ("BankPathRoadE", "country/bank_path", BANK_E, None, S - 8, {"z": -6}),
     ("BankRoad4", "country/bank", BANK_E + 256, 5780, S - 8, {"z": -6}),
     ("StencilSlip", "jam/stencils", 3100, None, S - 52, {"z": -2, "frames": 6, "frame": 5}),
@@ -229,17 +229,18 @@ DOORS = [
     ("BarnFront", "barn_front", BARN + 216, S, {"sound": "creak", "reach": (36, 40)}),
     ("BarnBack", "barn_back", BARN_IN + 24, G, {"sound": "creak", "reach": (36, 40)}),
 ]
+# Inside, the camera comes in to 2x: the inside fills the screen.
 SECTIONS = [
     ("Petrol", "petrol", PETROL, {"front_pair": "petrol_front", "back_pair": "petrol_back",
-                                  "back_flag": "dusk", "back_locked_line": "too_tired"}),
-    ("Farmhouse", "farmhouse", FARMHOUSE_IN, {"front_pair": "farm_front", "back_pair": "farm_back"}),
-    ("BarnInside", "barn", BARN_IN, {"front_pair": "barn_front", "back_pair": "barn_back"}),
+                                  "back_flag": "dusk", "back_locked_line": "too_tired", "zoom": 2}),
+    ("Farmhouse", "farmhouse", FARMHOUSE_IN, {"front_pair": "farm_front", "back_pair": "farm_back", "zoom": 2}),
+    ("BarnInside", "barn", BARN_IN, {"front_pair": "barn_front", "back_pair": "barn_back", "zoom": 2}),
 ]
 HIDES = [
     # In the black under the bridge, flat to a pier (drawn behind the bridge, z -4,
     # and in front of the bank, -6).
-    ("PierW", "pier", BRIDGE + 26, S, {"hide_offset": (0, -2), "hidden_z": -5, "reach": (22, 36)}),
-    ("PierE", "pier", BRIDGE + 294, S, {"hide_offset": (0, -2), "hidden_z": -5, "reach": (22, 36)}),
+    ("PierW", "pier", BRIDGE + 19, S, {"hide_offset": (0, -2), "hidden_z": -5, "reach": (18, 36)}),
+    ("PierE", "pier", BRIDGE + 205, S, {"hide_offset": (0, -2), "hidden_z": -5, "reach": (18, 36)}),
     ("BalesYard", "bales", 7614, S, {"pose": "huddle", "hide_offset": (0, -2), "hidden_z": 0, "reach": (30, 36)}),
     ("BalesBypass", "bales", 4604, G, {"pose": "huddle", "hide_offset": (0, -2), "hidden_z": 0, "reach": (30, 36)}),
     ("BalesFarm", "bales", 7204, G, {"pose": "huddle", "hide_offset": (0, -2), "hidden_z": 0, "reach": (30, 36)}),
@@ -309,7 +310,7 @@ CHECKPOINTS = [("a", 1300, S, (30, 80)), ("a_back", 1100, G, (30, 80)),
                ("farm", 6700, S, (30, 80)), ("hill", 8300, S, (30, 80))]
 
 SPAWNS = {"start": (940, S), "station": (SHOP_DOOR - 40, S), "fields": (PETROL_BACK + 40, G),
-          "bypass": (BANK_W + BANK_DOOR + 30, S), "bridge": (BRIDGE + 160, S), "farm": (6700, S),
+          "bypass": (BANK_W + BANK_DOOR + 30, S), "bridge": (BRIDGE + 112, S), "farm": (6700, S),
           "hill": (8300, S), "top": (8900, S)}
 
 CAMERAS = [("CameraStreet", S, -204, 9280), ("CameraGardens", G, -224, 2304),
@@ -320,7 +321,7 @@ CAMERAS = [("CameraStreet", S, -204, 9280), ("CameraGardens", G, -224, 2304),
 # Every lane gets these (y from the lane's floor). The camera's centre runs
 # from 116 to 8960 on the street.
 FAR_Y = -232
-NIGHT_BACK, DAWN_BACK = (0.02, 0.024, 0.035), (0.08, 0.09, 0.12)
+NIGHT_BACK, DAWN_BACK = (0.02, 0.024, 0.035), (0.14, 0.15, 0.18)
 
 
 def _sky(phase, back):

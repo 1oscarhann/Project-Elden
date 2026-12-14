@@ -65,7 +65,7 @@ offset_left = 0
 offset_top = -900
 offset_right = 640
 offset_bottom = 120
-color = Color(0.08, 0.09, 0.12, 1)
+color = Color(0.14, 0.15, 0.18, 1)
 
 [node name="StreetSkyDawn" type="Parallax2D" parent="."]
 z_index = -11
@@ -229,7 +229,7 @@ offset_left = 0
 offset_top = -1900
 offset_right = 640
 offset_bottom = -880
-color = Color(0.08, 0.09, 0.12, 1)
+color = Color(0.14, 0.15, 0.18, 1)
 
 [node name="BackSkyDawn" type="Parallax2D" parent="."]
 z_index = -11
@@ -393,7 +393,7 @@ offset_left = 0
 offset_top = -2860
 offset_right = 640
 offset_bottom = -1840
-color = Color(0.08, 0.09, 0.12, 1)
+color = Color(0.14, 0.15, 0.18, 1)
 
 [node name="InsideSkyDawn" type="Parallax2D" parent="."]
 z_index = -11
@@ -821,7 +821,7 @@ position = Vector2(2937, -1000)
 position = Vector2(3395, 0)
 
 [node name="bridge" type="Marker2D" parent="Spawns"]
-position = Vector2(4660, 0)
+position = Vector2(4612, 0)
 
 [node name="farm" type="Marker2D" parent="Spawns"]
 position = Vector2(6700, 0)

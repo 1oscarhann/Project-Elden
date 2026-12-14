@@ -201,6 +201,7 @@ front_pair = "petrol_front"
 back_pair = "petrol_back"
 back_flag = "dusk"
 back_locked_line = "ch02_alone:too_tired"
+zoom = 2
 
 [node name="Sleep" type="Area2D" parent="."]
 position = Vector2(2851, -2000)

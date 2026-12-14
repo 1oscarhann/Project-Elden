@@ -108,6 +108,29 @@ rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
 - `tools/build_area.py` overwrites `areas/hazel_road/*.tscn`: edit the generator, not the scenes.
 - One zombie archetype (`zombie_a`), and no hordes yet. Noise already uses radii, so hordes can listen to the same signal.
 
+## Art and camera pass, after your ch1-ch2 review. DONE
+
+The side-by-sides are in the README and `docs/screens/artpass/`.
+
+- [x] **Camera zoom.** Whole numbers only, and it cuts (never eases), so the pixels stay square.
+  - `CinematicCamera.set_scene_zoom()` / `zoom_level()`: a scene's zoom wins, then the zone's, else 1x. `release_focus()` resets it.
+  - The `camera` step takes `"zoom"`.
+  - `CameraZone.zoom`; `HouseSection.zoom` (it centres its zone on the inside box).
+  - Out of town's `SECTIONS` carry `"zoom": 2`.
+- [x] **The checkpoint in close** (`ch01/checkpoint`): 3x from `marsh: let me see.`, 4x on Jamie for `i'm fine, i promise, don't.`, 1x again under the black.
+- [x] **Jamie's sprite.** `JAMIE_HOODIE` is a muted mustard. `humans._kid_head`: a rounder head, a tall dark eye, a cheek, a button nose, a fringe, and a wider face opening when the hood's up. Only his sheets changed.
+- [x] **Dawn.**
+  - `TimeOfDay.DARKNESS` dawn is (0.64, 0.68, 0.77).
+  - The `Moonlight` dawn phase is weak, grey and high.
+  - The post FX shader has `haze` / `haze_color`, and `post_fx.gd` has `set_phase` (called by TimeOfDay; night again when its area leaves).
+  - The dawn sky gets a new ramp (`P.DAWN_OPEN`) with a wide pale band, and `FAR_DAWN` is hazed. The backing behind the dawn sky is lighter.
+- [x] **The camp** (`country._camp`): a plan in perspective (x = VPX + X/z, y = HY + K/z), drawn far to near: fences, tents, portacabins, trucks, masts with cones, watchtowers with searchlights, the gate. Over it: a glow, lit mud and puddles.
+- [x] **The bridge** (`country.overpass`): 224x170, not 320x240.
+  - Dark, stained concrete, with graffiti (`_throwup`, `_tag`; one old red tag), and pitch black under it.
+  - The layout follows: piers at +6..32 and +192..218 (the pier hides at +19 and +205), BankRoad3 from +224, and the stencil on the beam.
+  - The out_of_town test presses into the pier at 4519.
+- [x] **The country test** shoots the insides at 2x, as the game does now, with the inside lane's post FX and the dawn haze.
+
 ## Phase 3: Chapter 2 "alone". ALL FIVE STEPS BUILT (waiting on your play-through)
 
 Full spec: `docs/phases/phase03_alone.md`. Steps: 3.1 the phone, 3.2 hordes and

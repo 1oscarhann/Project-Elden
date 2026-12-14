@@ -38,21 +38,13 @@
 
 [node name="chunk_6" type="Node2D"]
 
-[node name="StencilBridge" type="Sprite2D" parent="."]
-position = Vector2(4612, -230)
-texture = ExtResource("4_stencils")
-centered = false
-hframes = 6
-frame = 2
-z_index = -2
-
 [node name="BankRoad3" type="Sprite2D" parent="."]
-position = Vector2(4820, -128)
+position = Vector2(4724, -128)
 texture = ExtResource("11_bank")
 centered = false
 texture_repeat = 2
 region_enabled = true
-region_rect = Rect2(0, 0, 556, 120)
+region_rect = Rect2(0, 0, 652, 120)
 z_index = -6
 
 [node name="Armco" type="Sprite2D" parent="."]
@@ -131,12 +123,12 @@ script = ExtResource("32_solid_block")
 size = Vector2(768, 64)
 
 [node name="PierE" type="Area2D" parent="."]
-position = Vector2(4794, 0)
+position = Vector2(4705, 0)
 script = ExtResource("33_hiding_spot")
 kind = "pier"
 hide_offset = Vector2(0, -2)
 hidden_z = -5
-reach = Vector2(22, 36)
+reach = Vector2(18, 36)
 
 [node name="Car7" type="Node2D" parent="."]
 position = Vector2(4660, 44)

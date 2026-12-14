@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Post effects over the world, under the UI (Night Shift's PostFX). Grain,
 ## vignette, desaturation with red kept; the damage edge when the player's hurt or
 ## held. Values per lane: the street is greyest, inside is a touch warmer.
+## The time of day (TimeOfDay calls set_phase): at dawn a cold haze lifts the
+## darks and flattens the contrast, and it's greyer still; indoors, half that.
 
 const LANE_FX := {
 	# lane: [grain, vignette, desaturate]
@@ -10,9 +12,14 @@ const LANE_FX := {
 	Lanes.INTERIOR: [0.065, 0.58, 0.34],
 }
 
+const DAWN_HAZE := 0.2           # outside; inside gets half
+const DAWN_GREY := 0.14          # extra desaturation at dawn, outside
+
 var _damage := 0.0
 var _held := false
 var _t := 0.0
+var _lane := Lanes.STREET
+var _phase := "night"
 
 @onready var rect: ColorRect = $Screen
 
@@ -23,12 +30,35 @@ func _ready() -> void:
 
 
 func set_lane(lane: int) -> void:
-	var fx: Array = LANE_FX.get(lane, LANE_FX[Lanes.STREET])
+	_lane = lane
+	_apply(0.8)
+
+
+## "dawn" or "night" (from TimeOfDay). Eases over `secs` (0 snaps).
+func set_phase(p: String, secs := 0.0) -> void:
+	_phase = p
+	_apply(secs)
+
+
+func _apply(secs: float) -> void:
+	var fx: Array = (LANE_FX.get(_lane, LANE_FX[Lanes.STREET]) as Array).duplicate()
+	var haze := 0.0
+	if _phase == "dawn":
+		var k := 0.5 if _lane == Lanes.INTERIOR else 1.0
+		haze = DAWN_HAZE * k
+		fx[2] = minf(1.0, float(fx[2]) + DAWN_GREY * k)
+	fx.append(haze)
 	var mat := rect.material as ShaderMaterial
+	var keys := ["grain", "vignette", "desaturate", "haze"]
+	if secs <= 0.0:
+		for i in keys.size():
+			mat.set_shader_parameter(keys[i], fx[i])
+		return
 	var tw := create_tween().set_parallel()
-	for i in 3:
-		var key: String = ["grain", "vignette", "desaturate"][i]
-		tw.tween_method(func(v): mat.set_shader_parameter(key, v), float(mat.get_shader_parameter(key)), fx[i], 0.8)
+	for i in keys.size():
+		var key: String = keys[i]
+		var from: Variant = mat.get_shader_parameter(key)
+		tw.tween_method(func(v): mat.set_shader_parameter(key, v), float(from if from != null else 0.0), fx[i], secs)
 
 
 func hurt(amount: float) -> void:

@@ -7,6 +7,8 @@ shader_type canvas_item;
 //             channel well above green and blue), the less it's greyed. So
 //             blood and the line's armbands stay the one loud colour on screen.
 //   damage    0..1, a red-black closing of the edges when you are hurt.
+//   haze      0..1, dawn: the darks lift towards haze_color (a cold grey) and
+//             the contrast flattens, as if the air itself were grey.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform float grain = 0.07;
@@ -15,6 +17,8 @@ uniform float desaturate = 0.35;
 uniform float keep_red = 1.0;
 uniform float damage = 0.0;
 uniform float aberration = 0.0;
+uniform float haze = 0.0;
+uniform vec3 haze_color : source_color = vec3(0.36, 0.39, 0.45);
 uniform vec2 res = vec2(640.0, 360.0);
 
 float rand(vec2 c) {
@@ -34,6 +38,8 @@ void fragment() {
 	// How red: red over the brighter of green/blue, relative to the pixel.
 	float redness = clamp((c.r - max(c.g, c.b)) / max(c.r, 0.02) * 1.6 - 0.25, 0.0, 1.0);
 	c = mix(c, vec3(l), desaturate * (1.0 - redness * keep_red));
+	// Dawn haze: the shadows lift most, the lights barely move (low contrast).
+	c = mix(c, haze_color, haze * (1.0 - clamp(l * 1.4, 0.0, 1.0) * 0.6));
 	vec2 px = floor(uv * res);
 	float n = rand(px + vec2(floor(TIME * 24.0) * 7.31, floor(TIME * 24.0) * 3.17)) - 0.5;
 	c += n * grain * (0.35 + (1.0 - clamp(l * 2.0, 0.0, 1.0)) * 0.65);

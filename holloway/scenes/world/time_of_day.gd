@@ -10,7 +10,9 @@ extends Node
 ## sleep, under a fade) it eases over `fade` seconds.
 ## Debug builds: F7 flips it (sets or clears the flag).
 
-const DARKNESS := {"night": Color(0.42, 0.44, 0.55), "dawn": Color(0.56, 0.6, 0.7)}
+## Dawn is lighter and colder than night, and greyer: the post FX hazes it
+## too (PostFx.set_phase), so it reads as a different time, not a brighter night.
+const DARKNESS := {"night": Color(0.42, 0.44, 0.55), "dawn": Color(0.64, 0.68, 0.77)}
 
 ## The phase backdrop layers show. One area at a time owns it.
 static var current := "night"
@@ -33,6 +35,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_inside_tree():
+		get_tree().call_group("post_fx", "set_phase", "night", 0.0)
 	if ChapterManager.flag_changed.is_connected(_on_flag):
 		ChapterManager.flag_changed.disconnect(_on_flag)
 
@@ -56,6 +60,7 @@ func _set_phase(p: String, snap: bool) -> void:
 	# The windows' dawn light (HouseSection) goes with it, at once: it only
 	# changes under the sleep's fade or the F7 key.
 	get_tree().call_group("daylight", "set_daylight", p)
+	get_tree().call_group("post_fx", "set_phase", p, 0.0 if snap else fade)
 	if moon != null:
 		moon.phase = p
 	if darkness == null:

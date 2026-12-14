@@ -7,6 +7,9 @@ extends Node2D
 ## drift apart. The node is the ground-floor floor line, left wall at x = 0.
 
 @export var layout := "house14"
+## 2: inside, the camera comes in close (whole numbers only) on the inside
+## itself, filling the screen, instead of the whole drawn canvas.
+@export var zoom := 1
 ## LaneDoor pair ids for the front door, the back door and the coal hatch.
 @export var front_pair := ""
 @export var back_pair := ""
@@ -234,4 +237,10 @@ func _safe_and_camera() -> void:
 	z.fixed = true
 	z.fixed_center = canvas.get_center() - z.position
 	z.priority = 10
+	if zoom > 1:
+		# The inside: the walls' box, the floor slab at the bottom.
+		var size := _v(data.size)
+		var inside := Rect2(Vector2(0, 12.0 - size.y), size)
+		z.zoom = zoom
+		z.fixed_center = inside.get_center() - z.position
 	add_child(z)

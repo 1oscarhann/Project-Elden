@@ -154,7 +154,7 @@ func _run() -> void:
 	await _wait(0.6)
 	_check(not p.is_hidden(), "and out again")
 	# The hard shoulder, under the bridge.
-	await _walk_to(4526.0)
+	await _walk_to(4519.0)
 	p.reach.use()
 	await _wait(0.6)
 	_check(p.is_hidden() and p.z_index == -5, "flat to a pier in the black under the bridge")

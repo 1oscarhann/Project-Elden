@@ -14,7 +14,7 @@ Street lane (floor y 0, pieces stand on it like the terraces do):
   country/hedge_tree_b    168x176 a dead ash, ivy up the trunk
   country/gate            64x50   a galvanised five-bar gate on wooden posts
   country/armco           128x20  the steel crash barrier along the hard shoulder
-  country/overpass        320x240 a bridge over the bypass: the deck, two piers, the dark under it
+  country/overpass        224x170 a bridge over the bypass: the deck, two piers, black under it
   country/road_sign       64x84   a route sign, arrows only (it's world art: no names on it)
   country/hill_crest      640x120 the top of the hill: short grass, a wind-bent thorn, a trig point
 Back lane (floor y -1000):
@@ -584,94 +584,160 @@ def armco():
     save(cv, "country/armco")
 
 
+def _throwup(cv, x, y, letters, fill, line, rng, faded=0.0):
+    """A throw-up: fat bubble letters, filled, outlined, dripping. faded 0..1
+    knocks holes in it (sun, rain, someone's tried to scrub it)."""
+    blobs = []
+    cx = x
+    for _ in range(letters):
+        w, h = rng.randint(6, 8), rng.randint(9, 12)
+        blobs.append((cx + w / 2, y + rng.uniform(-1.5, 1.5), w / 2, h / 2))
+        cx += w - 1
+    def inside(px_, py_, grow=0.0):
+        return any(((px_ - bx) / (rx + grow)) ** 2 + ((py_ - by) / (ry + grow)) ** 2 <= 1
+                   for (bx, by, rx, ry) in blobs)
+    for py_ in range(int(y - 9), int(y + 9)):
+        for px_ in range(int(x - 2), int(cx + 3)):
+            if bayer(px_, py_) < faded * 0.8:
+                continue
+            if inside(px_, py_):
+                cv.px(px_, py_, fill, 0.85)
+            elif inside(px_, py_, 1.2):
+                cv.px(px_, py_, line, 0.85)
+    for _ in range(letters + 2):                                 # drips off the bottom
+        bx, by, rx, ry = rng.choice(blobs)
+        dx = int(bx + rng.uniform(-rx * 0.6, rx * 0.6))
+        for t in range(rng.randint(2, 7)):
+            cv.px(dx, int(by + ry) + 1 + t, line, 0.85)
+
+
+def _tag(cv, x, y, col, rng, length=60, size=4.0):
+    """A tag: one fast loopy line, a flick at the end."""
+    a = rng.uniform(0, 6)
+    for t in range(length):
+        a += rng.uniform(0.25, 0.5)
+        px_ = int(x + t * 0.34 + size * 0.7 * math.cos(a))
+        py_ = int(y + size * math.sin(a * 1.3) - t * 0.04)
+        cv.px(px_, py_, col, 0.85)
+    for t in range(6):                                           # the flick under it
+        cv.px(int(x + length * 0.34 - 10 + t * 2), int(y + size + 2 - t * 0.3), col, 0.85)
+
+
 def overpass():
-    """A bridge over the bypass, its side face toward you: the deck with its
-    parapet and a dead lamp, two board-marked piers, and the dark under it
-    (the far abutment in shadow). You walk under it, between the piers."""
-    W, H = 320, 240
+    """A bridge over the bypass, its side face toward you: old, narrow and
+    filthy. The deck with its parapet and a dead lamp, two stubby piers, and
+    under it nothing: pitch black. Water's run down from every joint for
+    forty years, rust from the bearings and the rail, soot along the bottom
+    from the traffic; tagged wherever someone could reach, and the line's
+    paint sprayed over the lot (the stencil's its own sprite)."""
+    W, H = 224, 170
+    RAIL, PARA, BEAM, SOFF, PIER = 26, 32, 42, 58, 64             # rows: rail, parapet, beam, soffit, piers
+    piers = (6, W - 32)                                          # 26 wide each
     cv = Canvas(W, H)
     n = fbm(81, 128)
     rng = random.Random(82)
-    # The dark under the deck: the far abutment wall in shadow, blacker up
-    # under the soffit, its board marks barely there.
-    for y in range(78, H):
-        for x in range(46, W - 46):
-            up = clamp(1 - (y - 78) / 50.0)
-            v = 0.08 + (n(x * 2, y * 2) - 0.5) * 0.1 + clamp((y - 196) / 44.0) * 0.1
-            if (y - 78) % 9 == 0:
-                v -= 0.06
-            col = P.CONCRETE.at(v, x, y, dither=0.35)
-            if bayer(x, y) < up * 1.2 - 0.5:
-                col = VOID
-            cv.px(x, y, col, 0.3)
-    for i in range(8):                                           # damp streaks down it
-        x = rng.randrange(60, W - 60)
-        for y in range(rng.randrange(100, 140), rng.randrange(170, 236)):
-            if bayer(x, y) < 0.1:
-                cv.px(x, y, P.CONCRETE_STAIN[0], 0.2)
-    # The soffit: the deck's underside going away from you, into black.
-    for y in range(70, 82):
-        for x in range(30, W - 30):
-            v = 0.3 - (y - 70) * 0.03
-            cv.px(x, y, P.CONCRETE.at(v, x, y), 0.4)
-    # The deck's face, the parapet, a steel rail on top.
-    for y in range(36, 70):
+    # Under the deck: black. The road runs into it; nothing comes back out.
+    for y in range(SOFF, H):
         for x in range(0, W):
-            v = 0.45 + (n(x, y * 2) - 0.5) * 0.18 - (y - 36) * 0.004
-            if y in (36, 37):
-                v += 0.25
-            if y == 52:
+            col = VOID
+            if y > H - 6 and bayer(x, y) < (y - H + 6) / 6 * 0.25:
+                col = P.CONCRETE_STAIN[0]                        # the far kerb, only just
+            cv.px(x, y, col, 0.2)
+    # The soffit's edge: a strip going away into the black.
+    for y in range(SOFF, SOFF + 5):
+        for x in range(2, W - 2):
+            v = 0.16 - (y - SOFF) * 0.04
+            cv.px(x, y, P.CONCRETE.at(v, x, y), 0.4)
+    # The deck's face and the parapet, dark old concrete.
+    for y in range(PARA, SOFF):
+        for x in range(0, W):
+            v = 0.3 + (n(x, y * 2) - 0.5) * 0.2 - (y - PARA) * 0.003
+            if y in (PARA, PARA + 1):
+                v += 0.18                                        # the coping catches the moon
+            if y == BEAM:
                 v -= 0.2                                         # the joint between parapet and beam
-            if x % 80 == 0:
-                v -= 0.15
-            cv.px(x, y, P.CONCRETE.at(v, x, y), 0.9 if y < 52 else 0.8)
-    for bx in (34, 41, 278, 285, 160):                          # rust run from the bearings and a drain
-        L = rng.randrange(8, 17)
-        for y in range(54, 54 + L):
+            if x % 56 == 0:
+                v -= 0.12                                        # the beam's panel joints
+            if y > SOFF - 6:
+                v -= (y - SOFF + 6) * 0.04                       # soot along the bottom edge
+            cv.px(x, y, P.CONCRETE.at(v, x, y), 0.9 if y < BEAM else 0.8)
+    # Water: dark runs down from the coping and from every panel joint, lime
+    # (pale) under the joint, green-black where it's never dry.
+    for _ in range(18):
+        x = rng.randrange(0, W)
+        y0 = rng.choice((PARA + 2, BEAM + 1, BEAM + 1))
+        L = rng.randrange(5, SOFF - y0 + 4)
+        wide = rng.randint(1, 4)                                 # a trickle, or a whole sheet of it
+        wobble = rng.uniform(0, 6)
+        for y in range(y0, min(SOFF, y0 + L)):
+            k = 1 - (y - y0) / L
+            xs = x + int(round(math.sin(y * 0.4 + wobble) * 0.6))
+            for dx in range(wide):
+                if bayer(xs + dx, y) < 0.1 + k * 0.55 - (dx / wide) * 0.25 and n(xs + dx, y * 3) > 0.3:
+                    cv.px(xs + dx, y, P.CONCRETE_STAIN[1] if k > 0.4 else P.CONCRETE_STAIN[0], 0.6)
+    for x in range(0, W, 56):                                    # lime weeping from the joints
+        for y in range(BEAM + 1, BEAM + rng.randrange(5, 12)):
+            if bayer(x + 1, y) < 0.4:
+                cv.px(x + 1, y, (66, 67, 62), 0.6)
+    for bx in (piers[0] + 4, piers[0] + 18, piers[1] + 4, piers[1] + 18, 112):   # rust from the bearings and a drain
+        L = rng.randrange(8, 15)
+        for y in range(BEAM + 2, BEAM + 2 + L):
             for x in (bx, bx + 1):
-                if bayer(x, y) < 0.35 - (y - 54) / L * 0.5:
-                    cv.px(x, y, P.RUST[1] if y < 58 else P.RUST[0], 0.6)
-    for x in range(W):                                           # the rail
-        cv.px(x, 30, P.TIN[3], 0.95)
-        cv.px(x, 31, P.TIN[1], 0.8)
+                if bayer(x, y) < 0.45 - (y - BEAM - 2) / L * 0.5:
+                    cv.px(x, y, P.RUST[1] if y < BEAM + 6 else P.RUST[0], 0.6)
+    for x in range(W):                                           # the rail, gone dull
+        cv.px(x, RAIL, P.TIN[2], 0.95)
+        cv.px(x, RAIL + 1, P.TIN[0], 0.8)
         if x % 24 == 3:
-            for y in range(31, 36):
-                cv.px(x, y, P.TIN[2], 0.9)
-        _rim(cv, x, 30, k=0.3)
+            for y in range(RAIL + 1, PARA):
+                cv.px(x, y, P.TIN[1], 0.9)
+            for y in range(PARA, PARA + 4):                      # rust from each post's foot
+                if bayer(x, y) < 0.5:
+                    cv.px(x, y, P.RUST[0], 0.6)
+        _rim(cv, x, RAIL, k=0.2)
     # A lamp on the bridge, dead: the column, the arm, an empty lantern.
-    for y in range(0, 30):
-        for x in (214, 215):
-            cv.px(x, y, P.LAMP_METAL.at(0.5 if x == 214 else 0.25, x, y), 0.9)
-    for x in range(214, 236):
-        cv.px(x, 2, P.LAMP_METAL[3], 0.9)
-    cv.rect(230, 3, 9, 3, P.LAMP_METAL[2], 0.9)
-    # The piers: board-marked concrete, stains running down from the deck.
-    for x0 in (16, W - 56):
-        for y in range(82, H):
-            for x in range(x0, x0 + 40):
-                v = 0.42 + (n(x * 2, y) - 0.5) * 0.2
-                if (y - 82) % 7 == 0:
-                    v -= 0.12                                    # the shuttering boards
+    for y in range(0, RAIL):
+        for x in (150, 151):
+            cv.px(x, y, P.LAMP_METAL.at(0.4 if x == 150 else 0.2, x, y), 0.9)
+    for x in range(150, 168):
+        cv.px(x, 2, P.LAMP_METAL[2], 0.9)
+    cv.rect(163, 3, 8, 3, P.LAMP_METAL[1], 0.9)
+    # The piers: board-marked, short, filthy: stains from the deck, a black
+    # band of road spray and soot up to knee height, lichen at the foot.
+    for x0 in piers:
+        for y in range(PIER, H):
+            for x in range(x0, x0 + 26):
+                v = 0.3 + (n(x * 2, y) - 0.5) * 0.2
+                if (y - PIER) % 7 == 0:
+                    v -= 0.1                                     # the shuttering boards
                 if x == x0:
-                    v += 0.2
-                elif x >= x0 + 37:
-                    v -= 0.25
-                if n(x * 4, 0) > 0.6 and bayer(x, y) < 0.25 - (y - 82) * 0.002:
-                    v -= 0.2                                     # water stains
-                cv.px(x, y, P.CONCRETE.at(v, x, y), 0.9)
-        for y in range(70, 82):                                  # the bearing shelf
-            for x in range(x0 - 4, x0 + 44):
-                cv.px(x, y, P.CONCRETE.at(0.55 if y == 70 else 0.3, x, y), 0.9)
-        for y in range(H - 10, H):                               # the plinth, dirt banked against it
-            for x in range(x0 - 3, x0 + 43):
-                cv.px(x, y, P.CONCRETE.at(0.25 - (y - H + 10) * 0.02, x, y), 0.85)
-    # An old tag on the right pier: loops nobody can read, near black.
-    tx, ty = W - 50, 160
-    for t in range(90):
-        a = t * 0.35
-        x = int(tx + t * 0.32 + 3 * math.cos(a))
-        y = int(ty + 5 * math.sin(a) - (t % 30) * 0.1)
-        cv.px(x, y, P.SPRAY_BLACK[1], 0.85)
+                    v += 0.14
+                elif x >= x0 + 23:
+                    v -= 0.22
+                if n(x * 4, 0) > 0.55 and bayer(x, y) < 0.4 - (y - PIER) * 0.003:
+                    v -= 0.2                                     # water down from the bearings
+                spray = clamp((y - (H - 34)) / 20.0)
+                v -= spray * 0.22                                # the traffic's filth, low down
+                col = P.CONCRETE.at(v, x, y)
+                if y > H - 18 and n(x * 3, y * 3) > 0.62:
+                    col = mix(col, (28, 34, 26), 0.6)            # lichen, near black
+                cv.px(x, y, col, 0.9)
+        for y in range(SOFF, PIER):                              # the bearing shelf
+            for x in range(x0 - 3, x0 + 29):
+                cv.px(x, y, P.CONCRETE.at(0.38 if y == SOFF else 0.18, x, y), 0.9)
+        for y in range(H - 8, H):                                # the plinth, dirt banked against it
+            for x in range(x0 - 2, x0 + 28):
+                cv.px(x, y, P.CONCRETE.at(0.12 - (y - H + 8) * 0.02, x, y), 0.85)
+    # Graffiti, low down where people can reach, years of it over each other.
+    t = random.Random(83)
+    _throwup(cv, piers[0] + 2, 118, 3, P.SPRAY_BLACK[1], P.SPRAY_WHITE[0], t, faded=0.35)
+    _tag(cv, piers[0] + 1, 98, P.SPRAY_BLACK[0], t, length=55, size=3.5)
+    _tag(cv, piers[0] + 4, 140, P.SPRAY_WHITE[0], t, length=40, size=3.0)
+    _throwup(cv, piers[1] + 3, 124, 3, P.SPRAY_WHITE[0], P.SPRAY_BLACK[0], t, faded=0.5)
+    _tag(cv, piers[1] + 1, 104, P.RED[0], t, length=48, size=3.0)       # an old red one, gone brown
+    _tag(cv, piers[1] + 2, 146, P.SPRAY_BLACK[0], t, length=50, size=4.0)
+    _tag(cv, 14, PARA + 5, P.SPRAY_WHITE[0], t, length=70, size=2.5)    # someone hung off the rail for these
+    _tag(cv, W - 46, PARA + 5, P.SPRAY_BLACK[1], t, length=60, size=2.5)
     save(cv, "country/overpass")
 
 
@@ -812,8 +878,9 @@ def sky_night():
 
 
 def sky_dawn():
-    """Grey first light: no sun, a pale band along the bottom, long flat
-    cloud. Still dark up top: it's barely morning."""
+    """Grey first light: no sun, the sky lighter all over than night's, a wide
+    pale band along the bottom and long flat cloud. Cold: it's barely morning
+    and nobody's warm."""
     W, H = 320, 220
     cv = Canvas(W, H)
     n = fbm(121, 320)
@@ -821,12 +888,12 @@ def sky_dawn():
     for y in range(H):
         for x in range(W):
             k = y / (H - 1)
-            c = P.DAWN_SKY.at(0.02 + k ** 1.6 * 0.95, x, y, dither=0.9)
+            c = P.DAWN_OPEN.at(0.04 + k ** 1.25 * 0.96, x, y, dither=0.9)
             band = n(x * 0.5, y * 5.0) * 0.7 + n2(x * 1.2, y * 6) * 0.3
-            if band > 0.55 and 0.15 < k < 0.85:                  # stratus: flat, darker underneath
-                c = mix(c, P.DAWN_SKY[1], clamp((band - 0.55) * 2.0) * 0.6)
-            if k > 0.86:                                         # the barest warmth at the horizon
-                c = mix(c, (104, 98, 92), (k - 0.86) * 2.4 * 0.4)
+            if band > 0.55 and 0.12 < k < 0.7:                   # stratus: flat, darker underneath
+                c = mix(c, P.DAWN_OPEN[1], clamp((band - 0.55) * 2.0) * 0.5)
+            if k > 0.7:                                          # the band: wide and pale
+                c = mix(c, P.DAWN_OPEN[7], clamp((k - 0.7) * 3.2) * 0.55)
             cv.px(x, y, c, 0.5)
     save(cv, "country/sky_dawn")
 
@@ -951,13 +1018,327 @@ def far_camp():
     save(cv, "country/far_camp")
 
 
+# ---------------------------------------------------------------- the camp
+# The line's camp seen from the hill, laid out on the valley floor in
+# perspective. World units: X across, D into the distance (0 = the near
+# fence, 200 = the far one); a point projects to the screen through z (the
+# distance from you): x = VPX + X / z, y = HY + K / z. Everything shrinks and
+# closes up going back.
+_VPX, _HY, _K = 400.0, 62.0, 108.0
+_DZ = 0.0042                     # z per unit of depth: the near fence is z 1, the far 1.84
+_XL, _XR, _DEP = -110, 192, 200  # the perimeter
+_FLOODS = [                      # masts: X, D, pool radius, power
+    (-82, 24, 54, 1.0), (8, 14, 60, 1.0), (-64, 108, 50, 0.9), (58, 96, 56, 0.95),
+    (166, 118, 50, 0.85), (-24, 186, 46, 0.8), (112, 182, 46, 0.8),
+]
+_TRUCK_FLOOD = (142, 20, 58, 1.0)  # the floodlight truck's own mast, parked up
+
+
+def _z(D):
+    return 1.0 + D * _DZ
+
+
+def _sx(X, D):
+    return _VPX + X / _z(D)
+
+
+def _sy(D):
+    return _HY + _K / _z(D)
+
+
+def _ground_light(x, y):
+    """How lit the mud is at a screen pixel: the floods' pools, in world units
+    (so they come out as ellipses, flatter and smaller going back)."""
+    if y <= _HY + 2:
+        return 0.0
+    z = _K / (y - _HY)
+    X = (x - _VPX) * z
+    D = (z - 1.0) / _DZ
+    v = 0.0
+    for (fx, fd, r, pw) in _FLOODS + [_TRUCK_FLOOD]:
+        d = math.hypot(X - fx, (D - fd) * 1.1)
+        if d < r:
+            v += (1 - d / r) ** 1.6 * pw
+    if D < 0:                                                    # the fence screens the spill
+        v *= clamp(1 + D / 12.0)
+    return clamp(v)
+
+
+def _in_camp(x, y, pad=12):
+    """Is a screen pixel on the camp's ground (inside the fence, near enough)?"""
+    if y <= _HY + 2:
+        return False
+    z = _K / (y - _HY)
+    X, D = (x - _VPX) * z, (z - 1.0) / _DZ
+    return _XL - pad <= X <= _XR + pad and -pad <= D <= _DEP + pad
+
+
+def _mixq(cv, x, y, col, a):
+    """Mix a pixel towards col by a, dithered to sixths (no smooth alpha in
+    pixel art): light in the haze, a cone, the glow."""
+    if a <= 0:
+        return
+    cur = cv.get(x, y)
+    if cur is None:
+        return
+    q = int(a * 6 + bayer(x, y)) / 6.0
+    if q > 0:
+        cv.px(x, y, mix(cur, col, min(1.0, q)), 0.5)
+
+
+def _camp(cv, R, dawn):
+    """The line's camp from the hill: mostly silhouette and light. A glow over
+    it all; floodlight masts throwing cones down through the haze onto pools
+    of lit mud; rows of tents and the trucks as black shapes against the
+    pools, their tops catching the light; the double fence picked out only
+    where it's lit; a watchtower at each corner, the near two with a
+    searchlight out over the valley. At dawn the floods are still on but the
+    daylight's flattened everything: greyer, the cones nearly gone."""
+    if dawn:
+        LIT = Ramp(R[2], R[3], (86, 89, 94), (96, 98, 102), (108, 110, 112))
+        SIL, ROOF, RIM = (38, 42, 50), (46, 50, 58), (100, 103, 108)
+        HAZE, GLOW, CONE = (96, 100, 106), (88, 92, 99), 0.25
+    else:
+        LIT = Ramp(R[2], (32, 33, 35), (46, 47, 48), (64, 64, 63), (86, 86, 82), (112, 112, 106), (138, 138, 130))
+        SIL, ROOF, RIM = (6, 7, 9), (13, 14, 17), (92, 94, 94)
+        HAZE, GLOW, CONE = (156, 162, 166), (78, 82, 88), 1.0
+    W = cv.w
+    # The glow over the camp: lit haze, smooth, over the hills behind it.
+    gx, gy = _sx(40, 100), _sy(100) - 8
+    for y in range(40, 200):
+        for x in range(200, W):
+            k = clamp(1 - math.hypot((x - gx) / 210.0, (y - gy) / 58.0))
+            _mixq(cv, x, y, GLOW, k ** 1.6 * (0.85 if not dawn else 0.3))
+    # The mud under the floods (spilling out past the fence), wet: glints.
+    for y in range(int(_sy(_DEP + 30)), 200):
+        for x in range(200, W):
+            v = _ground_light(x, y)
+            if v <= 0.02:
+                continue
+            i = v * (len(LIT) - 1) + bayer(x, y) * 0.9 - 0.2
+            col = LIT[max(0, min(len(LIT) - 1, int(i)))]
+            cur = cv.get(x, y)
+            if cur is None or sum(col) > sum(cur):
+                cv.px(x, y, col, 0.5)
+    rng = random.Random(171)
+    for _ in range(70):                                          # puddles, flat, the floods in them
+        D = rng.uniform(-10, _DEP)
+        X = rng.uniform(_XL, _XR)
+        x, y = int(_sx(X, D)), int(_sy(D))
+        if _ground_light(x, y) > 0.45:
+            for t in range(max(1, int(3 / _z(D)))):
+                cv.px(x + t, y, mix(HAZE, LIT[-1], 0.5), 0.5)
+
+    # Everything standing, far to near (the painter's order).
+    things = []
+
+    def fence_run(xa, da, xb, db):
+        """A fence from (xa, da) to (xb, db) in world units: posts, a top
+        wire, the mesh only where it's lit, the razor wire as a broken line."""
+        n = int(max(abs(xb - xa), abs(db - da)) * 1.2) + 1
+        for i in range(n + 1):
+            t = i / n
+            X, D = xa + (xb - xa) * t, da + (db - da) * t
+            things.append((D, "fence", (X, D, i)))
+
+    fence_run(_XL, _DEP, _XR, _DEP)
+    fence_run(_XL, 0, _XL, _DEP)
+    fence_run(_XR, 0, _XR, _DEP)
+    for X in range(_XL, _XR + 1):                                # the near one, with the gate gap
+        if not (-100 <= X <= -84):
+            things.append((0, "fence", (X, 0, X)))
+    for X in range(_XL + 4, _XR - 3):                            # the inner fence, a wire's width in
+        if not (-100 <= X <= -84):
+            things.append((6, "wire", (X, 6)))
+    lay = random.Random(172)
+    for (D, X0, X1) in ((46, -96, 186), (62, -92, 180), (134, -102, 132), (150, -96, 128)):
+        X = X0 + lay.uniform(0, 4)
+        while X < X1:
+            L = lay.choice((12, 14, 16, 16, 18, 20))
+            d = D + lay.uniform(-1.5, 1.5)
+            if not (abs(X + L / 2 - 40) < 14 and D < 100):       # the way through
+                if lay.random() < 0.18:
+                    things.append((d, "cabin", (X, d, L, 6)))    # a portacabin, flat-roofed
+                else:
+                    things.append((d, "tent", (X, d, L, lay.choice((6, 7, 7, 8)))))
+            X += L + lay.uniform(3, 7)
+    things.append((158, "marquee", (150, 160, 34, 12)))         # the big ones: stores, the medical tent
+    things.append((70, "marquee", (-100, 72, 28, 11)))
+    for (X, D, L, H) in ((-66, 8, 15, 8), (-46, 10, 15, 8), (36, 20, 10, 5), (52, 22, 10, 5),
+                         (176, 150, 15, 8)):
+        things.append((D, "truck", (X, D, L, H, False)))
+    things.append((_TRUCK_FLOOD[1] - 2, "truck", (_TRUCK_FLOOD[0] - 8, _TRUCK_FLOOD[1] - 2, 18, 8, True)))
+    for f in _FLOODS:
+        things.append((f[1], "mast", f))
+    things.append((_TRUCK_FLOOD[1], "mast", _TRUCK_FLOOD + (30,)))
+    for (X, D) in ((_XL, _DEP), (_XR, _DEP), (_XL, 0), (_XR, 0)):
+        things.append((D - 0.5, "tower", (X, D)))
+    things.append((-2, "gate", (-100, -84)))
+    things.sort(key=lambda t: -t[0])
+
+    def rim(x, y):
+        """A lit edge's colour by how much light's around it."""
+        v = _ground_light(x, y + 2)
+        return mix(ROOF, RIM, clamp(0.25 + v * 1.2))
+
+    for (_, kind, a) in things:
+        if kind == "fence":
+            X, D, i = a
+            z = _z(D)
+            x, y = int(round(_sx(X, D))), int(round(_sy(D)))
+            h = max(2, int(round(7 / z)))
+            lit = _ground_light(x, y + 1)
+            post = i % 12 == 0
+            for yy in range(y - h, y + 1):
+                if post:
+                    cv.px(x, yy, mix(SIL, RIM, lit * 0.6), 0.5)
+                elif lit > 0.12 and bayer(x, yy) < lit * 0.55:   # the mesh, only where it's lit
+                    cv.px(x, yy, mix(P.CHAINLINK[0], P.CHAINLINK[2], lit), 0.5)
+            cv.px(x, y - h, mix(P.CHAINLINK[0], RIM, lit), 0.5)  # top wire
+            if bayer(x, y - h - 1) < 0.5:                         # razor wire on top
+                cv.px(x, y - h - 1, mix(SIL, RIM, lit * 0.7), 0.5)
+        elif kind == "wire":
+            X, D = a
+            x, y = int(round(_sx(X, D))), int(round(_sy(D)))
+            lit = _ground_light(x, y + 1)
+            cv.px(x, y - max(2, int(round(6 / _z(D)))), mix(SIL, RIM, lit * 0.8), 0.5)
+        elif kind in ("tent", "marquee"):
+            X, D, L, H = a
+            z = _z(D)
+            x0, x1 = int(round(_sx(X, D))), int(round(_sx(X + L, D)))
+            yb = int(round(_sy(D)))
+            h = max(3, int(round(H / z)))
+            eave = max(1, int(round(h * 0.4)))
+            inset = max(1, int(round(3 / z)))
+            for yy in range(yb - h, yb + 1):
+                k = (yy - (yb - h)) / max(1, h - eave)
+                w0 = x0 + int(round(inset * (1 - min(1.0, k))))
+                w1 = x1 - int(round(inset * (1 - min(1.0, k))))
+                for xx in range(w0, w1 + 1):
+                    roof = yy < yb - eave
+                    col = ROOF if roof else SIL
+                    if kind == "marquee" and not roof and not dawn and (xx - x0) % 5 != 0:
+                        col = mix(SIL, (70, 68, 62), 0.55)     # lit from inside, through the canvas
+                    cv.px(xx, yy, col, 0.5)
+            for xx in range(x0 + inset, x1 - inset + 1):         # the ridge catches the floods
+                cv.px(xx, yb - h, rim(xx, yb), 0.5)
+            if rng.random() < 0.25 and not dawn:                 # a door open, a torch inside
+                dx = (x0 + x1) // 2
+                cv.px(dx, yb - 1, (74, 70, 60), 0.5)
+                cv.px(dx, yb, (58, 55, 48), 0.5)
+        elif kind == "cabin":
+            X, D, L, H = a
+            z = _z(D)
+            x0, x1 = int(round(_sx(X, D))), int(round(_sx(X + L, D)))
+            yb = int(round(_sy(D)))
+            h = max(2, int(round(H / z)))
+            cv.rect(x0, yb - h, x1 - x0 + 1, h + 1, SIL, 0.5)
+            for xx in range(x0, x1 + 1):
+                cv.px(xx, yb - h, rim(xx, yb), 0.5)
+            if not dawn:                                         # a window lit, blind half down
+                wx = x0 + (x1 - x0) // 3
+                cv.rect(wx, yb - h + max(1, h // 3), max(1, int(round(3 / z))), 1, (84, 80, 68), 0.5)
+        elif kind == "truck":
+            X, D, L, H, rig = a
+            z = _z(D)
+            x0, x1 = int(round(_sx(X, D))), int(round(_sx(X + L, D)))
+            yb = int(round(_sy(D)))
+            h = max(3, int(round(H / z)))
+            cab = max(2, int(round(5 / z)))
+            for yy in range(yb - h, yb):                         # the box
+                for xx in range(x0, x1 - cab):
+                    cv.px(xx, yy, SIL, 0.5)
+            for yy in range(yb - int(h * 0.7), yb):              # the cab, lower
+                for xx in range(x1 - cab, x1 + 1):
+                    cv.px(xx, yy, SIL, 0.5)
+            for xx in range(x0, x1 - cab):                       # the roof catching it
+                cv.px(xx, yb - h, rim(xx, yb), 0.5)
+            cv.px(x1 - cab + 1, yb - int(h * 0.7), rim(x1, yb), 0.5)
+            if X == 36 and not dawn:                             # one with its lights on, idling
+                cv.px(x1 + 1, yb - 2, P.FLOOD_WHITE[1], 0.9)
+                for t in range(1, 26):                           # the beam along the mud
+                    for dy in range(-(t // 8), t // 8 + 1):
+                        _mixq(cv, x1 + 1 + t, yb - 2 + t // 6 + dy, HAZE, 0.3 * (1 - t / 26))
+        elif kind == "mast":
+            X, D, r, pw = a[:4]
+            tall = a[4] if len(a) > 4 else 40
+            z = _z(D)
+            x, yb = int(round(_sx(X, D))), int(round(_sy(D)))
+            top = yb - int(round(tall / z))
+            # The cone: from the head down to its pool, through the haze.
+            rx = r / z * 0.9
+            for yy in range(top + 2, yb + 1):
+                t = (yy - top) / max(1, yb - top)
+                hw = 1 + rx * t
+                for xx in range(int(x - hw), int(x + hw) + 1):
+                    k = max(0.0, 1 - abs(xx - x) / hw)
+                    _mixq(cv, xx, yy, HAZE, CONE * pw * 0.55 * k ** 1.2 * (1.2 - t * 0.6))
+            for yy in range(top, yb):
+                cv.px(x, yy, SIL, 0.5)
+            hw = max(1, int(round(3 / z)))
+            cv.rect(x - hw, top - 1, hw * 2 + 1, 1, SIL, 0.5)
+            for xx in range(x - hw, x + hw + 1):                 # the lamps: hard white
+                cv.px(xx, top, P.FLOOD_WHITE[2 if (xx - x) % 2 == 0 else 1], 0.9)
+            for dy in range(-2, 5):                              # the bloom round the head
+                for dx in range(-hw - 2 - max(0, dy), hw + 3 + max(0, dy)):
+                    k = 1 - (abs(dy) + max(0, abs(dx) - hw)) / 6.0
+                    _mixq(cv, x + dx, top + dy, P.FLOOD_WHITE[0], CONE * 0.6 * k * k)
+        elif kind == "tower":
+            X, D = a
+            z = _z(D)
+            x, yb = int(round(_sx(X, D))), int(round(_sy(D)))
+            h = int(round(24 / z))
+            sp = max(1, int(round(3 / z)))
+            for yy in range(yb - h, yb + 1):                     # legs, splayed
+                k = (yy - (yb - h)) / max(1, h)
+                cv.px(x - int(1 + sp * k), yy, SIL, 0.5)
+                cv.px(x + int(1 + sp * k), yy, SIL, 0.5)
+            cw = max(2, int(round(5 / z)))
+            ch = max(2, int(round(5 / z)))
+            cv.rect(x - cw, yb - h - ch, cw * 2 + 1, ch, SIL, 0.5)
+            cv.rect(x - cw - 1, yb - h - ch - 1, cw * 2 + 3, 1, ROOF, 0.5)
+            if not dawn:                                         # a slit of light in the cabin
+                cv.rect(x - cw + 1, yb - h - ch + 1, cw * 2 - 1, 1, (64, 62, 56), 0.5)
+            sx_, sy_ = x + cw, yb - h - ch
+            cv.px(sx_, sy_, P.FLOOD_WHITE[2], 0.9)
+            if D == 0:                                           # the near two sweep the valley
+                ex, ey = (sx_ - 170, sy_ + 34) if X == _XL else (sx_ + 120, sy_ + 26)
+                n = int(math.hypot(ex - sx_, ey - sy_))
+                for t in range(1, n):
+                    k = t / n
+                    bx, by = sx_ + (ex - sx_) * k, sy_ + (ey - sy_) * k
+                    w = 0.5 + k * 7
+                    for dd in range(-int(w), int(w) + 1):
+                        _mixq(cv, int(bx), int(by + dd), HAZE,
+                              CONE * 0.34 * (1 - abs(dd) / (w + 1)) * (1 - k) ** 0.7)
+        elif kind == "gate":
+            xa, xb = a
+            y = int(round(_sy(0)))
+            ga, gb = int(round(_sx(xa, 0))), int(round(_sx(xb, 0)))
+            for gx_ in (ga, gb):                                 # posts, a lamp on each
+                for yy in range(y - 9, y + 1):
+                    cv.px(gx_, yy, SIL, 0.5)
+                cv.px(gx_, y - 10, P.FLOOD_WHITE[1], 0.9)
+                for dy in range(1, 4):
+                    for dx in range(-dy, dy + 1):
+                        _mixq(cv, gx_ + dx, y - 10 + dy, P.FLOOD_WHITE[0], 0.45 - dy * 0.12)
+            for xx in range(ga, gb - 2):                         # the barrier, up a little
+                cv.px(xx, y - 4 - (xx - ga) // 6, RIM if (xx // 2) % 2 else SIL, 0.5)
+            hx = gb + 3                                          # the guard hut, a window lit
+            cv.rect(hx, y - 6, 6, 6, SIL, 0.5)
+            cv.rect(hx - 1, y - 7, 8, 1, ROOF, 0.5)
+            if not dawn:
+                cv.rect(hx + 1, y - 4, 3, 1, (78, 74, 64), 0.5)
+            for k in range(5):                                   # sandbags, in front
+                cv.rect(ga - 8 + k * 2, y - 2, 2, 2, mix(SIL, ROOF, 0.6) if k % 2 else ROOF, 0.5)
+
+
 def valley(name, dawn=False):
     """From the top of the hill: the valley, and in it the line's camp lit up
-    like a ship. A perimeter fence, watchtowers, rows of tents and cabins,
-    floodlight masts throwing pools on the mud, the floodlight truck parked
-    inside, the road in. Hills beyond in silhouette. Unshaded. The sky above
-    the ridge is left clear (the sky layer shows through). At dawn: greyer,
-    no stars, the river pale with the sky, the floods still on."""
+    like a ship (_camp: in perspective, silhouette and light), the road in to
+    its gate. Hills beyond in silhouette. Unshaded. The sky above the ridge is
+    left clear (the sky layer shows through). At dawn: greyer, hazier, no
+    stars, the river pale with the sky, the floods still on."""
     R = P.FAR_DAWN if dawn else P.VALLEY_NIGHT
     RIM = P.DAWN_SKY[3] if dawn else P.MOON_RIM[0]
     W, H = 640, 220
@@ -978,74 +1359,20 @@ def valley(name, dawn=False):
         y0 = 112 + int(k * k * 2.2)
         for x in range(W):
             y = y0 + int(3 * math.sin(x * 0.013 + k * 2.1))
-            if n(x * 5, k * 13) > 0.3:
+            if n(x * 5, k * 13) > 0.3 and not _in_camp(x, y):
                 cv.px(x, y, R[0], 0.4)
     for x in range(40, 290):                                     # a river with the moon in it
         y = int(150 + 14 * math.sin(x * 0.018) + x * 0.05)
         if bayer(x, y) < 0.2:
             cv.px(x, y, RIM, 0.4)
-    # The camp: a fence in perspective (near side lower, far side higher).
-    x0, x1, yf, yn = 300, 560, 128, 168
-    pools = [(330, 150), (390, 140), (450, 152), (510, 142), (540, 160), (360, 165)]
-    lit = (Ramp(R[2], R[3], (62, 63, 64), (80, 80, 78), (100, 100, 96)) if dawn else
-           Ramp(R[2], (22, 22, 22), (34, 33, 31), (50, 49, 46), (70, 70, 66)))
-    for (px_, py_) in pools:                                     # light pools on the mud
-        for y in range(py_ - 14, py_ + 14):
-            for x in range(px_ - 40, px_ + 40):
-                d = math.hypot((x - px_) / 40.0, (y - py_) / 14.0)
-                if d < 1:
-                    i = (1 - d) ** 1.5 * (len(lit) - 1) + bayer(x, y) * 0.9
-                    cur = cv.get(x, y)
-                    col = lit[max(0, min(len(lit) - 1, int(round(i))))]
-                    if cur is None or sum(col) > sum(cur):
-                        cv.px(x, y, col, 0.5)
-    for row in range(4):                                         # tents and cabins, roofs catching the floods
-        y = yf + 6 + row * 9
-        for k in range(9 - row):
-            x = x0 + 22 + k * 26 + row * 6
-            w, h = 16, 5
-            for yy in range(y, y + h):
-                for xx in range(x, x + w):
-                    lit = yy == y or (xx - x) < (y + h - yy)
-                    cv.px(xx, yy, P.CANOPY.at(0.55 if lit else 0.15, xx, yy), 0.5)
-            cv.rect(x, y + h, w, 1, VOID, 0.4)
-    for (ax, ay, bx, by) in ((x0, yf, x1, yf), (x0 - 20, yn, x1 + 20, yn), (x0, yf, x0 - 20, yn),
-                             (x1, yf, x1 + 20, yn)):
-        steps = max(abs(bx - ax), abs(by - ay))
-        for t in range(steps + 1):
-            x = ax + (bx - ax) * t // max(1, steps)
-            y = ay + (by - ay) * t // max(1, steps)
-            cv.px(x, y, P.CHAINLINK[1], 0.5)
-            if t % 10 == 0:
-                cv.px(x, y - 1, P.CHAINLINK[0], 0.5)
-                cv.px(x, y - 2, P.CHAINLINK[0], 0.5)
-    for (tx, ty) in ((x0 - 20, yn), (x1 + 20, yn), (x0, yf), (x1, yf)):   # watchtowers
-        for y in range(ty - 16, ty):
-            cv.px(tx - 2, y, P.STEEL[1], 0.5)
-            cv.px(tx + 2, y, P.STEEL[1], 0.5)
-        cv.rect(tx - 4, ty - 20, 9, 4, P.STEEL[2], 0.5)
-        cv.px(tx, ty - 19, P.FLOOD_WHITE[1], 0.9)
-    for (px_, py_) in pools:                                     # the masts and their heads
-        top = py_ - 34
-        for y in range(top, py_):
-            cv.px(px_, y, P.STEEL[2], 0.5)
-        cv.rect(px_ - 2, top - 1, 5, 2, P.FLOOD_WHITE[2], 0.9)
-        for t in range(1, 7):                                    # the haze right under the head
-            for dx in range(-t, t + 1):
-                if bayer(px_ + dx, top + t) < 0.05 - t * 0.05 - abs(dx) * 0.04 + 0.3:
-                    cv.px(px_ + dx, top + t, mix(R[3], P.FLOOD_WHITE[0], 0.35 - t * 0.04), 0.5)
-    # The floodlight truck, parked inside: a box, a cab, the mast folded.
-    tx, ty = 470, 160
-    cv.rect(tx, ty - 6, 18, 6, P.LINE_PAINT[3], 0.5)
-    cv.rect(tx + 18, ty - 5, 6, 5, P.LINE_PAINT[2], 0.5)
-    cv.rect(tx + 4, ty - 8, 10, 1, P.STEEL[3], 0.5)
-    cv.px(tx + 2, ty, VOID, 0.4)
-    cv.px(tx + 20, ty, VOID, 0.4)
     # The road in from the left, to the gate.
-    for x in range(0, x0 - 20):
-        y = int(196 - (x / (x0 - 20)) ** 1.2 * 28 + 4 * math.sin(x * 0.02))
+    gx = int(_sx(-92, 0))
+    gy = int(_sy(0))
+    for x in range(0, gx):
+        y = int(196 - (x / gx) ** 1.2 * (196 - gy) + 4 * math.sin(x * 0.02) * (1 - x / gx))
         for t in range(3):
             cv.px(x, y + t, R[3] if t else P.CONCRETE[1], 0.4)
+    _camp(cv, R, dawn)
     # The near slope of your hill, dark across the bottom.
     for x in range(W):
         t = int(200 + 10 * math.sin(x * 0.01 + 1.0) + 4 * n(x * 3, 5))
