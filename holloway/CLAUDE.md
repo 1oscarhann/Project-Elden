@@ -133,6 +133,15 @@ holloway/
 └── docs/            AUDIT.md, screens/
 ```
 
+## Working with the user
+
+After every step (and every fix), once it's committed and pushed: zip the
+game and send it to them. Always, without being asked:
+
+```bash
+git -C .. archive --format=zip -9 -o <scratchpad>/hold_my_hand_<step>.zip HEAD holloway
+```
+
 ## Commands
 
 ```bash
