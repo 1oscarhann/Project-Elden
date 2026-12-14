@@ -241,6 +241,9 @@ func _shoot(mode: String) -> void:
 			continue
 		await _frame_set(i, CAM_Y)
 		await _shot("%d_%s_%s" % [70 + i * 2 + (1 if mode == "dawn" else 0), sets[i], mode])
+	var haze := float((fx.get_node("Screen").material as ShaderMaterial).get_shader_parameter("haze"))
+	if mode == "dawn":
+		_check(haze > 0.15, "dawn: the post FX hazes it (haze %.2f)" % haze)
 	if mode == "night" and _wanted("bypass"):
 		# The bypass again when the jam's batteries have gone: only the fire.
 		await _frame_set(0, CAM_Y)

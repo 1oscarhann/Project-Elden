@@ -319,7 +319,7 @@ Rendered, it writes `docs/screens/110` to `121`.
 - die at the top: back at the hill checkpoint, still night
 Rendered, it writes `docs/screens/90` to `103`.
 
-**country** (18 checks) checks chapter two's art without a level:
+**country** (19 checks) checks chapter two's art without a level:
 - every texture is there at its size
 - the three cross-sections build: their stairs, ladder, hides and safe spot all stand on floors
 - a jam car's headlight sits on its lens, lights what's in front of it, and dies with the battery

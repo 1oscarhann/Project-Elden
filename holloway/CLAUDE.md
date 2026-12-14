@@ -156,7 +156,7 @@ python3 tools/build_area.py         # regenerate every area (or: build_area.py h
 godot --headless --path . res://tests/smoke.tscn   # 125 checks, prints "---- smoke: N checks, 0 failed ----"
 godot --headless --path . res://tests/walk.tscn    # 42 checks: chapter one's level, end to end, scenes off
 godot --headless --path . res://tests/prologue.tscn  # 48 checks: chapter one with its script, at 4x, into ch2's card
-godot --headless --path . res://tests/country.tscn   # 18 checks: chapter two's art and lights
+godot --headless --path . res://tests/country.tscn   # 19 checks: chapter two's art and lights
 godot --headless --path . res://tests/out_of_town.tscn  # 56 checks: chapter two's level, end to end, scenes off
 godot --headless --path . res://tests/title.tscn     # 4 checks: new game over a save (asks, then starts)
 godot --headless --path . res://tests/alone.tscn     # 45 checks: chapter two with its script, at 4x

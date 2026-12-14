@@ -20,6 +20,7 @@ var _held := false
 var _t := 0.0
 var _lane := Lanes.STREET
 var _phase := "night"
+var _tw: Tween                   # the one easing now (a new lane or phase replaces it)
 
 @onready var rect: ColorRect = $Screen
 
@@ -50,15 +51,17 @@ func _apply(secs: float) -> void:
 	fx.append(haze)
 	var mat := rect.material as ShaderMaterial
 	var keys := ["grain", "vignette", "desaturate", "haze"]
+	if _tw != null and _tw.is_valid():
+		_tw.kill()              # or it'd carry on easing to the old lane's or phase's values
 	if secs <= 0.0:
 		for i in keys.size():
 			mat.set_shader_parameter(keys[i], fx[i])
 		return
-	var tw := create_tween().set_parallel()
+	_tw = create_tween().set_parallel()
 	for i in keys.size():
 		var key: String = keys[i]
 		var from: Variant = mat.get_shader_parameter(key)
-		tw.tween_method(func(v): mat.set_shader_parameter(key, v), float(from if from != null else 0.0), fx[i], secs)
+		_tw.tween_method(func(v): mat.set_shader_parameter(key, v), float(from if from != null else 0.0), fx[i], secs)
 
 
 func hurt(amount: float) -> void:
