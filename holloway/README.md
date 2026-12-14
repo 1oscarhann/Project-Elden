@@ -16,7 +16,7 @@ name in the game lives in `data/names.json`.
 Before on the left, after on the right (`docs/screens/artpass/`, made from
 the same test runs before and after).
 
-1. **The checkpoint scene, in close.** From `marsh: let me see.` the camera cuts in to 3x on Jamie, Marsh and the soldiers. For his last line it's 4x on his face. At the cut to black it's back to 1x.
+1. **The checkpoint scene, in close.** From `marsh: let me see.` the camera cuts in to 4x on Jamie, Marsh and the soldiers. For his last line it's 5x on his face (with you held at the edge of the frame). At the cut to black it's back to 1x.
    - New: the sequence `camera` step takes `"zoom"` (whole numbers only; it cuts, never eases).
    ![checkpoint](docs/screens/artpass/01_checkpoint_zoom.png)
 2. **Jamie.** The hoodie is a washed-out mustard now, not a yellow blob. He has a kid's face: a round head, big dark eyes, a cheek and a button nose, and a fringe under the hood.
@@ -44,7 +44,7 @@ the same test runs before and after).
 
 ### What to test
 
-1. **Chapter one's checkpoint** (new game, or load before it). Does 3x, then 4x for his last line, feel right? Or is it too much, too soon?
+1. **Chapter one's checkpoint** (new game, or load before it). Does 4x, then 5x for his last line, feel right? Or is it too much, too soon?
 2. **Jamie** under the floodlights: does he read as a kid now?
 3. **Sleep in the petrol station.** Does dusk feel like a different time from dawn, and dawn like morning? Try **F7** anywhere out of town to flip between them.
 4. **The top of the hill**: the camp.

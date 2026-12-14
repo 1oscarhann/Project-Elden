@@ -50,9 +50,9 @@ Chapters:
 3. **One long journey, no loading screens.** Areas stream in chunks (`ChunkStreamer`).
    - Every area has three lanes at fixed world-y: street `0`, back gardens / alleys `-1000`, inside / cross-section `-2000` (`scripts/core/lanes.gd`).
    - Doors (`LaneDoor`, paired by `pair_id`) move between lanes.
-   - **Camera zoom is whole numbers only, and it cuts (never eases).** Pixel-perfect at 2x, 3x, 4x.
+   - **Camera zoom is whole numbers only, and it cuts (never eases).** Pixel-perfect at 2x, 3x, 4x, 5x.
      - Cross-sections come in to 2x (`SECTIONS` `"zoom": 2` → `HouseSection.zoom`): the inside fills the screen. A `CameraZone` can have its own `zoom`.
-     - A scene cuts in with the `camera` step's `"zoom"` (the checkpoint goes to 3x at "let me see.", 4x for his last line, 1x at the cut). `release_focus()` puts it back.
+     - A scene cuts in with the `camera` step's `"zoom"` (the checkpoint goes to 4x at "let me see.", 5x for his last line, 1x at the cut). `release_focus()` puts it back.
 4. **Names live in `data/names.json`, by role.** Never write a proper name into captions, UI or cards.
    - Dialogue, speakers and chapter titles write `{role}` (`{villain}`, `{military}`, `{brother}`...), and `Names.fill()` fills it in.
    - The game title is `Names.of("game")`: "hold my hand", always lowercase.

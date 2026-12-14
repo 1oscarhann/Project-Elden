@@ -117,7 +117,7 @@ The side-by-sides are in the README and `docs/screens/artpass/`.
   - The `camera` step takes `"zoom"`.
   - `CameraZone.zoom`; `HouseSection.zoom` (it centres its zone on the inside box).
   - Out of town's `SECTIONS` carry `"zoom": 2`.
-- [x] **The checkpoint in close** (`ch01/checkpoint`): 3x from `marsh: let me see.`, 4x on Jamie for `i'm fine, i promise, don't.`, 1x again under the black.
+- [x] **The checkpoint in close** (`ch01/checkpoint`): 4x from `marsh: let me see.`, 5x on Jamie for `i'm fine, i promise, don't.`, 1x again under the black.
 - [x] **Jamie's sprite.** `JAMIE_HOODIE` is a muted mustard. `humans._kid_head`: a rounder head, a tall dark eye, a cheek, a button nose, a fringe, and a wider face opening when the hood's up. Only his sheets changed.
 - [x] **Dawn.**
   - `TimeOfDay.DARKNESS` dawn is (0.64, 0.68, 0.77).
