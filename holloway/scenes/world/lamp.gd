@@ -59,6 +59,19 @@ func _ready() -> void:
 		height = 30.0
 
 
+## Change what kind of light this is (a window's grey dawn becomes moonlight
+## once the day's gone). Round lights only.
+func restyle(new_radius: float, new_color: Color, new_energy: float, new_strength: float) -> void:
+	radius = new_radius
+	strength = new_strength
+	_base_color = new_color
+	_base_energy = new_energy
+	color = new_color
+	energy = new_energy
+	if falloff != "beam":
+		texture_scale = radius * 2.0 / 256.0
+
+
 func is_lit() -> bool:
 	return lit and enabled
 

@@ -1,7 +1,7 @@
 [
 	{"id": "ch01", "number": 1, "title": "{brother}", "area": "res://areas/hazel_road/hazel_road.tscn", "spawn": "start",
 	 "dialogue": "ch01_jamie", "intro": "", "sequence": "ch01/opening"},
-	{"id": "ch02", "number": 2, "title": "alone", "area": "res://areas/out_of_town/out_of_town.tscn", "spawn": "start", "dialogue": "", "intro": "", "flags": ["phone"]},
+	{"id": "ch02", "number": 2, "title": "alone", "area": "res://areas/out_of_town/out_of_town.tscn", "spawn": "start", "dialogue": "ch02_alone", "intro": "", "sequence": "ch02/dawn", "flags": ["phone"]},
 	{"id": "ch03", "number": 3, "title": "{military}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch04", "number": 4, "title": "{raiders}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},
 	{"id": "ch05", "number": 5, "title": "{friend}", "area": "", "spawn": "start", "dialogue": "", "intro": ""},

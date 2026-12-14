@@ -108,12 +108,20 @@ func open(drawing_name: String, at_angle := 180.0, at_height := 90.0, at_orbit :
 	visible = true
 
 
-## Cut back.
+## Cut back (and back to the floodlight's colours for next time).
 func close() -> void:
 	if _tween != null:
 		_tween.kill()
 	showing = ""
 	visible = false
+	set_colors(FLOOD, AMBIENT)
+
+
+## The light's colour and the dark's. Not the floodlight: his drawing in grey
+## dawn light is a low, cool light and a dark that isn't black.
+func set_colors(light_color: Color, ambient: Color) -> void:
+	_light.color = light_color
+	_dark.color = ambient
 
 
 func set_light(at_angle: float, at_height := -1.0) -> void:

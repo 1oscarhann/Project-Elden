@@ -1,0 +1,12 @@
+{
+	"_comment": "beat (a): the chapter opens where chapter one stopped, in grey first light. You're still kneeling by him. Then you get up, and the rest is yours: his hand (LastHand), his drawing (the Drawing use-spot: ch02/drawing), and leaving (ch02/first_call). Plays at chapter start; a save from before it finished plays it again.",
+	"dialogue": "ch02_alone",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "place", "who": "player", "at": {"x": 916, "y": 0}, "face": -1},
+		{"do": "anim", "who": "player", "anim": "kneel"},
+		{"do": "wait", "time": 4.0},
+		{"do": "anim", "who": "player", "anim": ""},
+		{"do": "wait", "time": 0.8}
+	]
+}

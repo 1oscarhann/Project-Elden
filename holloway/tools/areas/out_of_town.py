@@ -48,6 +48,7 @@ DISTANT = 2                           # Moonlight.DISTANT: lit by the moon only
 TIME = {"flag": "dusk", "before": "dawn", "after": "night"}
 
 # ---------------------------------------------------------------- (a), (b): town
+JAMIE = 884                           # where he fell: his hand is 10 px ahead of him
 # Hazel Road's east end (its x - 2028), then the last terraces of town.
 TERRACE = [(26, "facade_m", -320), (28, "facade_n", -32), (30, "facade_o", 192), (32, "facade_p", 416),
            (1, "facade_d", 1300), (3, "facade_e", 1524), (5, "facade_h", 1748), (7, "facade_i", 2036)]
@@ -277,10 +278,30 @@ PICKUPS = [("bottle", 400, G), ("brick", 1000, G), ("bottle", 1880, S), ("bottle
 # Standing there from the start: Jamie where he fell, the dead floods, the
 # raider by the van they looted.
 ACTORS = [
-    ("jamie_body", "jamie_body", 884, None, {"facing": 1}),
+    ("jamie_body", "jamie_body", JAMIE, None, {"facing": 1}),
     ("FloodWest", "floodlight", 782, None, {"aim": 1, "on": False}),
     ("FloodEast", "floodlight", 1208, None, {"aim": -1, "on": False}),
     ("raider_body", "raider_body", 5056, None, {"facing": -1}),
+]
+
+# ---------------------------------------------------------------- the script (3.5)
+# (a) His hand, one last time (you kneel at his side, facing him), and his
+# drawing on the road by his head (picked up: the close-up, `has_drawing`).
+HANDS = [("LastHand", JAMIE + 10, S, {"side": 1})]
+USES = [
+    ("Drawing", "ch02/drawing", JAMIE - 30, S, {"take": True, "art": "props/drawing", "art_z": -2, "art_dy": 3,
+                                                 "reach": (18, 30), "prompt_offset": (0, -14)}),
+    # (c) The office floor, by the safe spot: you sleep through the day.
+    ("Sleep", "ch02/sleep", PETROL + 182, INSIDE_Y, {"blocked_by_flag": "dusk", "reach": (22, 34)}),
+]
+# (d) The radio car's broadcast, on a loop.
+RADIOS = [("Radio", 3800, S, {})]
+# (b) Leaving him: the phone, once (both ways out of the checkpoint). (f) The
+# top of the hill.
+TRIGGERS = [
+    ("PlayFirstCall", 1160, S, {"plays": "ch02/first_call", "reach": (20, 80)}),
+    ("PlayFirstCallBack", 1000, G, {"plays": "ch02/first_call", "reach": (20, 80)}),
+    ("PlayHill", 8820, S, {"plays": "ch02/hill", "reach": (20, 80)}),
 ]
 
 CHECKPOINTS = [("a", 1300, S, (30, 80)), ("a_back", 1100, G, (30, 80)),

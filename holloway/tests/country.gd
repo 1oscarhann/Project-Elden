@@ -294,6 +294,7 @@ func _build(mode: String) -> void:
 		hs.layout = ["petrol", "farmhouse", "barn"][i]
 		hs.position = Vector2(i * SET_W, -2000)
 		stage.add_child(hs)
+		hs.set_daylight(mode)       # no TimeOfDay here: the windows by hand
 
 
 func _new_set(i: int) -> Node2D:

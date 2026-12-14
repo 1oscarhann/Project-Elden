@@ -1,0 +1,17 @@
+{
+	"_comment": "beat (c): the petrol station's back office, by the safe spot. You sit down against the wall and the day goes by under black: dusk (the flag), and the back door opens. A hidden checkpoint when it's over.",
+	"dialogue": "ch02_alone",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "face", "who": "player", "dir": -1},
+		{"do": "anim", "who": "player", "anim": "huddle"},
+		{"do": "wait", "time": 1.8},
+		{"do": "fade", "to": "black", "time": 2.5},
+		{"do": "flag", "name": "dusk"},
+		{"do": "wait", "time": 3.0},
+		{"do": "fade", "to": "clear", "time": 2.5},
+		{"do": "wait", "time": 1.4},
+		{"do": "anim", "who": "player", "anim": ""},
+		{"do": "checkpoint", "id": "dusk"}
+	]
+}

@@ -60,6 +60,9 @@ var _token := 0
 var _scripted := false
 ## Out because the game offered it (offer()): `phone` dials instead of hanging up.
 var _offered := false
+## Offered while you were walking: a held direction doesn't put it away
+## until you've let go of it once.
+var _grace := false
 var _ring: AudioStreamPlayer = null
 var _glow: PointLight2D
 var _layer: CanvasLayer
@@ -122,6 +125,7 @@ func offer() -> void:
 	_token += 1
 	_scripted = false
 	_offered = true
+	_grace = true
 	up = Up.LOOK
 	_pose("phone_look")
 	lifted.emit()
@@ -162,6 +166,10 @@ func _physics_process(delta: float) -> void:
 	_glow.energy = move_toward(_glow.energy, 0.85 if is_lit() else 0.0, delta * 4.0)
 	if _scripted:
 		return
+	if _grace:
+		if absf(p.input_x()) > 0.5:
+			return
+		_grace = false
 	# Anything that isn't standing still with it hangs up.
 	var moved := absf(p.input_x()) > 0.5 or Input.is_action_pressed("crouch") != crouched
 	if moved or p.state != Player.State.NORMAL or not p.control:
@@ -257,6 +265,7 @@ func _finish(reason: String) -> void:
 	up = Up.NONE
 	_scripted = false
 	_offered = false
+	_grace = false
 	if p.pose.begins_with("phone"):
 		p.hold_pose("")
 	screen.show_state("off", battery)

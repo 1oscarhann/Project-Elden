@@ -89,6 +89,6 @@
 		{"do": "vehicle", "who": "truck", "fade": 5.0},
 		{"do": "wait", "time": 1.5},
 		{"do": "title_card", "heading": "", "title": "{game}", "lift": false, "hold": 4.0},
-		{"do": "end", "to": "title"}
+		{"do": "end", "to": "next"}
 	]
 }

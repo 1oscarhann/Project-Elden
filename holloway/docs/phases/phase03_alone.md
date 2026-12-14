@@ -1,6 +1,6 @@
 # Phase 3: Chapter 2 "alone"
 
-> Status: **IN PROGRESS.** 3.1 (the phone), 3.2 (hordes and skins), 3.3 (the countryside art) and 3.4 (the level) are built. Built one step at a time,
+> Status: **BUILT, waiting on a play-through.** 3.1 (the phone), 3.2 (hordes and skins), 3.3 (the countryside art), 3.4 (the level) and 3.5 (the script) are built. Built one step at a time,
 > with a test and screenshots after each, like Phase 2. How each step turned
 > out is in `PROGRESS.md`.
 

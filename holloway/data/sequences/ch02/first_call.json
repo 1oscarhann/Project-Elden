@@ -1,0 +1,10 @@
+{
+	"_comment": "beat (b): leaving him, the game asks once. You stop; the phone comes out in your hand with mum on the screen, and waits. `phone` rings her (the beat ends with it ringing in your ear, then her answerphone, then your first message); moving puts it away, and that's your answer. From here on the phone is yours to use (3.1).",
+	"dialogue": "ch02_alone",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "wait", "time": 0.8},
+		{"do": "control", "on": true},
+		{"do": "phone", "offer": true, "flag": "rang_mum"}
+	]
+}

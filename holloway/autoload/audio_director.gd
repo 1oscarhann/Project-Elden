@@ -293,6 +293,10 @@ func _build_library() -> void:
 	# voicemail's beep.
 	_streams["phone_ring"] = _to_wav(_synth_phone_ring())
 	_streams["phone_beep"] = _to_wav(_synth_phone_beep())
+	# The radio car in the jam (ch2): its static, and the broadcast's voice
+	# through a cheap speaker (the words themselves are captions).
+	_streams["radio"] = _to_wav(_synth_radio(false), true)
+	_streams["radio_voice"] = _to_wav(_synth_radio(true), true)
 	# THE gunshot (beat e). One fixed sound, never a variant: it comes back.
 	_streams["gunshot_jamie"] = _to_wav(_synth_gunshot(1414, 1.0))
 	for k in _streams:
@@ -539,6 +543,74 @@ func _synth_phone_beep() -> PackedFloat32Array:
 		var t := float(i) / RATE
 		var env := minf(1.0, t / 0.006) * minf(1.0, (0.4 - t) / 0.006)
 		s[i] = sin(TAU * 1000.0 * t) * env * 0.3
+	return s
+
+
+## A car radio left on, 3 s seamless loop. Static: band-passed noise that
+## swells and fades (whole cycles in 3 s) with a few crackles. voice = a man
+## talking under it, flat and measured: a buzz at 110 Hz whose harmonics are
+## weighted by a moving "vowel", chopped into syllables, through a speaker
+## that clips and has no bass. The ends are crossfaded.
+func _synth_radio(voice: bool) -> PackedFloat32Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = 3800
+	var n := int(RATE * 3.0)
+	var m := int(RATE * 0.25)
+	var b := PackedFloat32Array()
+	b.resize(n + m)
+	var lp := 0.0
+	var lp2 := 0.0
+	var hp := 0.0
+	var pops: Array[float] = []
+	for k in 7:
+		pops.append(r.randf_range(0.0, 3.25))
+	# Syllables: start time, length, vowel (0..1), stress.
+	var syl: Array = []
+	var t0 := 0.1
+	while t0 < 3.25:
+		var ln := r.randf_range(0.11, 0.24)
+		syl.append([t0, ln, r.randf(), r.randf_range(0.6, 1.0)])
+		t0 += ln + (r.randf_range(0.25, 0.45) if r.randf() < 0.18 else r.randf_range(0.02, 0.07))
+	var si := 0
+	var ph := 0.0
+	for i in b.size():
+		var t := float(i) / RATE
+		var x := r.randf_range(-1.0, 1.0)
+		lp += (x - lp) * 0.35
+		lp2 += (lp - lp2) * 0.04
+		var swell := 0.55 + 0.25 * sin(TAU * t / 3.0) + 0.2 * sin(TAU * t * 2.0 / 3.0 + 1.3)
+		var v := (lp - lp2) * 0.10 * swell
+		for p0 in pops:
+			var d := t - p0
+			if d >= 0.0 and d < 0.012:
+				v += r.randf_range(-1.0, 1.0) * 0.35 * exp(-d * 400.0)
+		if voice:
+			while si < syl.size() - 1 and t > syl[si][0] + syl[si][1]:
+				si += 1
+			var sy: Array = syl[si]
+			var u: float = (t - sy[0]) / sy[1]
+			var env := 0.0
+			if u >= 0.0 and u <= 1.0:
+				env = sin(PI * u) * sy[3]
+			var f0 := 110.0 * (1.0 + 0.04 * sin(TAU * 0.7 * t) - 0.05 * u)
+			ph += f0 / RATE
+			var vow: float = sy[2]
+			var f1 := lerpf(300.0, 750.0, vow)
+			var f2 := lerpf(2200.0, 1100.0, vow)
+			var buzz := 0.0
+			for h in range(2, 24):
+				var fh := f0 * h
+				var w := exp(-pow((fh - f1) / 160.0, 2.0)) + 0.6 * exp(-pow((fh - f2) / 260.0, 2.0))
+				buzz += sin(TAU * ph * h) * w
+			v += clampf(buzz * env * 0.22, -0.3, 0.3)
+		hp += (v - hp) * 0.08          # no bass in a car's door speaker
+		b[i] = clampf((v - hp) * 1.4, -0.6, 0.6)
+	var s := _buffer(3.0)
+	for i in n:
+		s[i] = b[i]
+	for i in m:
+		var k := float(i) / m
+		s[i] = b[i] * k + b[n + i] * (1.0 - k)
 	return s
 
 

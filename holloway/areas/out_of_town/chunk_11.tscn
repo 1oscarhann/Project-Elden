@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Texture2D" path="res://art/jam/tracks.tres" id="2_tracks"]
@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://art/petrol/rear.tres" id="30_rear"]
 [ext_resource type="Texture2D" path="res://art/country/field_ground.tres" id="31_field_ground"]
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="32_solid_block"]
+[ext_resource type="Script" path="res://scenes/world/story_trigger.gd" id="33_story_trigger"]
 
 [node name="chunk_11" type="Node2D"]
 
@@ -73,3 +74,10 @@ z_index = -5
 position = Vector2(8448, 0)
 script = ExtResource("32_solid_block")
 size = Vector2(768, 64)
+
+[node name="PlayHill" type="Area2D" parent="."]
+position = Vector2(8820, 0)
+script = ExtResource("33_story_trigger")
+dialogue = "ch02_alone"
+plays = "ch02/hill"
+reach = Vector2(20, 80)

@@ -11,11 +11,46 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Phase 3.5: chapter two, "alone", with its script
+
+Chapter two plays from its card to the next one. Chapter one's ending runs
+straight into it: the `hold my hand` card, then `chapter two / alone`, like a
+cold open. Almost no words: you (to the answerphone), mum (her answerphone,
+word for word the same every time) and {villain} (the broadcast).
+
+| | |
+|---|---|
+| ![card](docs/screens/110_chapter_two_card.png) | **The card.** Straight on from chapter one's. |
+| ![dawn](docs/screens/111_dawn.png) | **(a) Dawn.** It opens where chapter one stopped: you're still kneeling by him in the grey first light. Then you get up, and the rest is yours. |
+| ![hand](docs/screens/112_his_hand.png) | **His hand, one last time.** `e` by him: you kneel at his side and hold it. A soft sound, no caption, no words. You let go when you choose (`e`, or any move). |
+| ![drawing](docs/screens/113_the_drawing.png) | **His drawing**, on the road by his head. Picking it up gives chapter one's close-up again, in flat grey dawn light this time. It stays with you (`has_drawing`). |
+| ![phone](docs/screens/114_the_phone.png) | **(b) Leaving him, the game asks once.** You stop, and the phone comes out in your hand: mum on the screen, a pale call button. `q` rings her. Walking off puts it away, and that's your answer. |
+| ![ringing](docs/screens/115_ringing.png) | **It rings in your ear.** Her answerphone, your first message. |
+| ![sleep](docs/screens/116_sleep.png) | **(c) The petrol station's office.** `e` on the floor by the safe spot: you sit down against the wall and the day goes by under black. |
+| ![dusk](docs/screens/117_dusk.png) | **Dusk.** The windows' grey light is moonlight now, the back door opens, and there's a hidden checkpoint. |
+| ![radio](docs/screens/118_the_radio.png) | **(d) The radio car**, still playing the line's broadcast on a loop: `marsh: this is the line. if you are infected, stay where you are. help is coming. survivors: make your way to the nearest checkpoint. you will be looked after.` Static from a way off; the words only up close. Walk away and they stop mid-line. |
+| ![camp](docs/screens/119_the_camp.png) | **(f) The top of the hill.** The valley, the line's camp lit in it. |
+| ![last](docs/screens/120_last_call.png) | **The last call**, if your phone still has charge. It dies partway through her message: `mum: hi, it's me. i'm prob`. |
+| ![three](docs/screens/121_chapter_three.png) | **Chapter three / the line.** Then the title screen: chapter three isn't built yet. |
+
+### What to test
+
+1. **New game** and play chapter one to the end: the `hold my hand` card should run straight into `chapter two / alone`. Or **F4** on the title screen starts chapter two.
+2. **Hold his hand.** Stay as long as you want. Let go with `e`, or by moving.
+3. **Pick up his drawing.** Is flat dawn light right for the close-up, or too bright?
+4. **Walk east past the barriers.** The phone comes out. Try both: ring her (`q`), and walk away instead.
+5. **The petrol station.** The back door says `not yet. i need to sleep.` Sleep on the office floor.
+6. **The radio car on the bypass.** Hide behind the cars near it and listen. Walk away mid-line.
+7. **Use the phone a lot before the hill** until it's dead, then go up the hill: there's no last call. Or save some charge and hear it die.
+8. **The card at the end**, then the title. "Continue" brings you back to the hill (the last checkpoint) until chapter three exists.
+
+Tell me: does the phone offer read without a prompt? Does the broadcast's last line (`you will be looked after.`) land, or is it too much?
+
 ## Phase 3.4: out of town (chapter two's level)
 
 The whole of chapter two's ground, about 9.5k px in 13 streamed chunks: from
 where chapter one stopped, out of town, along the bypass and up to the hill.
-No script yet (that's 3.5): no opening scene, no sleep scene, no radio.
+(Its script is 3.5, above.)
 
 | | |
 |---|---|
@@ -23,7 +58,7 @@ No script yet (that's 3.5): no opening scene, no sleep scene, no radio.
 | ![alley](docs/screens/91_alley_dawn.png) | **Behind it**, the back lane: the waste ground, then the alley behind the last terraces, over four fences. |
 | ![edge](docs/screens/92_edge_of_town.png) | **The edge of town.** The line's paint between the floors: STAY INDOORS, a search mark, CLEARED. |
 | ![petrol](docs/screens/93_petrol_dawn.png) | **The petrol station.** The line's barrier shuts the slip road beyond it (`you: too high.`). |
-| ![inside](docs/screens/94_petrol_inside_dawn.png) | **The shop, cut open**: the counter, the office, the safe spot. The store's back door won't open yet (`you: not yet. i can't.`): you sleep here first (3.5). |
+| ![inside](docs/screens/94_petrol_inside_dawn.png) | **The shop, cut open**: the counter, the office, the safe spot. The store's back door won't open yet (`you: not yet. i need to sleep.`): you sleep here first (3.5). |
 | ![field](docs/screens/95_field_night.png) | **Night. Out of the back door**, into the field along the foot of the embankment. The bypass is up there. |
 | ![jam](docs/screens/96_bypass_jam.png) | **The jam.** Ten cars, two with their batteries going, the burning one, the radio car. A horde of seven walks it. |
 | ![bridge](docs/screens/97_under_the_bridge.png) | **Under the bridge**: the black under the deck, two piers to press into while they pass. |
@@ -38,7 +73,7 @@ No script yet (that's 3.5): no opening scene, no sleep scene, no radio.
 
 1. **F4 on the title screen** starts chapter two (debug builds). You're at the checkpoint at dawn, phone on.
 2. **Walk it west to east.** Try both lanes in town: the street, or the alley behind (in at the ginnel, over the fences).
-3. **At the petrol station** the back door's shut until you've slept. The sleep scene is 3.5's, so for now **press F7**: it goes dark over 2 s, the dying headlights on the bypass come on, and the back door opens.
+3. **At the petrol station** the back door's shut until you've slept (the office floor, 3.5; or **press F7**): it goes dark over 2 s, the dying headlights on the bypass come on, and the back door opens.
 4. **Get past the horde three ways:**
    - along the road: behind the cars, or in one (five have a door open)
    - the hard shoulder under the bridge, flat to a pier
@@ -220,7 +255,19 @@ godot --headless --path holloway res://tests/walk.tscn      # hazel road, end to
 godot --headless --path holloway res://tests/prologue.tscn  # chapter one with its script, at 4x
 godot --headless --path holloway res://tests/country.tscn   # chapter two's art: the pieces, the lights
 godot --headless --path holloway res://tests/out_of_town.tscn  # chapter two's level, end to end, no scenes
+godot --headless --path holloway res://tests/alone.tscn     # chapter two with its script, at 4x
+godot --headless --path holloway res://tests/title.tscn     # new game over a save
 ```
+
+**alone** (45 checks) plays chapter two with its script, at 4x speed, with real inputs where you play (the dead are held still; the countryside is skipped, out_of_town walks it):
+- the card, the opening (kneeling by him), getting up
+- his hand: you kneel at his side, it holds for as long as you like, no caption, you let go
+- his drawing: the close-up in dawn light, `has_drawing`, gone from the road
+- the phone offered once: it waits, costs nothing until you ring; you ring, her answerphone, your first message
+- the petrol station: dawn through the windows, the sleep, dusk, moonlight through the windows, the checkpoint, the back door
+- the radio: silent from afar, the broadcast up close by {villain}, on a loop, stopping when you walk away
+- the hill: the camp, the last call dying partway through her message, the card `chapter three / the line`, the title screen
+Rendered, it writes `docs/screens/110` to `121`.
 
 **out_of_town** (56 checks) walks chapter two's level from end to end with the scenes off (the zombies are held still so it can walk past them):
 - the level's pieces: 12 door pairs, the hides (5 in cars, 6 behind cars, 2 piers, 3 bales), the checkpoints, ten jam cars
@@ -240,14 +287,14 @@ Rendered, it writes `docs/screens/90` to `103`.
 - the yard lamp is lit
 Rendered, it shoots every place at night and at dawn (`docs/screens/70` to `89`).
 
-**prologue** (47 checks) plays chapter one with its script, at 4x speed. It uses real inputs where you play:
+**prologue** (48 checks) plays chapter one with its script, at 4x speed. It uses real inputs where you play:
 - the phone and the drawing
 - hide-and-seek twice: found once for breathing, then holding your breath until he gives up
 - taking his hand, and the doors (shut until the megaphone)
 - the bottle hint
 - the scratch (the same Mr Pryce, brought to the gate)
 - the checkpoint: the tagline, the rename, the close-up, the last line by key, the cut
-- the title card, and back to the title screen
+- the title card, and straight on into chapter two's card and level
 
 It skips Pryce's stretch and the first gardens, which walk plays.
 

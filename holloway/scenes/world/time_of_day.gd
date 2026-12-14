@@ -3,7 +3,8 @@ extends Node
 ## An area whose light changes with the story: chapter two starts at dawn
 ## and, once you've slept through the day (the flag `dusk`), it's night.
 ## Owns the area's Darkness (CanvasModulate) and Moonlight, and tells the
-## BackdropLayers which sky to show (TimeOfDay.current).
+## BackdropLayers which sky to show (TimeOfDay.current), and the sections'
+## window lights (dawn grey, or moonlight: HouseSection.set_daylight).
 ##
 ## On load it snaps to the right phase; when the flag changes mid-scene (the
 ## sleep, under a fade) it eases over `fade` seconds.
@@ -26,6 +27,7 @@ var phase := ""
 
 
 func _ready() -> void:
+	add_to_group("time_of_day")
 	_set_phase(after if ChapterManager.get_flag(flag) else before, true)
 	ChapterManager.flag_changed.connect(_on_flag)
 
@@ -51,6 +53,9 @@ func _set_phase(p: String, snap: bool) -> void:
 		return
 	phase = p
 	current = p
+	# The windows' dawn light (HouseSection) goes with it, at once: it only
+	# changes under the sleep's fade or the F7 key.
+	get_tree().call_group("daylight", "set_daylight", p)
 	if moon != null:
 		moon.phase = p
 	if darkness == null:

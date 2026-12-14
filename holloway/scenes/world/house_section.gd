@@ -37,6 +37,11 @@ const LIGHTS := {
 var data := {}
 
 
+## Its "dawn" window lights: in an area whose time of day changes
+## (TimeOfDay), they turn to moonlight at night.
+var _daylight: Array[Lamp] = []
+
+
 func _ready() -> void:
 	var path := "res://art/interior/%s.json" % layout
 	data = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -51,6 +56,19 @@ func _ready() -> void:
 	_lights()
 	_pickups()
 	_safe_and_camera()
+	if not _daylight.is_empty():
+		add_to_group("daylight")
+		var tod := get_tree().get_first_node_in_group("time_of_day") as TimeOfDay
+		if tod != null and tod.phase != "":
+			set_daylight(tod.phase)
+
+
+## TimeOfDay: the phase changed (or you just walked in).
+func set_daylight(p: String) -> void:
+	var spec: Array = LIGHTS.dawn if p == "dawn" else LIGHTS.moon
+	for lamp in _daylight:
+		lamp.restyle(spec[0], spec[1], spec[2], spec[3])
+		lamp.height = spec[5] if spec.size() > 5 else 16.0
 
 
 func _v(a: Array) -> Vector2:
@@ -173,6 +191,8 @@ func _lights() -> void:
 		lamp.shadow_enabled = true
 		lamp.shadow_color = Color(0, 0, 0, 0.9)
 		add_child(lamp)
+		if l.kind == "dawn":
+			_daylight.append(lamp)
 		if l.kind == "candle":
 			var flame := ColorRect.new()
 			flame.color = Color(1.0, 0.86, 0.55)

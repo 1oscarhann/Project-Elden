@@ -1,0 +1,15 @@
+{
+	"_comment": "beat (a): his drawing, on the road by his head. You pick it up: the close-up again (ch1's), in flat grey dawn light this time, and nobody says anything. It stays with you (has_drawing).",
+	"dialogue": "ch02_alone",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "anim", "who": "player", "anim": "kneel"},
+		{"do": "sound", "name": "pickup", "at": "player", "volume": -12},
+		{"do": "wait", "time": 0.9},
+		{"do": "closeup", "of": "drawing", "light": 268, "height": 700, "orbit": 120, "time": 4.5,
+		 "color": [0.62, 0.68, 0.82], "ambient": [0.16, 0.17, 0.2]},
+		{"do": "flag", "name": "has_drawing"},
+		{"do": "anim", "who": "player", "anim": ""},
+		{"do": "wait", "time": 0.4}
+	]
+}

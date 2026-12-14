@@ -70,6 +70,7 @@ func play(dialogue_id: String, key: String) -> bool:
 		var line: Dictionary = (lines[i] as Dictionary).duplicate()
 		line["_seq"] = [dialogue_id, key] if i == lines.size() - 1 else []
 		line["_from"] = dialogue_id
+		line["_key"] = key
 		_queue.append(line)
 	if _current.is_empty() and not _waiting:
 		_next()
@@ -93,20 +94,25 @@ func clear() -> void:
 
 
 ## Drop every line from one dialogue file, queued or showing (you hung up
-## the phone mid-message). Its sequence never reports finished.
-func drop(dialogue_id: String) -> void:
+## the phone mid-message), or only one sequence of it (key: you walked away
+## from the radio). Its sequence never reports finished.
+func drop(dialogue_id: String, key := "") -> void:
 	var keep: Array[Dictionary] = []
 	for l in _queue:
-		if str(l.get("_from", "")) != dialogue_id:
+		if not _from(l, dialogue_id, key):
 			keep.append(l)
 	_queue = keep
 	if _waiting and _queue.is_empty():
 		_waiting = false
-	if not _current.is_empty() and str(_current.get("_from", "")) == dialogue_id:
+	if not _current.is_empty() and _from(_current, dialogue_id, key):
 		_current = {}
 		line_hidden.emit()
 		if not _waiting:
 			_next()
+
+
+func _from(line: Dictionary, dialogue_id: String, key: String) -> bool:
+	return str(line.get("_from", "")) == dialogue_id and (key == "" or str(line.get("_key", "")) == key)
 
 
 func is_busy() -> bool:

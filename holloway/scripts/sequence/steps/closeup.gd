@@ -6,6 +6,8 @@ extends SequenceStep
 ## "light": [from, to] sweeps it round over "time" (the light finding
 ## his face as he turns to you). Then "hold" seconds, then it cuts back,
 ## unless "stay": true. {"do": "closeup", "close": true} cuts back.
+## "color" / "ambient": [r, g, b] (0..1), the light's colour and the dark's
+## (default: the floodlight's white and near-black).
 
 
 static func run(seq: SequencePlayer, a: Dictionary) -> void:
@@ -17,6 +19,7 @@ static func run(seq: SequencePlayer, a: Dictionary) -> void:
 	if bool(a.get("close", false)):
 		c.close()
 		return
+	c.set_colors(_color(a.get("color"), Closeup.FLOOD), _color(a.get("ambient"), Closeup.AMBIENT))
 	var light = a.get("light", 200.0)
 	var h := float(a.get("height", 90.0))
 	var orbit := float(a.get("orbit", Closeup.ORBIT))
@@ -30,3 +33,9 @@ static func run(seq: SequencePlayer, a: Dictionary) -> void:
 	await seq.wait(float(a.get("hold", 0.0)))
 	if not bool(a.get("stay", false)):
 		c.close()
+
+
+static func _color(v: Variant, fallback: Color) -> Color:
+	if v is Array and (v as Array).size() >= 3:
+		return Color(float(v[0]), float(v[1]), float(v[2]))
+	return fallback

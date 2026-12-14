@@ -108,7 +108,7 @@ rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
 - `tools/build_area.py` overwrites `areas/hazel_road/*.tscn`: edit the generator, not the scenes.
 - One zombie archetype (`zombie_a`), and no hordes yet. Noise already uses radii, so hordes can listen to the same signal.
 
-## Phase 3: Chapter 2 "alone". IN PROGRESS
+## Phase 3: Chapter 2 "alone". ALL FIVE STEPS BUILT (waiting on your play-through)
 
 Full spec: `docs/phases/phase03_alone.md`. Steps: 3.1 the phone, 3.2 hordes and
 variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
@@ -183,7 +183,7 @@ variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
   - **The route, west to east:**
     - (a) **The checkpoint at dawn**: Hazel Road's east end, the dead floods, the barriers pushed aside, Jamie where he fell, the truck's tracks heading east.
     - (b) **The edge of town**: the last terraces (the line's paint between the floors: STAY INDOORS, a search mark, CLEARED), and the alley behind them, over four fences.
-    - (c) **The petrol station**: the shop is cut open on the inside lane (the counter, the office, the safe spot). The line's barrier shuts the slip road (`you: too high.`). The store's back door won't open until you've slept (`you: not yet. i can't.`, the flag `dusk`).
+    - (c) **The petrol station**: the shop is cut open on the inside lane (the counter, the office, the safe spot). The line's barrier shuts the slip road (`you: too high.`). The store's back door won't open until you've slept (`you: not yet. i need to sleep.`, the flag `dusk`).
     - (d) **The bypass at night**: out of the back door into the field along the foot of the embankment. Two worn paths go up it. Up top: the jam of ten cars, a horde of seven, the burning car, the radio car, the looted van and a dead raider. Three ways past: along the road (behind cars, or in one: 5 have an open door), the hard shoulder under the bridge (two piers to press into), or down in the field and up the far path.
     - (e) **The countryside**: the lane between hedgerows, the tracks turning up the farm track, the farmhouse and the barn (both cut open; front doors to the yard, back doors to the field), a turned soldier of the line in the yard. Field gates either side give a way round.
     - (f) **The hill**: the hedges end, the far hills and the camp's glow fade, and the valley opens with the line's camp in it.
@@ -205,6 +205,24 @@ variants, 3.3 the countryside art, 3.4 the level, 3.5 the script.
   - Debug: **F4** on the title screen starts chapter two.
   - **Fixed after 3.4: new game was stuck at "sure? it starts over"** (when there was a save). The question sat in the menu's value column, and a row with a value is a setting, so pressing it again only "adjusted" it. Menus now have `note`s (words beside an item that don't make it a setting): the title's question and the pause menu's "saved" / "only at a safe spot". `tests/title.tscn` (4 checks: keyboard and mouse).
   - **`tests/out_of_town.tscn`**: 56 checks. It walks the whole level, scenes off, through every route (the alley's fences, the station, the field, up onto the jam, inside a car, a pier, down and up the far path, the field gates, through the farmhouse and the barn, up the hill), then dies at the top and comes back at the hill checkpoint. 14 shots (`docs/screens/90` to `103`).
+- [x] **3.5 The script.** Chapter two plays from its card to the next one.
+  - **The flow**: chapter one's ending goes `"to": "next"`, so the `hold my hand` card runs straight into `chapter two / alone` (a cold open). Chapter two opens with `ch02/dawn`, and its last scene ends on `chapter three / the line` and the title screen (the `end` step shows a next chapter's card even when it has no level yet; the save stays at the hill).
+  - **The beats** (`data/sequences/ch02/`, `data/dialogue/ch02_alone.json`):
+    - `dawn`: you're still kneeling by him in the grey first light, then you get up.
+    - **His hand** (`LastHand`, not a scene): `e` by him and you walk the last step, kneel at his side and hold it (the `kneel_hold` pose, `hand_take`, no caption). Any button or move lets go (`hand_let`). Sets `held_his_hand`; you can hold it again.
+    - `drawing`: on the road by his head (a `UseSpot` with the `props/drawing` art, gone once taken). Chapter one's close-up again, in flat grey dawn light. Sets `has_drawing`.
+    - `first_call`: walking out of the checkpoint (either lane), you stop and the game asks once: the phone comes out in your hand (`PlayerPhone.offer()`: mum on the screen, a pale call button, nothing spent). `q` rings her (her answerphone, your first message); moving puts it away. Sets `rang_mum` if you rang.
+    - `sleep`: the office floor by the safe spot (a `UseSpot`, until `dusk`). You sit against the wall, it fades to black, `dusk`, it fades back, a hidden checkpoint.
+    - **The radio** (`RadioBroadcast`, not a scene): the radio car's static carries; within 150 px in the same lane the broadcast comes through as captions, on a loop with a gap. Walk away and it stops mid-line. It never talks over a scene, your phone or other captions. `{villain}`: "this is {military}. if you are infected, stay where you are. help is coming. survivors: make your way to the nearest checkpoint. you will be looked after."
+    - `hill`: the top, the camera on the valley, the last call if your phone has charge (`"unless": "phone_dead"`), the fade, the card.
+  - **New pieces:**
+    - `scenes/world/last_hand.gd` (`LastHand`), `use_spot.gd` (`UseSpot`), `radio.gd` (`RadioBroadcast`); layout tables `HANDS`, `USES` (with optional `art`), `RADIOS`.
+    - Sequence steps can say `"if": "<flag>"` / `"unless": "<flag>"`. The `closeup` step takes `"color"` / `"ambient"`. The `phone` step takes `"offer": true`.
+    - `CaptionManager.drop(dialogue, key)` drops one sequence (the radio's) and leaves the rest.
+    - `HouseSection`'s `dawn` window lights turn to moonlight at night (`set_daylight`, driven by `TimeOfDay`).
+    - Sounds: `radio` (static) and `radio_voice` (a man talking through a car's door speaker), synthesised.
+    - The phone offer ignores a direction you were already holding until you let go of it.
+  - **`tests/alone.tscn`**: 45 checks, 12 shots (`docs/screens/110` to `121`). The prologue test now follows chapter one's ending into chapter two's card and level (48 checks).
 
 ## Phase 2: Chapter 1 "jamie", the real prologue. DONE (you moved on to Phase 3)
 See `docs/phases/phase02_jamie.md` and the decisions above.

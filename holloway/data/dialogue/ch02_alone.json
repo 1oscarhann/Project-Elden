@@ -1,11 +1,18 @@
 {
-	"_comment": "chapter two, 'alone' (areas/out_of_town; scenes in data/sequences/ch02/). words are almost none. speech only: anything in [brackets] is stripped. {role} is a proper name from data/names.json. these are the level's own lines (refusals); the script's scenes come with phase 3.5.",
+	"_comment": "chapter two, 'alone' (areas/out_of_town; scenes in data/sequences/ch02/). words are almost none: you, to the answerphone (phone.json) and here; mum, only on the answerphone; {villain}, the broadcast. speech only: anything in [brackets] is stripped. {role} is a proper name from data/names.json.",
 	"sequences": {
 		"slip_road": [
 			{"speaker": "you", "text": "too high."}
 		],
 		"too_tired": [
-			{"speaker": "you", "text": "not yet. i can't."}
+			{"speaker": "you", "text": "not yet. i need to sleep."}
+		],
+		"broadcast": [
+			{"speaker": "commander", "text": "this is {military}."},
+			{"speaker": "commander", "text": "if you are infected, stay where you are.", "delay": 0.6},
+			{"speaker": "commander", "text": "help is coming.", "delay": 0.4},
+			{"speaker": "commander", "text": "survivors: make your way to the nearest checkpoint.", "delay": 0.8},
+			{"speaker": "commander", "text": "you will be looked after.", "delay": 0.6}
 		]
 	}
 }

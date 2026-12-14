@@ -1,7 +1,7 @@
 extends "res://tests/walk.gd"
 ## Phase 2.6: the whole prologue with its script, at 4x speed, from the
-## chapter card to the "hold my hand" title card and back to the title
-## screen. Real inputs where you play (the walk over to Jamie, hide-and-seek
+## chapter card to the "hold my hand" title card, and on into chapter two's
+## card (3.5). Real inputs where you play (the walk over to Jamie, hide-and-seek
 ## twice: once breathing, once holding your breath, taking his hand, the
 ## doors); the level's traversal is tests/walk.tscn's job, so between beats
 ## it skips ahead (Mr Pryce's stretch, the cordon and the first gardens).
@@ -259,9 +259,17 @@ func _the_checkpoint() -> void:
 	var title: String = main.ui.title_card._title.text
 	_check(title == "hold my hand", "the title card: hold my hand (%s)" % title)
 	await _shot("69_hold_my_hand")
-	await _until(func(): return get_tree().current_scene != null and get_tree().current_scene.scene_file_path == SaveManager.TITLE_SCENE, 30.0)
-	_check(get_tree().current_scene != null and get_tree().current_scene.scene_file_path == SaveManager.TITLE_SCENE,
-			"then back to the title screen")
+	# Straight on into chapter two's card, like a cold open.
+	await _until(func(): return ChapterManager.current_id == "ch02", 30.0)
+	await _until(func(): return main.ui.title_card._title.text == "alone", 10.0)
+	await _wait(1.0)
+	_check(ChapterManager.current_id == "ch02" and main.ui.title_card.showing
+			and main.ui.title_card._heading.text == "chapter two" and main.ui.title_card._title.text == "alone",
+			"then straight into chapter two's card: alone")
+	await _shot("69b_chapter_two")
+	await _until(func(): return main.area != null and main.area.area_name == "out of town", 20.0)
+	_check(main.area != null and main.area.area_name == "out of town" and main.companion == null,
+			"chapter two's level loads, and you're alone (%s)" % (main.area.area_name if main.area else "none"))
 
 
 # ------------------------------------------------------------------ helpers

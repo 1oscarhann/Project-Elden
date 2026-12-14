@@ -74,6 +74,7 @@ Chapters:
      - A chapter opens with its `"sequence"`; the rest start from the layout's `TRIGGERS` (`plays`). Triggers wait while a scene plays.
      - A finished scene sets the flag `done_<id>`. A save from before the chapter's opening finished plays it again.
      - Gameplay inside a scene (hide-and-seek, waiting for his hand) is a step too (`seek`, `wait_hand`), with control on.
+     - Any step can say `"if"` / `"unless"` a flag. Things you use that start a scene are the layout's `USES` (`UseSpot`); a chapter's `end` step with `"to": "next"` runs into the next chapter's card (just the card, then the title, if it has no area yet).
      - Zombies in a scene: the `zombie` step takes one over by persist_id (`Zombie.scripted`), even if its chunk is unloaded.
    - Guns are data (`data/weapons.json`, `Weapon`). Things a sequence can spawn are data (`data/actors.json`).
    - The line's soldiers, Marsh and vehicles are scripted only. No soldier AI until ch3.
@@ -110,7 +111,9 @@ holloway/
 │   ├── world/       Area, ChunkStreamer, LaneDoor, Ledge, ClimbPath, HidingSpot,
 │   │                SafeSpot, StoryTrigger, Checkpoint, HouseSection, Lamp, StreetLight,
 │   │                Floodlight, WindowLight, SolidBlock, JamCar, Fire, YardLamp, Moonlight,
-│   │                TimeOfDay (dawn/night by a flag), BackdropLayer (sky layers by phase and x)
+│   │                TimeOfDay (dawn/night by a flag), BackdropLayer (sky layers by phase and x),
+│   │                LastHand (his hand, held), UseSpot ([interact] plays a scene),
+│   │                RadioBroadcast (a looping broadcast, captions up close)
 │   ├── props/       Pickup, ThrownItem, GlassBurst, MuzzleFlash
 │   ├── camera/      CinematicCamera, CameraZone
 │   ├── ui/          captions, title card, pause/settings/controls, post FX, F3 debug, AmmoPips
@@ -125,7 +128,8 @@ holloway/
 ├── tests/           smoke.tscn (every system, in the sandbox), walk.tscn (hazel road end to
 │                    end, scenes off), prologue.tscn (chapter one with its script, at 4x),
 │                    country.tscn (chapter two's art and lights, night and dawn),
-│                    out_of_town.tscn (chapter two's level end to end, scenes off)
+│                    out_of_town.tscn (chapter two's level end to end, scenes off),
+│                    alone.tscn (chapter two with its script, at 4x), title.tscn
 └── docs/            AUDIT.md, screens/
 ```
 
@@ -136,10 +140,11 @@ python3 tools/gen_art.py            # all art (a few seconds); or: python3 tools
 python3 tools/build_area.py         # regenerate every area (or: build_area.py hazel_road)
 godot --headless --path . res://tests/smoke.tscn   # 125 checks, prints "---- smoke: N checks, 0 failed ----"
 godot --headless --path . res://tests/walk.tscn    # 42 checks: chapter one's level, end to end, scenes off
-godot --headless --path . res://tests/prologue.tscn  # 47 checks: chapter one with its script, at 4x
+godot --headless --path . res://tests/prologue.tscn  # 48 checks: chapter one with its script, at 4x, into ch2's card
 godot --headless --path . res://tests/country.tscn   # 18 checks: chapter two's art and lights
 godot --headless --path . res://tests/out_of_town.tscn  # 56 checks: chapter two's level, end to end, scenes off
 godot --headless --path . res://tests/title.tscn     # 4 checks: new game over a save (asks, then starts)
+godot --headless --path . res://tests/alone.tscn     # 45 checks: chapter two with its script, at 4x
 ```
 
 `COUNTRY_ONLY=bypass,inside` (env) makes the country test shoot only those sets
@@ -164,14 +169,17 @@ Debug builds:
 `docs/phases/phase02_jamie.md`: 2.1 Jamie, 2.2 sequences, 2.3 the line, 2.4
 Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
 card to the `hold my hand` title card).
-**Phase 3 (chapter two, "alone") is in progress**: `docs/phases/phase03_alone.md`.
+**Phase 3 (chapter two, "alone") is built, waiting on a play-through**: `docs/phases/phase03_alone.md`.
 Mum: you never find out (her answerphone, until your battery dies). The route:
 out of town after the truck, into the countryside. 3.1 (the phone), 3.2
 (hordes, zombie skins), 3.3 (the countryside art: `tools/art` modules
 `country`, `jam`, `petrol`, `farm`; cross-sections `petrol`, `farmhouse`,
-`barn`; JamCar, Fire, YardLamp, Moonlight) and 3.4 (the level, `areas/out_of_town`:
+`barn`; JamCar, Fire, YardLamp, Moonlight), 3.4 (the level, `areas/out_of_town`:
 the checkpoint at dawn, the edge of town, the petrol station, the bypass jam at
-night, the farm, the hill) are built. 3.5 (the script) is next.
+night, the farm, the hill) and 3.5 (the script: `data/sequences/ch02/`, his hand,
+his drawing, the phone offered once, the sleep, the radio, the last call, and
+chapter one's ending running into chapter two's card) are built. Chapter three
+is next once you've confirmed.
 `PROGRESS.md` has the checklist.
 
 The protagonist is **never named**: always `you` in captions and the

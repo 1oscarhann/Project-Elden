@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Texture2D" path="res://art/jam/tracks.tres" id="2_tracks"]
@@ -35,7 +35,8 @@
 [ext_resource type="Script" path="res://scenes/world/lane_door.gd" id="33_lane_door"]
 [ext_resource type="Script" path="res://scenes/world/jam_car.gd" id="34_jam_car"]
 [ext_resource type="Script" path="res://scenes/world/hiding_spot.gd" id="35_hiding_spot"]
-[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="36_pickup"]
+[ext_resource type="Script" path="res://scenes/world/radio.gd" id="36_radio"]
+[ext_resource type="PackedScene" path="res://scenes/props/pickup.tscn" id="37_pickup"]
 
 [node name="chunk_4" type="Node2D"]
 
@@ -228,11 +229,15 @@ hide_offset = Vector2(-8, 36)
 hidden_z = 0
 reach = Vector2(95, 36)
 
+[node name="Radio" type="Node2D" parent="."]
+position = Vector2(3800, 0)
+script = ExtResource("36_radio")
+
 [node name="StreetFloor" type="StaticBody2D" parent="."]
 position = Vector2(3072, 0)
 script = ExtResource("32_solid_block")
 size = Vector2(768, 64)
 
-[node name="Pickup_bottle_3" parent="." instance=ExtResource("36_pickup")]
+[node name="Pickup_bottle_3" parent="." instance=ExtResource("37_pickup")]
 position = Vector2(3800, -1000)
 item = "bottle"

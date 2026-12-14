@@ -15,6 +15,10 @@ extends Node
 ## here. A step blocks until it's done unless it says "wait": false (then it
 ## runs alongside what follows). "together" runs a list of steps at once.
 ##
+## Any step can say "if": "<flag>" (only if that story flag is set) or
+## "unless": "<flag>" (skipped if it is): the last call, only if your phone
+## still has charge.
+##
 ## You keep control unless a step takes it ({"do": "control", "on": false}).
 ## Nothing saves while a sequence plays (SaveManager.blocked). When one has
 ## played to the end, the story flag "done_<id>" is set (a chapter's opening
@@ -89,6 +93,10 @@ func run_steps(steps: Array) -> void:
 
 
 func run_step(st: Dictionary) -> void:
+	if st.has("if") and not ChapterManager.get_flag(str(st["if"])):
+		return
+	if st.has("unless") and ChapterManager.get_flag(str(st["unless"])):
+		return
 	var kind := str(st.get("do", ""))
 	var script := _step(kind)
 	if script == null:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Texture2D" path="res://art/street/ground.tres" id="1_ground"]
 [ext_resource type="Texture2D" path="res://art/jam/tracks.tres" id="2_tracks"]
@@ -34,9 +34,10 @@
 [ext_resource type="Script" path="res://scenes/world/solid_block.gd" id="32_solid_block"]
 [ext_resource type="Script" path="res://scenes/world/lane_door.gd" id="33_lane_door"]
 [ext_resource type="Script" path="res://scenes/world/house_section.gd" id="34_house_section"]
-[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="35_barrier"]
-[ext_resource type="Script" path="res://scenes/world/ledge.gd" id="36_ledge"]
-[ext_resource type="Script" path="res://scenes/world/checkpoint.gd" id="37_checkpoint"]
+[ext_resource type="Script" path="res://scenes/world/use_spot.gd" id="35_use_spot"]
+[ext_resource type="Texture2D" path="res://art/street/barrier.tres" id="36_barrier"]
+[ext_resource type="Script" path="res://scenes/world/ledge.gd" id="37_ledge"]
+[ext_resource type="Script" path="res://scenes/world/checkpoint.gd" id="38_checkpoint"]
 
 [node name="chunk_3" type="Node2D"]
 
@@ -201,6 +202,13 @@ back_pair = "petrol_back"
 back_flag = "dusk"
 back_locked_line = "ch02_alone:too_tired"
 
+[node name="Sleep" type="Area2D" parent="."]
+position = Vector2(2851, -2000)
+script = ExtResource("35_use_spot")
+plays = "ch02/sleep"
+blocked_by_flag = "dusk"
+reach = Vector2(22, 34)
+
 [node name="StreetFloor" type="StaticBody2D" parent="."]
 position = Vector2(2304, 0)
 script = ExtResource("32_solid_block")
@@ -208,7 +216,7 @@ size = Vector2(768, 64)
 
 [node name="SlipRoad" type="Sprite2D" parent="."]
 position = Vector2(2964, -14)
-texture = ExtResource("35_barrier")
+texture = ExtResource("36_barrier")
 centered = false
 z_index = 1
 
@@ -219,7 +227,7 @@ size = Vector2(16, 464)
 
 [node name="SlipRoadFoot" type="Area2D" parent="."]
 position = Vector2(3012, 0)
-script = ExtResource("36_ledge")
+script = ExtResource("37_ledge")
 kind = "mantle"
 top = Vector2(0, -60)
 climbable = false
@@ -228,6 +236,6 @@ reach = Vector2(60, 36)
 
 [node name="Checkpoint_jam" type="Area2D" parent="."]
 position = Vector2(2987, -1000)
-script = ExtResource("37_checkpoint")
+script = ExtResource("38_checkpoint")
 id = "jam"
 reach = Vector2(30, 80)

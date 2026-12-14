@@ -1,0 +1,15 @@
+{
+	"_comment": "beat (f): the top of the hill. The valley opens with the line's camp in it, lit, the truck inside the fence. If your phone still has charge you ring mum one last time, and it dies partway through her message (\"last\": the battery's gone, phone_dead). Then the card: chapter three, {military}.",
+	"dialogue": "ch02_alone",
+	"steps": [
+		{"do": "control", "on": false},
+		{"do": "move", "who": "player", "to": {"x": 8930, "y": 0}, "speed": 30},
+		{"do": "face", "who": "player", "dir": 1},
+		{"do": "camera", "focus": {"x": 8960, "y": -30}},
+		{"do": "wait", "time": 4.5},
+		{"do": "phone", "last": true, "unless": "phone_dead"},
+		{"do": "wait", "time": 2.5},
+		{"do": "fade", "to": "black", "time": 2.5},
+		{"do": "end", "to": "next", "hold": 4.0}
+	]
+}

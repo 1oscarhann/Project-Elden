@@ -420,6 +420,11 @@ def build_chunk(L, i):
 #               the street lane. opts hide: "behind" (crouched behind it), "in"
 #               (through its open door), None; the rest go to the car.
 #   SECTIONS    (name, layout, x, opts)            HouseSection on the inside lane
+#   USES        (name, plays, x, y, opts)          UseSpot: [interact] plays a scene.
+#               opts art: the thing itself (a sprite, its foot centred on x, y
+#               + art_dy), art_z; the rest go to the spot (take: gone once used).
+#   HANDS       (name, x, y, opts)                 LastHand: a hand to hold
+#   RADIOS      (name, x, y, opts)                 RadioBroadcast (a car radio)
 
 DEFAULTS = {
     "TERRACE": [], "GINNELS": [], "HOME": None, "HOME_BACK_DOOR": False, "LOCKED_DOORS": {},
@@ -430,7 +435,7 @@ DEFAULTS = {
     "TRIGGERS": [], "CHECKPOINTS": [], "ACTORS": [], "FOREGROUND_STREET": [], "FOREGROUND_GARDEN": [],
     "STREET_GROUND": "street/ground",
     "SCENERY": [], "FLOORS": [], "WALLS": [], "DOORS": [], "HIDES": [], "LEDGES": [], "LAMPS": [],
-    "YARD_LAMPS": [], "FIRES": [], "JAM": [], "SECTIONS": [],
+    "YARD_LAMPS": [], "FIRES": [], "JAM": [], "SECTIONS": [], "USES": [], "HANDS": [], "RADIOS": [],
     # The area's distance and foreground (None: the town's), camera zones
     # (None: the street's and the gardens'), time of day (None: always night).
     "BACKDROP": None, "FOREGROUND": None, "CAMERAS": None, "TIME": None,
@@ -562,6 +567,32 @@ def generic(sc, L, i, x0, x1):
         if in_chunk(x, i):
             scripted(sc, name, "Node2D", "res://scenes/world/house_section.gd", x, L.INSIDE_Y,
                      [("layout", q(layout))] + _props(L, _opts(e, 3)))
+    for e in L.USES:
+        name, plays, x, y = e[:4]
+        if not in_chunk(x, i):
+            continue
+        o = dict(_opts(e, 4))
+        art = o.pop("art", None)
+        art_z = o.pop("art_z", 0)
+        art_dy = o.pop("art_dy", 0)
+        scripted(sc, name, "Area2D", "res://scenes/world/use_spot.gd", x, y,
+                 [("plays", q(plays))] + _props(L, o))
+        if art:
+            tw, th = png_size(art)
+            props = [("position", v(-(tw // 2), art_dy - th)),
+                     ("texture", sc.res("Texture2D", "res://art/" + art + ".tres")),
+                     ("centered", "false")]
+            if art_z:
+                props.append(("z_index", str(art_z)))
+            sc.node("Art", "Sprite2D", name, props)
+    for e in L.HANDS:
+        name, x, y = e[:3]
+        if in_chunk(x, i):
+            scripted(sc, name, "Area2D", "res://scenes/world/last_hand.gd", x, y, _props(L, _opts(e, 3)))
+    for e in L.RADIOS:
+        name, x, y = e[:3]
+        if in_chunk(x, i):
+            scripted(sc, name, "Node2D", "res://scenes/world/radio.gd", x, y, _props(L, _opts(e, 3)))
 
 
 # --------------------------------------------------------------------- area
