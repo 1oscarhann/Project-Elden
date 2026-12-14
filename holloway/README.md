@@ -18,16 +18,16 @@ the same test runs before and after).
 
 1. **The checkpoint scene, in close.** From `marsh: let me see.` the camera cuts in to 4x on Jamie, Marsh and the soldiers. For his last line it's 5x on his face (with you held at the edge of the frame). At the cut to black it's back to 1x.
    - New: the sequence `camera` step takes `"zoom"` (whole numbers only; it cuts, never eases).
-   ![checkpoint](docs/screens/artpass/01_checkpoint_zoom.png)
+   ![checkpoint](docs/screens/artpass/01_checkpoint_zoom.jpg)
 2. **Jamie.** The hoodie is a washed-out mustard now, not a yellow blob. He has a kid's face: a round head, big dark eyes, a cheek and a button nose, and a fringe under the hood.
-   ![jamie](docs/screens/artpass/02_jamie.png)
+   ![jamie](docs/screens/artpass/02_jamie.jpg)
 3. **Dawn vs night.** Dawn is lighter and colder now, with lower contrast:
    - the darkness goes to (0.64, 0.68, 0.77);
    - the moon goes weak, grey and high, so it barely models anything;
    - the post FX hazes it (the darks lift towards a cold grey) and it's greyer still;
    - the dawn sky is lighter all over, with a wide pale band at the horizon, and the far hills are hazed into it.
-   ![dawn](docs/screens/artpass/03_dawn_bypass.png)
-   ![dawn route](docs/screens/artpass/04_dawn_route.png)
+   ![dawn](docs/screens/artpass/03_dawn_bypass.jpg)
+   ![dawn route](docs/screens/artpass/04_dawn_route.jpg)
 4. **The line's camp in the valley.** It's drawn in perspective now, not as a flat grid:
    - the near fence is low and wide, the far one high and narrow;
    - floodlight masts throw cones down through the haze onto pools of wet mud;
@@ -35,12 +35,12 @@ the same test runs before and after).
    - there's a double fence, and the razor wire is only visible where it's lit;
    - there's a watchtower at each corner, and the near two sweep searchlights out over the valley;
    - the gate has lamps and a guard hut, there's a glow over the whole camp, and one truck is idling with its lights on.
-   ![camp](docs/screens/artpass/05_camp.png)
+   ![camp](docs/screens/artpass/05_camp.jpg)
 5. **The bypass bridge.** It's 224 wide now, not 320, and lower. The concrete is dark and stained: water from every joint, lime, rust from the bearings and the rail, soot and road spray at the bottom, lichen. There are tags and throw-ups wherever someone could reach. Under it is pitch black. The line's stencil is on the beam now (it used to float over the rail).
-   ![bridge](docs/screens/artpass/06_bridge.png)
+   ![bridge](docs/screens/artpass/06_bridge.jpg)
 6. **Cross-sections at 2x.** In the petrol shop, the farmhouse and the barn, the camera cuts in to 2x on the inside, so it fills the screen. It cuts back out at the door.
    - New: `SECTIONS` `"zoom": 2` → `HouseSection.zoom`. A `CameraZone` can have its own `zoom` too.
-   ![interiors](docs/screens/artpass/07_interiors.png)
+   ![interiors](docs/screens/artpass/07_interiors.jpg)
 
 ### What to test
 
