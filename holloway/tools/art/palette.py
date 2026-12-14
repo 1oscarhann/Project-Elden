@@ -174,7 +174,7 @@ TRAINERS = [(24, 24, 26), (60, 60, 60), (100, 98, 94)]
 # trainers. Muted, but the warmest thing on a dark street, so you can find him.
 # Muted mustard: an old hoodie of yours, washed too many times. Under the
 # floodlights it mustn't turn into a yellow blob.
-JAMIE_HOODIE = [(38, 32, 21), (59, 49, 32), (81, 68, 44), (104, 88, 58)]
+JAMIE_HOODIE = [(30, 26, 18), (46, 40, 28), (63, 55, 39), (80, 70, 50)]
 JOGGERS = [(26, 26, 28), (38, 38, 41), (52, 52, 55)]
 KID_TRAINERS = [(30, 30, 32), (74, 74, 74), (118, 116, 110)]
 SHIRT_TORN = [(36, 38, 36), (50, 52, 48), (66, 68, 62), (80, 82, 75)]   # a zombie's work shirt

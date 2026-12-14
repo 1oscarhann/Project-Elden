@@ -40,7 +40,7 @@
 		{"do": "move", "who": "marsh", "to": {"at": "jamie", "offset": [24, 0]}, "speed": 22},
 		{"do": "face", "who": "marsh", "to": "jamie"},
 		{"do": "anim", "who": "jamie", "anim": "look_up"},
-		{"do": "camera", "focus": {"x": 2953, "y": 0}, "lift": -32, "zoom": 3},
+		{"do": "camera", "focus": {"x": 2953, "y": 0}, "lift": -26, "zoom": 3},
 		{"do": "say", "line": "cp_marsh"},
 		{"do": "move", "who": "soldier_b", "to": {"x": 2958, "y": 0}, "speed": 30},
 		{"do": "face", "who": "soldier_b", "to": "jamie"},
@@ -54,7 +54,7 @@
 		{"do": "face", "who": "marsh", "to": "jamie"},
 		{"do": "anim", "who": "marsh", "anim": "aim"},
 		{"do": "wait", "time": 0.8},
-		{"do": "camera", "focus": {"x": 2926, "y": 0}, "lift": -30, "zoom": 4},
+		{"do": "camera", "focus": {"x": 2926, "y": 0}, "lift": -22, "zoom": 4},
 		{"do": "say", "line": "last_line"},
 		{"do": "cut", "sound": "gunshot_jamie", "hold": 3.0, "in_black": [
 			{"do": "camera", "focus": {"x": 2970, "y": 0}, "zoom": 1},
