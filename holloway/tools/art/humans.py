@@ -959,6 +959,24 @@ def soldier_anims():
     ], 2, True)
     # Pointing someone on (the evacuation, "keep moving").
     A["point"] = ([stand(0, back_hand=(24, 30), front_hand=(39, 17), front_elbow=-1, sling=True)], 1, True)
+    # Ch3 on, on his own at night: at the ready, the rifle up at chest height
+    # and nearly level, so the light clamped under its barrel (the torch,
+    # Soldier.TORCH_AT) throws its beam ahead of him. Standing, walking, running.
+    ready = dict(item="rifle", item_hand="front", item_angle=0.12, hair_swing=0)
+    A["ready_idle"] = ([stand(b, back_hand=(24, 26 + b), front_hand=(31, 27 + b), back_elbow=-1, **ready)
+                        for b in (0, 0, 1, 1)], 2, True)
+    A["ready_walk"] = ([dict(f, back_hand=(24, 26 + f["hip"][1] - 29), front_hand=(31, 27 + f["hip"][1] - 29),
+                             back_elbow=-1, **ready) for f in P_["walk"][0]], 8, True)
+    A["ready_run"] = ([dict(f, back_hand=(25, 25 + f["hip"][1] - 29), front_hand=(31, 26 + f["hip"][1] - 29),
+                            back_elbow=-1, **ready) for f in P_["run"][0]], 12, True)
+    # The shot: the kick up off the aim, then settling back onto it.
+    shoulder = dict(back_foot=(19, FLOOR), front_foot=(29, FLOOR), back_elbow=-1, front_elbow=-1,
+                    item="rifle", item_hand="front")
+    A["fire"] = ([
+        stand(0, lean=0.0, head_fwd=0.5, back_hand=(25, 20), front_hand=(31, 19), item_angle=-0.22, **shoulder),
+        stand(0, lean=0.5, head_fwd=1.0, back_hand=(26, 21), front_hand=(32, 20), item_angle=-0.08, **shoulder),
+        stand(0, lean=1.0, head_fwd=1.0, back_hand=(26, 21), front_hand=(32, 21), item_angle=0.0, **shoulder),
+    ], 14, False)
     return A
 
 

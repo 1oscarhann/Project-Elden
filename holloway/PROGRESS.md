@@ -130,7 +130,18 @@ find you.
 - Intel is talk and paper only.
 - No dialogue choices.
 
-- [ ] **4.1 Soldier AI.**
+- [x] **4.1 Soldier AI.** `scenes/soldier/`: `Soldier` (a `Human` body), `SoldierSenses`, `SoldierBrain`, `SoldierBarks`, `CampAlarm`, `Searchlight`.
+  - **States:** patrol (his route: stops at each end and looks back), post (looks behind him now and then), suspicious (`who's there?`, torch on it, then he goes to look), search (torch sweeping, three looks, then gives up: `nothing.`), alert (shout, alarm, 0.9 s aim, one shot), return, engage (shoots the dead he sees: further if they're lit).
+  - **Sight:** 60 px in the dark to 320 px lit, by `Player.visibility`. Awareness half full = suspicious, full = seen.
+  - **The torch** is a light clamped under his rifle (a beam `Lamp`, the cheap-torch texture), so it lights what he points at, for him and for the dead. The sprite holds the rifle at the ready (new `ready_idle/walk/run` and `fire` rows on the soldier sheets).
+  - **Getting shot** is a hard cut to black, one gunshot over it, then `they didn't ask.` and the last save (`Player.kill`).
+  - **He finds you only if he was looking at you** as you got into the spot (stricter than the dead).
+  - **The alarm** (`CampAlarm`, group `alarm`): a synthesised siren that's noise too (the dead come to it), every floodlight on, every soldier running to the spot. It calms after `calm_time` (25 s) with nothing new.
+  - **The searchlight** sweeps a stretch of ground. The moment it's on you it slows (the sentry isn't sure: your tell), and 0.6 s in it is the alarm. It stays on you in the open and goes back to sweeping 2 s after you're gone.
+  - **Barks:** `data/dialogue/soldier.json`, captioned only near you, one at a time.
+  - **Saves:** a gun on you, or the alarm going, counts as danger (no checkpoint saves). Soldiers, the alarm and searchlights save their state (mid-aim saves as a search).
+  - **Debug:** F8 spawns a patrolling soldier ahead of you; F3 shows each soldier's state, awareness, sight and route, the searchlights' sweep, and the alarm.
+  - `tests/line.tscn`: 43 checks, in the sandbox with everything spawned at runtime.
 - [ ] **4.2 The camp art.**
 - [ ] **4.3 The level: `areas/the_camp`.**
 - [ ] **4.4 Intel: documents and overheard talk.**

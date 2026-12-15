@@ -1,0 +1,13 @@
+{
+	"_comment": "the line's soldiers on their own (ch3 on): what they say, by what's happening (SoldierBarks). speaker 'soldier'. captioned only when you're near enough to hear (same lane, about half a screen), one bark at a time across every soldier, never the same line twice running. speech only. they're tired, frightened and bored, not action-film soldiers. 'alert' and 'found' always show (queued behind anything on screen).",
+	"barks": {
+		"suspicious": ["who's there?", "hello?", "something moved.", "...hang on.", "someone there?"],
+		"search": ["come out where i can see you.", "i know you're here.", "nothing here.", "show yourself."],
+		"lost": ["nothing.", "must've been one of them.", "getting jumpy.", "...bloody foxes."],
+		"alert": ["there! stop!", "hey! don't move!", "on the ground! now!", "contact! there!"],
+		"found": ["out. now.", "got you."],
+		"engage": ["one of them.", "dead one.", "contact. wire.", "they're getting through."],
+		"alarm": ["where?", "on it.", "which way?"],
+		"searchlight": ["light! by the wire!", "in the light!"]
+	}
+}

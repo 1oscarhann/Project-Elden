@@ -44,6 +44,10 @@ var holding := false
 var pose := ""
 ## Placed by hand each frame (a climb, a vault): no gravity, no sliding.
 var frozen := false
+## A stance's own idle / walk / run, where the sheet has them ("ready": a
+## soldier at night, rifle up, its light on: ready_idle, ready_walk,
+## ready_run). "" = the plain ones.
+var stance := ""
 
 var _target_x := NAN
 var _drive_vx := NAN
@@ -178,8 +182,15 @@ func _animate() -> void:
 	elif holding:
 		visual.play("hold_walk" if moving else "hold_idle")
 	elif absf(velocity.x) > 70.0:
-		visual.play("run")
+		visual.play(_in_stance("run"))
 	elif moving:
-		visual.play("walk")
+		visual.play(_in_stance("walk"))
 	else:
-		visual.play("idle")
+		visual.play(_in_stance("idle"))
+
+
+func _in_stance(anim: String) -> String:
+	if stance == "":
+		return anim
+	var a := stance + "_" + anim
+	return a if visual.has_anim(a) else anim

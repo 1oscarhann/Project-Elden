@@ -83,7 +83,13 @@ Chapters:
      - Any step can say `"if"` / `"unless"` a flag. Things you use that start a scene are the layout's `USES` (`UseSpot`); a chapter's `end` step with `"to": "next"` runs into the next chapter's card (just the card, then the title, if it has no area yet).
      - Zombies in a scene: the `zombie` step takes one over by persist_id (`Zombie.scripted`), even if its chunk is unloaded.
    - Guns are data (`data/weapons.json`, `Weapon`). Things a sequence can spawn are data (`data/actors.json`).
-   - The line's soldiers, Marsh and vehicles are scripted only. No soldier AI until ch3.
+   - In ch1-ch2 the line's soldiers, Marsh and vehicles are scripted only (plain `Human`s from `data/actors.json`).
+   - From ch3 a soldier can be on his own: a `Soldier` (`scenes/soldier/soldier.tscn`) is a `Human` body plus `SoldierSenses` and `SoldierBrain` (patrol, post, suspicious, search, alert, return, engage).
+     - His torch is a light under his rifle: a beam `Lamp`, so it counts for `LightSense` and lights you up for the dead too.
+     - Caught is shot: `Player.kill("shot")`, a hard cut to black and one gunshot. He finds your hiding spot only if he was looking at you as you got in.
+     - He shoots the dead he sees (every shot a gunshot). The dead still only hunt you.
+     - `CampAlarm` (group `alarm`: siren, floods, everyone to the spot) and `Searchlight` (0.6 s in its pool is the alarm). Barks: `data/dialogue/soldier.json` via `SoldierBarks`.
+     - A sequence takes one over with `Soldier.scripted`, like a zombie.
    - An area's standing actors (the evacuation point's people, vehicles, floodlights) are the layout's `ACTORS`, under the area's `Actors/`, and sequences reach them by name like spawned ones.
 11. **Build one phase at a time.** Each phase has to be runnable and confirmed before the next one starts.
 12. **Retry checkpoints are hidden.** `Checkpoint` nodes (the layout's `CHECKPOINTS`) and the `checkpoint` step save to the `checkpoint` slot once each, waiting out sequences and danger. Dying loads the newest save, so you come back to the last one.
@@ -110,6 +116,8 @@ holloway/
 │   ├── main/        Main: chapter flow, area loading, death, save/load glue
 │   ├── player/      Player hub + components, throw arc, interact prompt
 │   ├── zombie/      Zombie hub + Senses / Brain / Nav, Horde
+│   ├── soldier/     Soldier (a Human) + SoldierSenses / SoldierBrain, SoldierBarks,
+│   │                CampAlarm, Searchlight (ch3 on)
 │   ├── human/       Human (a body others drive), Jamie = Human + Companion brain + hand
 │   ├── sequence/    SequencePlayer: scripted scenes from data/sequences/*.json
 │   ├── vehicle/     Vehicle: the line's patrol 4x4 and floodlight truck (scripted only)
@@ -135,7 +143,8 @@ holloway/
 │                    end, scenes off), prologue.tscn (chapter one with its script, at 4x),
 │                    country.tscn (chapter two's art and lights, night and dawn),
 │                    out_of_town.tscn (chapter two's level end to end, scenes off),
-│                    alone.tscn (chapter two with its script, at 4x), title.tscn
+│                    alone.tscn (chapter two with its script, at 4x), title.tscn,
+│                    line.tscn (the soldiers on their own, in the sandbox)
 └── docs/            AUDIT.md, screens/
 ```
 
@@ -160,6 +169,7 @@ godot --headless --path . res://tests/country.tscn   # 19 checks: chapter two's 
 godot --headless --path . res://tests/out_of_town.tscn  # 56 checks: chapter two's level, end to end, scenes off
 godot --headless --path . res://tests/title.tscn     # 4 checks: new game over a save (asks, then starts)
 godot --headless --path . res://tests/alone.tscn     # 45 checks: chapter two with its script, at 4x
+godot --headless --path . res://tests/line.tscn      # 43 checks: the soldiers (patrol, torch, search, shot, alarm, searchlight, saves)
 ```
 
 `COUNTRY_ONLY=bypass,inside` (env) makes the country test shoot only those sets
@@ -167,12 +177,14 @@ godot --headless --path . res://tests/alone.tscn     # 45 checks: chapter two wi
 
 Run any of them without `--headless` (any GPU, or lavapipe under xvfb) to
 also write screenshots to `docs/screens/`. They share the save files: run one
-at a time.
+at a time (or give each its own `XDG_DATA_HOME`).
 
 Debug builds:
 - F2 on the title screen: the sandbox. F4 on the title screen: a new game from chapter two.
 - F3: noise rings, zombie state, awareness and sight, horde anchors, the player's lane/lit/visibility.
+- F3 also shows each soldier's state, awareness, sight and route, the searchlights' sweep and the alarm.
 - F6: a test horde of six, a little ahead of you.
+- F8: a patrolling soldier with a torch, a little ahead of you.
 - F7: flip the time of day (dawn/night) in an area with a `TimeOfDay`.
 - F5: save anywhere.
 - F9: load the newest save.
@@ -185,7 +197,8 @@ Debug builds:
 Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
 card to the `hold my hand` title card).
 **Phase 4 (chapter three, "the line") is in progress**: `docs/phases/phase04_the_line.md`.
-Soldier AI first (4.1), then the camp's art, the level, intel, and the script.
+4.1 (the soldier AI, `scenes/soldier/`, `tests/line.tscn`) is done. Next: 4.2
+the camp's art, then the level, intel, and the script.
 **The art and camera pass after your ch1-ch2 review is done**: the checkpoint
 scene in close, Jamie's hoodie and face, dawn, the camp in the valley, the
 bridge, the cross-sections at 2x (README has the before/after side-by-sides,

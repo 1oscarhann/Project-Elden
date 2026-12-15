@@ -299,6 +299,8 @@ func _build_library() -> void:
 	_streams["radio_voice"] = _to_wav(_synth_radio(true), true)
 	# THE gunshot (beat e). One fixed sound, never a variant: it comes back.
 	_streams["gunshot_jamie"] = _to_wav(_synth_gunshot(1414, 1.0))
+	# The camp's alarm (ch3): a hand-cranked wail, rising and falling.
+	_streams["siren"] = _to_wav(_synth_siren(), true)
 	for k in _streams:
 		_streams[k] = [_streams[k]]
 	# Every other gunshot: a few variants, never the same one twice running.
@@ -501,6 +503,23 @@ func _synth_megaphone_on() -> PackedFloat32Array:
 		var swell := clampf((t - 0.08) / 0.35, 0.0, 1.0)
 		var whine := sin(TAU * phase) * swell * swell * 0.45 if t < 0.48 else 0.0
 		s[i] = click + hiss + whine
+	return s
+
+
+## The camp's siren, a 4 s seamless loop: one slow wail up and down (the
+## pitch swings round a mean of 620 Hz, so the phase comes back to a whole
+## number of cycles at the loop point), a little square-ish edge from two
+## overtones, and the rattle of the horn.
+func _synth_siren() -> PackedFloat32Array:
+	var s := _buffer(4.0)
+	var phase := 0.0
+	for i in s.size():
+		var t := float(i) / RATE
+		var f := 620.0 - 240.0 * cos(TAU * t / 4.0)
+		phase += f / RATE
+		var x := sin(TAU * phase) + 0.32 * sin(TAU * phase * 2.0) + 0.14 * sin(TAU * phase * 3.0)
+		var rattle := 1.0 + 0.08 * sin(TAU * 31.0 * t)
+		s[i] = x * 0.26 * rattle
 	return s
 
 

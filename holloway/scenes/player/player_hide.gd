@@ -40,6 +40,7 @@ func hide_in(s: HidingSpot) -> void:
 		AudioDirector.play_at(s.sound, s.global_position, -10.0)
 	p.hid.emit(s)
 	get_tree().call_group("zombies", "on_player_hid", s)
+	get_tree().call_group("soldiers", "on_player_hid", s)
 
 
 func leave() -> void:

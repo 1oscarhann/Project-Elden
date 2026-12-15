@@ -81,8 +81,12 @@ func read(slot: String) -> Dictionary:
 
 
 func in_danger() -> bool:
-	for z in get_tree().get_nodes_in_group("zombies"):
-		if z.has_method("is_hunting") and z.is_hunting():
+	for group in ["zombies", "soldiers"]:
+		for z in get_tree().get_nodes_in_group(group):
+			if z.has_method("is_hunting") and z.is_hunting():
+				return true
+	for a in get_tree().get_nodes_in_group("alarm"):
+		if bool(a.get("active")):
 			return true
 	return false
 

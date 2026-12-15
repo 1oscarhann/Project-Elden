@@ -22,6 +22,7 @@ const RADIUS := {
 	"swing": 60.0, "hit": 160.0, "door": 90.0, "glass": 320.0, "thud": 200.0,
 	"pickup": 30.0, "vault": 90.0, "grate": 70.0, "shout": 260.0,
 	"engine": 380.0, "gunshot": 900.0, "dry_fire": 20.0, "voice": 90.0,
+	"siren": 700.0,
 }
 
 ## How much of a kind's radius carries into another lane, where it isn't the

@@ -83,6 +83,12 @@ A soldier is a `Human` body, like Jamie, with a **`SoldierBrain`** and **`Soldie
 - **Barks** are in `data/dialogue/soldier.json`, keyed by state, captioned (speech, rule 2) and rate-limited.
 - **Data**: the layout's `SOLDIERS` (route or post, torch, skin, facing) and `SEARCHLIGHTS` tables, and one `ALARM`.
 - **Debug**: F8 spawns a patrolling soldier a little ahead of you. F3 shows his state, his awareness and his torch.
+- **As built** (where it differs from the above):
+  - The torch is a light clamped under his rifle, so where he points the rifle is where the light goes. It's on at night ("ready": rifle up at chest height, nearly level).
+  - He finds your spot only if he was actually looking at you as you got in. Being half-noticed a moment before doesn't count (the dead are looser about this).
+  - A searchlight slows down while it's half seen you (your tell). Otherwise a sweeping beam crosses you too fast ever to catch you.
+  - An empty rifle is a 2.2 s reload for the AI. The no-reserve rule is for your gun, not theirs.
+  - Barks: `data/dialogue/soldier.json`, keys suspicious, search, lost, alert, found, engage, alarm, searchlight.
 - **Test** (`tests/line.tscn`): in the sandbox, with the soldiers spawned at runtime (the sandbox layout stays frozen):
   - a patrol walks its route
   - the torch lights you

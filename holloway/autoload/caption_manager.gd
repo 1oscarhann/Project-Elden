@@ -84,6 +84,20 @@ func say(speaker_id: String, text: String, duration := -1.0) -> void:
 		_next()
 
 
+## A line that can't wait (a soldier's shout, right after his "hello?"). If
+## the same speaker's line is on screen, this one replaces it now. Otherwise
+## it goes to the front of the queue, next after whatever's showing.
+func cut_in(speaker_id: String, text: String, duration := -1.0) -> void:
+	var line := {"speaker": speaker_id, "text": text, "duration": duration, "_seq": []}
+	if not _current.is_empty() and str(_current.get("speaker", "")) == speaker_id \
+			and (_current.get("_seq", []) as Array).is_empty():
+		_show(line)
+		return
+	_queue.push_front(line)
+	if _current.is_empty() and not _waiting:
+		_next()
+
+
 ## Drop everything (a death, a chapter card).
 func clear() -> void:
 	_queue.clear()

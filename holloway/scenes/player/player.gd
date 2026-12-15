@@ -215,6 +215,13 @@ func grab(by: Node) -> bool:
 	return true
 
 
+## Killed outright (a soldier's shot). Out of hiding first.
+func kill(cause: String) -> void:
+	if state == State.HIDDEN:
+		hide.leave()
+	_die(cause)
+
+
 func _die(cause: String) -> void:
 	if state == State.DEAD:
 		return

@@ -4,6 +4,11 @@ extends RefCounted
 ##
 ## Both write the same value into RGB and alpha, which keeps the falloff correct
 ## whichever channel the 2D light shader weights by.
+##
+## Beams are cached by their shape: every soldier's torch shares one texture
+## (building one is a few hundred thousand pixels in GDScript).
+
+static var _cache := {}
 
 
 ## The torch beam: a cone pointing along +X from the texture centre.
@@ -12,6 +17,9 @@ extends RefCounted
 ## sides: no hard edge anywhere. `bands` > 0 optionally quantises the bright
 ## part into steps (it never applies to the fading tail).
 static func cone(length: float, angle_deg: float, bands: int) -> ImageTexture:
+	var key := "cone|%d|%.1f|%d" % [int(ceilf(length)), angle_deg, bands]
+	if _cache.has(key):
+		return _cache[key]
 	var size := int(ceilf(length)) * 2 + 2
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
@@ -35,7 +43,8 @@ static func cone(length: float, angle_deg: float, bands: int) -> ImageTexture:
 			if bands > 0 and v > 0.5:
 				v = ceilf(v * bands) / bands
 			img.set_pixel(x, y, Color(v, v, v, v))
-	return ImageTexture.create_from_image(img)
+	_cache[key] = ImageTexture.create_from_image(img)
+	return _cache[key]
 
 
 ## A cheap torch, not a clean cone: a narrow hot spot with the bright ring of
@@ -43,6 +52,9 @@ static func cone(length: float, angle_deg: float, bands: int) -> ImageTexture:
 ## darker blotches and streaks that stay put in the beam. Fades to nothing at
 ## the far end and the edges. Points along +X from the texture centre.
 static func torch_beam(length: float, spill_deg: float, hot_deg: float) -> ImageTexture:
+	var key := "torch|%d|%.1f|%.1f" % [int(ceilf(length)), spill_deg, hot_deg]
+	if _cache.has(key):
+		return _cache[key]
 	var size := int(ceilf(length)) * 2 + 2
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
@@ -76,7 +88,8 @@ static func torch_beam(length: float, spill_deg: float, hot_deg: float) -> Image
 				v *= 0.6                                 # two dark streaks
 			v = clampf(v, 0.0, 1.0)
 			img.set_pixel(x, y, Color(v, v, v, v))
-	return ImageTexture.create_from_image(img)
+	_cache[key] = ImageTexture.create_from_image(img)
+	return _cache[key]
 
 
 ## Squashed soft ellipse: the torch spill pooling on the floor.

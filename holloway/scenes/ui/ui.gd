@@ -11,6 +11,7 @@ signal pause_quit
 const DEATH_TEXT := {
 	"bitten": "you turned.",
 	"fall": "you didn't get up.",
+	"shot": "they didn't ask.",
 }
 
 @onready var captions: CaptionDisplay = $Captions
@@ -112,7 +113,13 @@ func show_death(cause: String) -> void:
 	_struggle.visible = false
 	_death.text = DEATH_TEXT.get(cause, "you didn't make it.")
 	var tw := create_tween()
-	tw.tween_property(_fade, "modulate:a", 1.0, 1.4)
+	if cause == "shot":
+		# No fade: black, the one shot ringing out over it, then quiet.
+		_fade.modulate.a = 1.0
+		AudioDirector.play_ui("gunshot", 2.0)
+		tw.tween_interval(1.6)
+	else:
+		tw.tween_property(_fade, "modulate:a", 1.0, 1.4)
 	tw.tween_property(_death, "modulate:a", 1.0, 0.8)
 	tw.tween_interval(2.2)
 	tw.tween_property(_death, "modulate:a", 0.0, 0.6)

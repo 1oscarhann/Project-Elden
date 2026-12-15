@@ -12,6 +12,10 @@ const WHITE := Color(0.9, 0.95, 1.0)
 @export var on := true
 @export var aim := 1
 
+## On before the alarm (CampAlarm puts every floodlight on, then back).
+var _before_alarm := true
+var _alarmed := false
+
 var lamp: Lamp
 var pool: Lamp
 var _lenses: Array[ColorRect] = []
@@ -45,6 +49,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_apply()
 		return
+	add_to_group("floodlights")
 	lamp = Lamp.new()
 	lamp.position = Vector2(4.0, top + 16.0)
 	lamp.radius = 380.0
@@ -73,6 +78,19 @@ func set_on(value: bool) -> void:
 	_apply()
 	if on and is_inside_tree() and not Engine.is_editor_hint():
 		AudioDirector.play_at("clunk", global_position + Vector2(0, -60), -4.0)
+
+
+## The camp's alarm: every flood on; when it's over, back as they were.
+func set_alarm(alarmed: bool) -> void:
+	if alarmed == _alarmed:
+		return
+	_alarmed = alarmed
+	if alarmed:
+		_before_alarm = on
+		if not on:
+			set_on(true)
+	elif on != _before_alarm:
+		set_on(_before_alarm)
 
 
 func _apply() -> void:

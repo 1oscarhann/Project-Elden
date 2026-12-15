@@ -4,9 +4,12 @@ extends Node2D
 ##   zombies        state, awareness, sight range toward the player
 ##   hordes         each pack's anchor, calm or stirred
 ##   lanes          which lane the player is in, how lit they are
+##   soldiers       state, awareness, sight range, torch; searchlights' sweep
+##                  and how long you've been in the beam; the alarm
 ## Off by default.
 ## F6 (debug builds): raise a test horde of six a little ahead of you, walking
 ## away from you, in your lane.
+## F8 (debug builds): a soldier with a torch, patrolling a little ahead of you.
 
 var on := false
 
@@ -28,6 +31,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6 \
 			and OS.is_debug_build():
 		_test_horde()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F8 \
+			and OS.is_debug_build():
+		_test_soldier()
+
+
+var _soldiers := 0
+
+
+## A patrolling soldier, a little ahead of you, walking a 240 px round.
+func _test_soldier() -> void:
+	var p := get_tree().get_first_node_in_group("player") as Player
+	var area = get_tree().current_scene.get("area")
+	if p == null or not (area is Area):
+		return
+	_soldiers += 1
+	var s := (load("res://scenes/soldier/soldier.tscn") as PackedScene).instantiate() as Soldier
+	s.name = "DebugSoldier%d" % _soldiers
+	s.sheet = "soldier_a" if _soldiers % 2 == 1 else "soldier_b"
+	var x := p.global_position.x + p.facing * 220.0
+	s.route = PackedFloat32Array([x, x + p.facing * 240.0])
+	s.start_facing = p.facing
+	s.position = Vector2(x, p.global_position.y)
+	(area as Area).add_child(s)
+	CaptionManager.say("system", "[debug] a soldier, ahead of you.", 1.4)
 
 
 func _test_horde() -> void:
@@ -81,6 +108,36 @@ func _draw() -> void:
 		draw_line(at + Vector2(-hd.spread * 0.5, -66), at + Vector2(hd.spread * 0.5, -66), Color(hc, 0.5), 1.0)
 		draw_string(font, at + Vector2(-18, -74), "horde " + ("calm" if hd.calm else "stirred"),
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 11, hc)
+	for n in get_tree().get_nodes_in_group("soldiers"):
+		var so := n as Soldier
+		if so == null:
+			continue
+		var sc := Color(1, 0.3, 0.3) if so.is_hunting() else (Color(1, 0.8, 0.4) if so.brain.is_on_edge() else Color(0.7, 1.0, 0.8))
+		var st := "%s  %.2f%s%s" % [so.brain.state_name(), so.senses.awareness, "  torch" if so.torch_is_on() else "",
+				"  [scripted]" if so.scripted else ""]
+		draw_string(font, so.global_position + Vector2(-30, -54), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, sc)
+		if p != null:
+			var r := so.senses.sight_range(p)
+			var e := so.global_position + SoldierSenses.EYE
+			draw_line(e, e + Vector2(r * so.facing, 0), Color(sc, 0.5), 1.0)
+			draw_line(e + Vector2(r * so.facing, -3), e + Vector2(r * so.facing, 3), Color(sc, 0.5), 1.0)
+		if so.brain.state != SoldierBrain.S.PATROL and so.brain.state != SoldierBrain.S.POST:
+			draw_line(so.global_position, so.brain.target, Color(1, 0.5, 0.2, 0.35), 1.0)
+		for x in so.route:
+			draw_line(Vector2(x, so.home.y - 4), Vector2(x, so.home.y + 2), Color(0.7, 1.0, 0.8, 0.5), 1.0)
+	for n in get_tree().get_nodes_in_group("searchlights"):
+		var sl := n as Searchlight
+		var g := sl.ground_y()
+		var lc := Color(1, 0.3, 0.3) if sl.tracking else Color(0.9, 0.9, 1.0)
+		draw_line(Vector2(sl.global_position.x + sl.sweep_from, g + 4), Vector2(sl.global_position.x + sl.sweep_to, g + 4),
+				Color(lc, 0.4), 1.0)
+		draw_string(font, Vector2(sl.global_position.x - 30, sl.global_position.y - 8),
+				"light  %s  %.1f" % ["on you" if sl.tracking else "sweep", sl.seen], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, lc)
+	for n in get_tree().get_nodes_in_group("alarm"):
+		var al := n as CampAlarm
+		if al != null and al.active:
+			draw_string(font, al.global_position + Vector2(-20, -10), "ALARM  %.0f" % al._calm,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.3, 0.3))
 	if p != null:
 		var t := "%s  lit %.2f  vis %.2f  %s" % [Lanes.lane_name(p.lane), p.lit, p.visibility(),
 				Player.State.keys()[p.state].to_lower()]

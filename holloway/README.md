@@ -11,6 +11,29 @@ name in the game lives in `data/names.json`.
 **Run it:** open `holloway/project.godot` in Godot 4.4+ and press F5. Then pick
 "new game" on the title screen.
 
+## Phase 4.1: the soldiers, on their own
+
+Chapter three's first step: the line's soldiers with a brain. There's no level
+for them yet (that's 4.3), so try them in the sandbox: **F2** on the title
+screen, walk right past the second car to where a streetlight is out, and
+press **F8** to put a patrolling soldier ahead of you. **F3** shows what he's
+thinking.
+
+- **He patrols** his route with a torch: a light clamped under his rifle. It lights whatever he points it at, you included, and the dead see you better in it too.
+- **A glimpse** (or a noise) makes him suspicious: `who's there?`, the torch on it, then he walks over and looks both ways. Hide somewhere he didn't see you go and he gives up (`nothing.`) and goes back to his round.
+- **Seen properly** is a shout, the alarm, and a 0.9 s aim. Get out of his line of sight in that beat or you're shot: a hard cut to black, one gunshot, `they didn't ask.`, then your last save.
+- **He watched you hide?** He walks over, pulls you out, and that's it.
+- **Throw a bottle** past him and he goes to look.
+- **He shoots the dead** he sees. Every shot is a gunshot, so more of them come running.
+- **The alarm** is a siren (the dead come to it too), every floodlight on, and every soldier running to where you were. It winds down after a while with nothing new.
+- **A searchlight** sweeps the ground. When it touches you it slows down (the sentry isn't sure), and that's your cue to move. Stay in it for 0.6 s and it's the alarm.
+
+![patrol](docs/screens/line_01_patrol_torch.png)
+![suspicious](docs/screens/line_02_suspicious.png)
+![aim](docs/screens/line_03_aim.png)
+![engage](docs/screens/line_06_engage_shot.png)
+![searchlight](docs/screens/line_07_searchlight.png)
+
 ## Art and camera pass (after your ch1-ch2 review)
 
 Before on the left, after on the right (`docs/screens/artpass/`, made from
