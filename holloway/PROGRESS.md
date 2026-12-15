@@ -108,6 +108,34 @@ rules in `CLAUDE.md` (point 3, as rules; the code comes in Phase 2.3).
 - `tools/build_area.py` overwrites `areas/hazel_road/*.tscn`: edit the generator, not the scenes.
 - One zombie archetype (`zombie_a`), and no hordes yet. Noise already uses radii, so hordes can listen to the same signal.
 
+## Phase 4: Chapter 3 "the line". IN PROGRESS
+
+Full spec: `docs/phases/phase04_the_line.md`. You said to build it while three
+critic agents go through chapters one and two.
+
+The chapter: down the hill into the line's camp, watch the gate do to a
+stranger what it did to Jamie, get in under the wire, and find out where
+{villain} went ({town}) and what the line's orders are. Your way in lets the
+dead in, and that's your cover out. Outside the back fence, the crossroads
+find you.
+
+**My picks** (spec, "Open questions"; say if you want any changed):
+- Caught = shot dead, one bullet, with a shout-and-aim beat to break line of sight.
+- A soldier who watched you hide finds you.
+- The soldiers shoot the dead they see, and their gunfire pulls more.
+- {villain} is never seen in ch3.
+- The gate scene: a bitten man, shot behind the trucks.
+- The breach is your fault.
+- The crossroads catch you at the end.
+- Intel is talk and paper only.
+- No dialogue choices.
+
+- [ ] **4.1 Soldier AI.**
+- [ ] **4.2 The camp art.**
+- [ ] **4.3 The level: `areas/the_camp`.**
+- [ ] **4.4 Intel: documents and overheard talk.**
+- [ ] **4.5 The script.**
+
 ## Art and camera pass, after your ch1-ch2 review. DONE
 
 The side-by-sides are in the README and `docs/screens/artpass/`.

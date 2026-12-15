@@ -184,6 +184,8 @@ Debug builds:
 `docs/phases/phase02_jamie.md`: 2.1 Jamie, 2.2 sequences, 2.3 the line, 2.4
 Marsh's close-up, 2.5 the level, 2.6 the script (chapter one plays from its
 card to the `hold my hand` title card).
+**Phase 4 (chapter three, "the line") is in progress**: `docs/phases/phase04_the_line.md`.
+Soldier AI first (4.1), then the camp's art, the level, intel, and the script.
 **The art and camera pass after your ch1-ch2 review is done**: the checkpoint
 scene in close, Jamie's hoodie and face, dawn, the camp in the valley, the
 bridge, the cross-sections at 2x (README has the before/after side-by-sides,
